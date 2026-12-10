@@ -22,7 +22,7 @@ Every word you find unlocks a real fact from the article in the "Did you know?" 
 
 ## Install it and play offline
 
-WikiWords is an installable app that works without internet. Every topic you play is saved on your device (up to 30, oldest dropped first), together with its facts and pictures. Tap ⭐ on a saved topic to keep it for good. A few starter puzzles are built in, so there's always something to play. Playing together needs internet.
+WikiWords is an installable app that works without internet. Every topic you play is saved on your device (up to 30, oldest dropped first), together with its facts and pictures. Tap ⭐ on a saved topic to keep it for good. **Downloads** (on the New puzzle screen) shows how much storage is used, lets you search Wikipedia and save topics ahead of time, and offers ready-made packs (Animals, Space, Games, Dinosaurs, History, Science) that you can save in one go. A few starter puzzles are built in, so there's always something to play. Playing together needs internet.
 
 - **Android (Chrome):** open the site, tap **New puzzle** then **📲 Install WikiWords** (or Chrome's ⋮ menu → **Install app**).
 - **iPhone / iPad (Safari):** open the site, tap **Share** ⬆︎ then **Add to Home Screen**.

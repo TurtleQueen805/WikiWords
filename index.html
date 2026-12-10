@@ -217,6 +217,40 @@ body:not(.dark-board) .actions .ico{--accent-ico:#7a4fe0}
 .ioshint{font-size:13px;color:var(--mute)}
 body.offline .stats::before{content:"📴";align-self:center;font-size:16px;margin-right:2px}
 
+.linkbtn{margin-top:12px;font-weight:700;font-size:14px;color:var(--cyan);padding:6px 0;text-align:left}
+.modal.dl{width:min(680px,100%)}
+.meter{margin:4px 0 6px}.meterbar{height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.meterbar>div{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width .3s}
+.metertxt{font-size:13px;color:var(--mute);margin-top:6px}
+.dl-net{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(61,224,255,.14);color:#c9f6ff;font-weight:600;font-size:14px}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pack{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);text-align:left}
+.pack[aria-pressed=true]{border-color:var(--yellow);background:rgba(255,210,63,.13)}
+.pack .pe{font-size:22px}.pack b{font-size:15px}.pack small{font-size:12px;color:var(--mute)}
+.pack .have{color:var(--lime);font-weight:700}
+.dl-res{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.dl-res li label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);cursor:pointer}
+.dl-res input,.dl-pics input{width:18px;height:18px;margin-top:2px;accent-color:var(--yellow);flex:none}
+.dl-res b{display:block;font-size:14px}.dl-res small{display:block;font-size:12px;color:var(--mute);line-height:1.35}
+.dl-res .got{color:var(--lime);font-size:12px;font-weight:700}
+.dl-bar{position:sticky;bottom:-28px;margin:14px -4px 0;padding:10px;border-radius:16px;background:#2b1a70;border:1.5px solid rgba(255,255,255,.16);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;z-index:2}
+.dl-pics{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600}
+.dl-sum{flex:1;font-size:13px;color:var(--mute);min-width:140px}
+.dl-prog{flex-basis:100%;display:flex;gap:10px;align-items:center}.dl-prog .meterbar{flex:1}
+.dl-prog span{font-size:13px;font-weight:700;white-space:nowrap}.dl-prog .btn{height:34px;padding:0 12px}
+.dl-savedlab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
+.dl-savedlab input{width:140px;height:34px;border-radius:10px;border:1.5px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);padding:0 10px;color:#fff;font:inherit;font-size:13px;text-transform:none;letter-spacing:0}
+.dl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:280px;overflow:auto}
+.dl-list li{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.dl-list .t{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-list small{color:var(--mute);font-size:12px;white-space:nowrap}
+.dl-list button{width:34px;height:34px;border-radius:10px;flex:none}
+.dl-list .pin{opacity:.4;filter:grayscale(1)}.dl-list .pin[aria-pressed=true]{opacity:1;filter:none}
+.dl-list .del:hover{background:rgba(255,79,163,.25)}
+.dl-clear{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.dl-clear .btn{height:36px;font-size:13px}
+.dl-empty{color:var(--mute);font-size:14px;padding:8px 2px}
+#dlOnline.off{opacity:.4;pointer-events:none;filter:grayscale(.6)}
+
 /* learn panel */
 .scrim,.learn .grab{display:none}
 .play.three{grid-template-columns:clamp(240px,22vw,330px) minmax(0,1fr) clamp(220px,20vw,300px)}
@@ -514,9 +548,10 @@ body.bigscreen .toast{font-size:22px;padding:14px 26px}
     <div class="offnote" id="offNote" hidden>📴 You're offline. Pick a topic you've played before or a starter puzzle.</div>
     <div class="chips" id="samples"></div>
     <div id="savedWrap" hidden>
-      <div class="lab">Saved for offline <span class="lab-note">⭐ keeps a topic for good</span></div>
+      <div class="lab">Saved topics <span class="lab-note">⭐ keeps a topic for good</span></div>
       <div class="chips" id="saved"></div>
     </div>
+    <button class="linkbtn" id="dlOpen" type="button">📥 Downloads: save topics and packs to play anywhere ›</button>
     <div class="installrow" id="installRow" hidden>
       <button class="btn" id="installBtn" type="button" hidden>📲 Install WikiWords</button>
       <span class="ioshint" id="iosHint" hidden>📲 To install on iPhone: tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>.</span>
@@ -585,6 +620,33 @@ body.bigscreen .toast{font-size:22px;padding:14px 26px}
 </div>
 
 <!-- play together -->
+<!-- Downloads: manage saved topics, search & save, packs, batch -->
+<div class="overlay" id="dlBox" hidden>
+  <div class="modal dl" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+    <button class="btn icon x" id="dlClose" type="button" aria-label="Close">✕</button>
+    <h2 id="dlTitle">Down<b>loads</b></h2>
+    <p>Save topics now so they're ready to play later, even with no internet.</p>
+    <div class="meter"><div class="meterbar"><div id="meterFill"></div></div><div class="metertxt" id="meterTxt">Checking storage…</div></div>
+    <div class="dl-net" id="dlNet" hidden>📴 You're offline. Searching and packs need the internet, but you can still browse and remove saved topics.</div>
+    <div id="dlOnline">
+      <div class="lab">Packs</div>
+      <div class="packs" id="packs"></div>
+      <div class="lab">Find a topic</div>
+      <form class="search" id="dlSearch"><input id="dlQ" placeholder="Search Wikipedia" autocomplete="off" enterkeyhint="search" aria-label="Search Wikipedia"><button class="btn go" type="submit">Search</button></form>
+      <ul class="dl-res" id="dlRes"></ul>
+    </div>
+    <div class="dl-bar" id="dlBar">
+      <label class="dl-pics"><input type="checkbox" id="dlPics" checked> Include pictures</label>
+      <span class="dl-sum" id="dlSum">Pick packs or topics to save</span>
+      <button class="btn pink" id="dlGo" type="button" disabled>Save</button>
+      <div class="dl-prog" id="dlProg" hidden><div class="meterbar"><div id="progFill"></div></div><span id="progTxt"></span><button class="btn" id="dlCancel" type="button">Stop</button></div>
+    </div>
+    <div class="lab dl-savedlab"><span>Saved topics <span id="savedCount"></span></span><input id="dlFilter" placeholder="Filter" aria-label="Filter saved topics"></div>
+    <ul class="dl-list" id="dlList"></ul>
+    <div class="dl-clear"><button class="btn" id="clearAuto" type="button">Remove unstarred</button><button class="btn" id="clearAll" type="button">Remove all</button></div>
+  </div>
+</div>
+
 <div class="overlay" id="mpBox" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mpTitle">
     <button class="btn icon x" id="mpClose" type="button" aria-label="Close">✕</button>
@@ -1242,11 +1304,11 @@ const LIB={
 };
 const LIB_MAX=30; // unpinned topics kept; the oldest go first
 const libKey=t=>String(t||"").trim().toLowerCase();
-async function saveTopic(a){if(!a||!a.title||!a.text)return;const key=libKey(a.title),old=await LIB.get(key);
-  await LIB.put({key,title:a.title,text:a.text.slice(0,400000),url:a.url||"",thumb:a.thumb||"",pics:(old&&old.pics)||{},pinned:!!(old&&old.pinned),savedAt:Date.now(),lastPlayed:(old&&old.lastPlayed)||Date.now()});
+async function saveTopic(a,opt={}){if(!a||!a.title||!a.text)return;const key=libKey(a.title),old=await LIB.get(key);
+  await LIB.put({key,title:a.title,text:a.text.slice(0,400000),url:a.url||"",thumb:a.thumb||"",pics:(old&&old.pics)||{},pinned:!!(opt.keep||(old&&old.pinned)),savedAt:Date.now(),lastPlayed:(old&&old.lastPlayed)||Date.now()});
   if(a.thumb)precacheImgs([a.thumb]);
   const list=(await LIB.all()).filter(r=>!r.pinned).sort((x,y)=>y.lastPlayed-x.lastPlayed);for(const r of list.slice(LIB_MAX))await LIB.del(r.key);
-  renderSaved()}
+  if(!opt.keep)renderSaved()}
 async function touchTopic(title){const r=await LIB.get(libKey(title));if(r){r.lastPlayed=Date.now();await LIB.put(r)}}
 async function findSaved(q){const k=libKey(q),all=await LIB.all();return all.find(r=>r.key===k)||all.find(r=>r.key.includes(k)||k.includes(r.key))||null}
 function precacheImgs(urls){urls=urls.filter(Boolean);if(urls.length&&navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:"precache",urls})}
@@ -1290,6 +1352,78 @@ if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$("iosHint").hidd
 // the service worker keeps the app and its Wikipedia content for offline use
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 renderSaved();
+
+
+/* ================= Downloads: saved topics, search & save, packs, batch ================= */
+const PACKS=[
+ {id:"animals",e:"🦁",name:"Animals",t:["Lion","Tiger","African elephant","Giraffe","Cheetah","Gorilla","Chimpanzee","Polar bear","Giant panda","Red fox","Gray wolf","Bald eagle","Peregrine falcon","Emperor penguin","Great white shark","Blue whale","Bottlenose dolphin","Octopus","Sea turtle","Komodo dragon","Green anaconda","Western honey bee","Monarch butterfly","Kangaroo","Koala","Platypus","Hippopotamus","Rhinoceros","Zebra","Camel","Owl","Flamingo","Axolotl","Sloth","Red panda","Snow leopard","Orca","Jellyfish","Crocodile","Chameleon"]},
+ {id:"space",e:"🪐",name:"Space",t:["Sun","Mercury (planet)","Venus","Earth","Moon","Mars","Jupiter","Saturn","Uranus","Neptune","Pluto","Asteroid belt","Comet","Milky Way","Andromeda Galaxy","Black hole","Neutron star","Supernova","Big Bang","Exoplanet","International Space Station","Apollo 11","Hubble Space Telescope","James Webb Space Telescope","Voyager 1","Mars rover","SpaceX","NASA","Yuri Gagarin","Neil Armstrong","Sally Ride","Solar eclipse","Aurora","Galaxy","Nebula","Constellation","Kuiper belt","Titan (moon)","Europa (moon)","Space Shuttle"]},
+ {id:"games",e:"🎮",name:"Games",t:["Minecraft","Fortnite","Roblox","The Legend of Zelda","Super Mario Bros.","Pokémon","Tetris","Pac-Man","Sonic the Hedgehog","Animal Crossing","Among Us","Terraria","Stardew Valley","Portal (video game)","Halo (franchise)","The Sims","Chess","Go (game)","Monopoly (game)","Rubik's Cube","Lego","Nintendo","PlayStation","Xbox","Esports","Video game","Speedrun","Dungeons & Dragons","Scrabble","Crossword"]},
+ {id:"dinos",e:"🦖",name:"Dinosaurs",t:["Dinosaur","Tyrannosaurus","Triceratops","Velociraptor","Stegosaurus","Brachiosaurus","Spinosaurus","Pterosaur","Ichthyosaur","Mosasaur","Woolly mammoth","Smilodon","Fossil","Paleontology","Jurassic","Cretaceous","Cretaceous–Paleogene extinction event","Archaeopteryx","Ankylosaurus","Iguanodon","Diplodocus","Otodus megalodon","Trilobite","Ammonoidea","Mary Anning"]},
+ {id:"history",e:"🏛️",name:"History",t:["Ancient Egypt","Great Pyramid of Giza","Roman Empire","Ancient Greece","Vikings","Great Wall of China","Aztecs","Inca Empire","Maya civilization","Middle Ages","Renaissance","Leonardo da Vinci","Industrial Revolution","French Revolution","American Revolution","World War I","World War II","Cold War","Printing press","Silk Road","Samurai","Knight","Castle","Pompeii","Stonehenge","Cleopatra","Julius Caesar","Genghis Khan","Martin Luther King Jr.","Harriet Tubman"]},
+ {id:"science",e:"🔬",name:"Science",t:["Human body","Heart","Brain","DNA","Cell (biology)","Photosynthesis","Volcano","Earthquake","Tornado","Rainbow","Electricity","Magnet","Atom","Periodic table","Gravity","Light","Sound","Water cycle","Climate change","Rainforest","Coral reef","Ocean","Antarctica","Albert Einstein","Marie Curie","Isaac Newton","Charles Darwin","Robot","Artificial intelligence","Internet"]}
+];
+const KB_TEXT=16,KB_PIC=40,TEXT_MAX=20000; // per topic: text kept is capped, so downloads stay small
+const dlSel=new Set();const dlPacks=new Set();let dlCancel=false,dlRunning=false,dlResults=[];
+const fmtMB=b=>b>=1e9?(b/1e9).toFixed(1)+" GB":b>=1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" KB";
+async function savedKeys(){return new Set((await LIB.all()).map(r=>r.key))}
+async function refreshMeter(){let t="";try{const e=await navigator.storage.estimate();const pct=e.quota?Math.min(100,e.usage/e.quota*100):0;$("meterFill").style.width=Math.max(1,pct)+"%";
+  t=`WikiWords is using ${fmtMB(e.usage||0)} of the ${fmtMB(e.quota||0)} your browser allows here.`}catch(_){t="Your browser doesn't report storage use."}
+  const n=(await LIB.all()).length;$("meterTxt").textContent=`${t} ${n} topic${n===1?"":"s"} saved.`}
+async function renderPacks(){const have=await savedKeys();
+  $("packs").innerHTML=PACKS.map(pk=>{const got=pk.t.filter(x=>have.has(libKey(x))).length;
+    return `<button type="button" class="pack" data-p="${pk.id}" aria-pressed="${dlPacks.has(pk.id)}"><span class="pe">${pk.e}</span><b>${esc(pk.name)}</b><small>${pk.t.length} topics · about ${fmtMB(pk.t.length*(KB_TEXT+KB_PIC)*1e3)}</small>${got?`<small class="have">✓ ${got}/${pk.t.length} saved</small>`:""}</button>`}).join("")}
+$("packs").onclick=e=>{const b=e.target.closest(".pack");if(!b||dlRunning)return;const id=b.dataset.p;dlPacks.has(id)?dlPacks.delete(id):dlPacks.add(id);b.setAttribute("aria-pressed",dlPacks.has(id));updateSum()};
+async function pendingTitles(){const have=await savedKeys();const all=new Map();
+  for(const id of dlPacks)for(const t of PACKS.find(p=>p.id===id).t)all.set(libKey(t),t);for(const t of dlSel)all.set(libKey(t),t);
+  return [...all].filter(([k])=>!have.has(k)).map(([,t])=>t)}
+async function updateSum(){const list=await pendingTitles();const per=KB_TEXT+($("dlPics").checked?KB_PIC:0);
+  $("dlSum").textContent=list.length?`${list.length} topic${list.length>1?"s":""} to save · about ${fmtMB(list.length*per*1e3)}`:(dlPacks.size||dlSel.size)?"Everything picked is already saved":"Pick packs or topics to save";
+  $("dlGo").disabled=!list.length||dlRunning||!navigator.onLine;$("dlGo").textContent=list.length?`Save ${list.length}`:"Save"}
+$("dlPics").onchange=updateSum;
+// search Wikipedia
+$("dlSearch").onsubmit=async e=>{e.preventDefault();const q=$("dlQ").value.trim();if(!q)return;$("dlRes").innerHTML='<li class="dl-empty">Searching…</li>';
+  try{const u="https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&list=search&srlimit=12&srprop=snippet&srsearch="+encodeURIComponent(q);
+    const j=await (await fetch(u)).json();dlResults=(j.query&&j.query.search)||[];renderResults()}catch(_){$("dlRes").innerHTML='<li class="dl-empty">Couldn\'t reach Wikipedia.</li>'}};
+async function renderResults(){const have=await savedKeys();const strip=h=>{const d=document.createElement("div");d.innerHTML=h;return d.textContent};
+  $("dlRes").innerHTML=dlResults.length?dlResults.map((r,i)=>{const got=have.has(libKey(r.title));
+    return `<li><label><input type="checkbox" data-i="${i}" ${got?"checked disabled":dlSel.has(r.title)?"checked":""}><span><b>${esc(r.title)} ${got?'<span class="got">✓ saved</span>':""}</b><small>${esc(strip(r.snippet||"")).slice(0,160)}…</small></span></label></li>`}).join(""):'<li class="dl-empty">No results.</li>'}
+$("dlRes").onchange=e=>{const c=e.target.closest("input[data-i]");if(!c)return;const t=dlResults[+c.dataset.i].title;c.checked?dlSel.add(t):dlSel.delete(t);updateSum()};
+// one article: capped text, its link and thumbnail
+async function fetchArticle(title){const u="https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=extracts%7Cpageimages%7Cinfo&inprop=url&piprop=thumbnail&pithumbsize=480&explaintext=1&exsectionformat=plain&titles="+encodeURIComponent(title);
+  const j=await (await fetch(u)).json();const p=j.query&&j.query.pages&&j.query.pages[0];if(!p||!p.extract)throw new Error("none");
+  let text=p.extract;if(text.length>TEXT_MAX){const cut=text.lastIndexOf(". ",TEXT_MAX);text=text.slice(0,cut>TEXT_MAX*.6?cut+1:TEXT_MAX)}
+  return {title:p.title,text,url:p.fullurl||"",thumb:p.thumbnail&&p.thumbnail.source||""}}
+// batch save: 3 at a time, with progress and a stop button
+$("dlGo").onclick=async()=>{const list=await pendingTitles();if(!list.length)return;dlRunning=true;dlCancel=false;$("dlGo").disabled=true;$("dlProg").hidden=false;
+  const pics=$("dlPics").checked;let done=0,fail=0,i=0;const step=()=>{$("progFill").style.width=(done/list.length*100)+"%";$("progTxt").textContent=`${done}/${list.length}${fail?` · ${fail} skipped`:""}`};step();
+  const worker=async()=>{while(i<list.length&&!dlCancel){const t=list[i++];try{const a=await fetchArticle(t);
+      await saveTopic({...a,thumb:pics?a.thumb:""},{keep:true})}catch(_){fail++}done++;step()}};
+  await Promise.all([worker(),worker(),worker()]);
+  dlRunning=false;$("dlProg").hidden=true;dlPacks.clear();dlSel.clear();toast(dlCancel?`Stopped. Saved ${done-fail}`:`Saved ${done-fail} topic${done-fail===1?"":"s"} ✓`);
+  renderDl()};
+$("dlCancel").onclick=()=>{dlCancel=true};
+// saved list
+async function renderDlList(){const f=libKey($("dlFilter").value);const all=(await LIB.all()).sort((x,y)=>(y.pinned-x.pinned)||x.title.localeCompare(y.title));
+  const rows=all.filter(r=>!f||r.key.includes(f));$("savedCount").textContent=all.length?`(${all.length})`:"";
+  $("dlList").innerHTML=rows.length?rows.map(r=>`<li><span class="t">${esc(r.title)}</span><small>${fmtMB((r.text||"").length+(r.thumb?KB_PIC*1e3:0))}</small>
+    <button type="button" class="pin" data-pin="${esc(r.key)}" aria-pressed="${!!r.pinned}" title="${r.pinned?"Starred: kept until you remove it":"Star to keep it for good"}" aria-label="Star ${esc(r.title)}">⭐</button>
+    <button type="button" class="del" data-del="${esc(r.key)}" title="Remove" aria-label="Remove ${esc(r.title)}">✕</button></li>`).join(""):`<li class="dl-empty">${all.length?"No matches.":"Nothing saved yet. Every topic you play is saved automatically."}</li>`}
+$("dlFilter").oninput=renderDlList;
+async function dropImages(urls){try{const c=await caches.open("ww-images");for(const u of urls)if(u)await c.delete(u)}catch(_){}}
+$("dlList").onclick=async e=>{const pin=e.target.closest("[data-pin]"),del=e.target.closest("[data-del]");
+  if(pin){const r=await LIB.get(pin.dataset.pin);if(r){r.pinned=!r.pinned;await LIB.put(r);if(r.pinned)precacheImgs([r.thumb,...Object.values(r.pics||{})])}renderDl();return}
+  if(del){const r=await LIB.get(del.dataset.del);if(r){await LIB.del(r.key);await dropImages([r.thumb,...Object.values(r.pics||{})])}renderDl()}};
+$("clearAuto").onclick=async()=>{const rs=(await LIB.all()).filter(r=>!r.pinned);if(!rs.length){toast("Every saved topic is starred");return}
+  if(!confirm(`Remove ${rs.length} unstarred topic${rs.length>1?"s":""}?`))return;for(const r of rs){await LIB.del(r.key);await dropImages([r.thumb,...Object.values(r.pics||{})])}renderDl()};
+$("clearAll").onclick=async()=>{const rs=await LIB.all();if(!rs.length)return;if(!confirm(`Remove all ${rs.length} saved topics and their pictures?`))return;
+  for(const r of rs)await LIB.del(r.key);try{await caches.delete("ww-images");await caches.delete("ww-api")}catch(_){}renderDl()};
+function renderDl(){const off=!navigator.onLine;$("dlNet").hidden=!off;$("dlOnline").classList.toggle("off",off);
+  renderPacks();renderDlList();refreshMeter();updateSum();if(dlResults.length)renderResults();renderSaved()}
+function openDl(){$("dlBox").hidden=false;renderDl();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
+$("dlOpen").onclick=openDl;$("dlClose").onclick=()=>{$("dlBox").hidden=true};
+addEventListener("online",()=>{if(!$("dlBox").hidden)renderDl()});addEventListener("offline",()=>{if(!$("dlBox").hidden)renderDl()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dlBox").hidden){e.stopImmediatePropagation();$("dlBox").hidden=true}},true);
 
 /* ---------- board theme ---------- */
 let userDark=true;
