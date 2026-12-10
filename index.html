@@ -314,6 +314,8 @@ let pending=null; // {title,cand,sel,info} while choosing in setup
 let tStart=0,timer=null,paused=false,autoPaused=false;
 
 /* ---------- word finding ---------- */
+// crude English singular form, enough to match plural/singular pairs
+function stem(w){if(w.length>4&&/IES$/.test(w))return w.slice(0,-3)+"Y";if(w.length>4&&/(SS|X|Z|CH|SH)ES$/.test(w))return w.slice(0,-2);if(w.length>3&&/[^SU]S$/.test(w))return w.slice(0,-1);return w}
 function extract(t){
   const cut=t.search(/\n\s*(References|See also|Notes|External links|Further reading|Bibliography|Sources|Citations)\s*(\[edit\])?\s*\n/i);
   if(cut>t.length*.3)t=t.slice(0,cut);
@@ -338,10 +340,12 @@ function extract(t){
     if(nk.toLowerCase().split(" ").some(p=>STOP.has(p)))continue;list.push({show:nk,score:names[nk]*3+1})}
   list.sort((a,b)=>b.score-a.score);
   if(list.length<30)for(const k in stat){const s=stat[k],L=norm(k).length;if(L>=6&&L<=12&&!list.some(x=>x.show.toLowerCase()===k))list.push({show:s.low?k:s.w,score:.1})}
-  const out=[],seen=new Set();
-  for(const c of list){const key=norm(c.show);if(seen.has(key))continue;
+  const out=[],seen=new Set(),keys=[];
+  for(const c of list){const key=norm(c.show);if(seen.has(key)||seen.has(stem(key)))continue;
+    // skip near-duplicates: plural/singular (TORTOISE/TORTOISES) or one word inside another (EGYPT/EGYPTIAN)
+    if(keys.some(k=>k.includes(key)||key.includes(k)))continue;
     if(c.show.includes(" ")){const ps=c.show.split(" ").map(norm);if(ps.some(p=>seen.has(p)))continue;ps.forEach(p=>seen.add(p))}
-    seen.add(key);out.push(c.show);if(out.length>=40)break}
+    seen.add(key);seen.add(stem(key));keys.push(key);out.push(c.show);if(out.length>=40)break}
   return out;
 }
 
@@ -410,14 +414,19 @@ function render(){
 const pt=i=>[i%S.N+.5,(i/S.N|0)+.5];
 function lineSVG(a,b,cls,color){const[x1,y1]=pt(a),[x2,y2]=pt(b);return `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${color?` style="stroke:${color}"`:""}/>`}
 let lastFound=null;
+/* Two layers: found/answer lines are redrawn only when they change, so the
+   pop animation on the newest word plays once instead of restarting on every
+   pointer move. The selection line has its own layer. */
+let baseKey="";
 function drawHL(){
-  const N=S.N;$("hl").setAttribute("viewBox",`0 0 ${N} ${N}`);
-  let h="";
-  if(S.shown)for(const p of S.placed)if(!S.found.includes(p.w))h+=lineSVG(p.cells[0],p.cells.at(-1),"ans");
-  for(const p of S.placed)if(S.found.includes(p.w))h+=lineSVG(p.cells[0],p.cells.at(-1),p.w===lastFound?"found":"",p.color+"b0");
-  if(line.length>1)h+=lineSVG(line[0],line.at(-1),"sel");
-  else if(line.length===1)h+=lineSVG(line[0],line[0],"sel");
-  $("hl").innerHTML=h;
+  const N=S.N,svg=$("hl");svg.setAttribute("viewBox",`0 0 ${N} ${N}`);
+  if(!svg.firstChild||svg.firstChild.id!=="hlBase")svg.innerHTML='<g id="hlBase"></g><g id="hlSel"></g>';
+  const key=N+"|"+S.found.join(",")+"|"+S.shown+"|"+S.placed.map(p=>p.cells[0]).join(",");
+  if(key!==baseKey){baseKey=key;let h="";
+    if(S.shown)for(const p of S.placed)if(!S.found.includes(p.w))h+=lineSVG(p.cells[0],p.cells.at(-1),"ans");
+    for(const p of S.placed)if(S.found.includes(p.w))h+=lineSVG(p.cells[0],p.cells.at(-1),p.w===lastFound?"found":"",p.color+"b0");
+    $("hlBase").innerHTML=h;lastFound=null}
+  $("hlSel").innerHTML=line.length?lineSVG(line[0],line.at(-1),"sel"):"";
 }
 function renderList(){
   $("wl").innerHTML=S.placed.map(p=>`<li class="${S.found.includes(p.w)?"done":""}" style="--wc:${p.color}">${esc(p.show)}</li>`).join("");
@@ -526,6 +535,7 @@ function renderPick(){$("pick").innerHTML=pending.cand.map((w,i)=>`<button type=
   $("playBtn").textContent=`Play with ${pending.sel.size} words ▶`;$("playBtn").disabled=pending.sel.size<3}
 $("pick").onclick=e=>{const b=e.target.closest("button");if(!b)return;const w=pending.cand[+b.dataset.i];pending.sel.has(w)?pending.sel.delete(w):pending.sel.add(w);renderPick()};
 function addOwn(){const v=$("addIn").value.trim();if(!pending||norm(v).length<3)return;if(norm(v).length>LEVELS[S.level].n){status("That word is too long for this grid size.",true);return}
+  const nv=norm(v);if(pending.cand.some(w=>{const k=norm(w);return k===nv||stem(k)===stem(nv)})){status("That word is already in the list.",true);return}
   pending.cand.unshift(v);pending.sel.add(v);$("addIn").value="";renderPick()}
 $("addBtn").onclick=addOwn;$("addIn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addOwn()}};
 $("playBtn").onclick=()=>{S.info=pending.info;S.title=pending.title;S.cand=pending.cand;S.sel=[...pending.sel];$("setup").hidden=true;build()};
@@ -544,7 +554,7 @@ let st=null;try{st=JSON.parse(localStorage.getItem("wikiwords1"))}catch(e){}
 if(st&&st.placed&&st.placed.length&&st.grid&&st.grid.length===st.N){S=Object.assign(S,st);render();startTimer()}
 else{S.title=FALLBACK.title;const fw=extract(FALLBACK.text);S.info=makeInfo({text:FALLBACK.text,url:"https://en.wikipedia.org/wiki/Apollo_11"},fw);S.sel=fw.filter(w=>norm(w).length<=13).slice(0,LEVELS[2].count);build();openSetup();
   $("closeSetup").hidden=false;status("A practice puzzle is ready behind this. Close to play it, or pick a topic.")}
-window.addEventListener("resize",drawHL);
+
 }
 </script>
 </body>
