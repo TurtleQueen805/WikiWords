@@ -74,8 +74,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PAGE_URL: ${{ needs.deploy.outputs.page_url }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "$GITHUB_REF_NAME" \
-            --generate-notes \
-            --notes "Live at $PAGE_URL"
+          # If the tag was made from the GitHub "Draft a new release" page,
+          # the release already exists: leave it, just add the live link.
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; leaving it as is."
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$GITHUB_REF_NAME" \
+              --generate-notes \
+              --notes "Live at $PAGE_URL"
+          fi

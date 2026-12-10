@@ -37,6 +37,8 @@ git tag v1.1.0
 git push origin v1.1.0
 ```
 
+No command line? On GitHub, go to **Releases → Draft a new release**, type a new tag such as `v1.1.0`, and publish. That creates the tag and starts the same pipeline.
+
 The workflow publishes the site to Pages, then creates a GitHub Release with notes generated from the commits since the last tag. You can also redeploy by hand from the **Actions** tab (Release → Run workflow).
 
 **One-time setup** (repo owner):
