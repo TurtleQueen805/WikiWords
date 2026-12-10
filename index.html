@@ -361,7 +361,7 @@ async function fetchWiki(q){
 }
 
 /* ---------- build puzzle ---------- */
-function build(){
+function build(keep){
   const L=LEVELS[S.level];const N=S.N=L.n;
   const words=S.sel.map(show=>({show,w:norm(show)})).filter(o=>o.w.length>=3&&o.w.length<=N).sort((a,b)=>b.w.length-a.w.length);
   let best=null;
@@ -380,7 +380,11 @@ function build(){
   for(const row of best.grid)for(let c=0;c<N;c++)if(!row[c])row[c]=AB[Math.random()*AB.length|0];
   best.placed.sort((a,b)=>a.show.localeCompare(b.show));
   best.placed.forEach((p,i)=>p.color=COLORS[i%COLORS.length]);
-  Object.assign(S,{grid:best.grid,placed:best.placed,found:[],elapsed:0,hints:0,shown:false,done:false});
+  if(keep){ // shuffle: same game, new layout. Keep found words, time and hints.
+    lastFound=null;
+    const was=new Set(S.found);
+    Object.assign(S,{grid:best.grid,placed:best.placed,found:best.placed.map(p=>p.w).filter(w=>was.has(w))});
+  }else Object.assign(S,{grid:best.grid,placed:best.placed,found:[],elapsed:0,hints:0,shown:false,done:false});
   render();startTimer();save();
 }
 
@@ -465,7 +469,7 @@ let toastT;function toast(t){const el=$("toast");el.textContent=t;el.classList.a
 $("hintBtn").onclick=()=>{const left=S.placed.filter(p=>!S.found.includes(p.w));if(!left.length)return;
   const p=left[Math.random()*left.length|0];const el=g.children[p.cells[0]];el.classList.remove("hint");void el.offsetWidth;el.classList.add("hint");
   S.hints++;toast(`Look for ${p.show} starting here 👀`);save()};
-$("shuffleBtn").onclick=()=>{build();toast("Fresh grid!")};
+$("shuffleBtn").onclick=()=>{if(S.done)return;build(true);toast("Shuffled! Your found words are still found ⭐")};
 $("learnBtn").onclick=()=>$("learn").classList.add("open");$("closeLearn").onclick=()=>$("learn").classList.remove("open");
 $("giveBtn").onclick=()=>{S.shown=!S.shown;drawHL();renderList();save()};
 
