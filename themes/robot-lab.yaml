@@ -1,0 +1,40 @@
+# Robot Lab: Cool steel greys with electric cyan and lime glow.
+name: Robot Lab
+author: TurtleQueen805
+icon: "🤖"
+description: Cool steel greys with electric cyan and lime glow.
+match:
+  titles: [Robot, Robotics, Artificial intelligence, Android (robot), Computer, Computer programming]
+  words: [robot, robotic, robotics, computer]
+mode: dark
+colors:
+  background: "#0e1620"
+  glow: ["#0f6a8a", "#2a3a8a"]
+  dots: "#7fe9ff1a"
+  cells: "#7fe9ff12"
+  letter: "#e6f7ff"
+  found_letter: "#0a1a24"
+  selection: "#00e5ff88"
+  hint: "#b6ff3c"
+  text: "#e6f7ff"
+  muted: "#9fb6c4"
+  panel: "#00000066"
+  accent: "#00e5ff"
+  words: ["#7fd35a", "#6fc3ff", "#ffd84a", "#ff8f5a", "#c49bff", "#5ae0c8", "#ff7a9c", "#e0e0e0"]
+header:
+  background: "#12384ccc"
+  text: "#e6f7ff"
+  logo: "#b6ff3c"
+footer:
+  background: "#1a2a38cc"
+  text: "#e6f7ff"
+  link: "#00e5ff"
+notifications:
+  background: "#00e5ff"
+  text: "#0a1a24"
+  found: ["Beep boop: {word} found!", "{word} computed!", "Circuits say yes: {word}!", "Robot approved: {word}!"]
+  win: "All systems go! Every word is found!"
+icons:
+  found: "⚙️"
+  win: "🤖"
+  hint: "🔦"

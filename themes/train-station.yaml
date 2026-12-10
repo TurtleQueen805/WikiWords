@@ -1,0 +1,40 @@
+# Train Station: Steam grey, signal red and brass on warm cream.
+name: Train Station
+author: TurtleQueen805
+icon: "🚂"
+description: Steam grey, signal red and brass on warm cream.
+match:
+  titles: [Train, Steam locomotive, Rail transport, High-speed rail, Railway]
+  words: [railway, locomotive, railroad, train]
+mode: light
+colors:
+  background: "#f1ede4"
+  glow: ["#d6d9de", "#f2c9a8"]
+  dots: "#3a3a4a1f"
+  cells: "#3a3a4a10"
+  letter: "#22242e"
+  found_letter: "#16171e"
+  selection: "#c6282888"
+  hint: "#c62828"
+  text: "#22242e"
+  muted: "#66665e"
+  panel: "#ffffffc0"
+  accent: "#c62828"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#2f3342e6"
+  text: "#ffffff"
+  logo: "#ffcf4a"
+footer:
+  background: "#ded8c8cc"
+  text: "#22242e"
+  link: "#a01c1c"
+notifications:
+  background: "#c62828"
+  text: "#ffffff"
+  found: ["All aboard: {word}!", "Choo choo! {word}!", "On the right track: {word}!", "Next stop: {word}!"]
+  win: "End of the line! Every word found!"
+icons:
+  found: "🚃"
+  win: "🏆"
+  hint: "🚦"

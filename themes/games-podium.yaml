@@ -1,0 +1,41 @@
+# Games Podium: Gold, silver and bronze on a bright stadium blue.
+# An original look. No official logos, textures, characters or art.
+name: Games Podium
+author: TurtleQueen805
+icon: "🥇"
+description: Gold, silver and bronze on a bright stadium blue.
+match:
+  titles: [Olympic Games, Summer Olympic Games, Winter Olympic Games, Gymnastics, Simone Biles, Swimming (sport)]
+  words: [olympic, olympics, gymnast]
+mode: light
+colors:
+  background: "#eaf3ff"
+  glow: ["#ffe08a", "#a8d4ff"]
+  dots: "#00000014"
+  cells: "#00000010"
+  letter: "#13294b"
+  found_letter: "#1a1a1a"
+  selection: "#1f5fa899"
+  hint: "#1f5fa8"
+  text: "#13294b"
+  muted: "#4d6283"
+  panel: "#ffffffb0"
+  accent: "#1f5fa8"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#1f5fa8e6"
+  text: "#ffffff"
+  logo: "#ffd84a"
+footer:
+  background: "#d6e6fbcc"
+  text: "#13294b"
+  link: "#1f4f8f"
+notifications:
+  background: "#f2c14e"
+  text: "#13294b"
+  found: ["Gold medal: {word}!", "{word} takes the podium!", "Personal best: {word}!", "Great form, {word}!"]
+  win: "Champion! You won every medal!"
+icons:
+  found: "🏅"
+  win: "🥇"
+  hint: "⏱️"

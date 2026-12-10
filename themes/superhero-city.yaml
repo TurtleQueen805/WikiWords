@@ -1,0 +1,41 @@
+# Superhero City: Bold comic red, blue and yellow on city night.
+# An original look. No official logos, textures, characters or art.
+name: Superhero City
+author: TurtleQueen805
+icon: "🦸"
+description: Bold comic red, blue and yellow on city night.
+match:
+  titles: [Superhero, Spider-Man, Batman, Superman, Marvel Cinematic Universe, Avengers (comics), Wonder Woman]
+  words: [superhero, superheroes, avengers]
+mode: dark
+colors:
+  background: "#0e1630"
+  glow: ["#e02b2b", "#2a5cff"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#fff7e0"
+  found_letter: "#1a1a1a"
+  selection: "#ffd22e99"
+  hint: "#ffd22e"
+  text: "#fff7e0"
+  muted: "#b5bfdc"
+  panel: "#00000059"
+  accent: "#ffd22e"
+  words: ["#ff7a9c", "#7fd35a", "#6fc3ff", "#ffd84a", "#c49bff", "#ff8f5a", "#5ae0c8", "#e0e0e0"]
+header:
+  background: "#d12626cc"
+  text: "#ffffff"
+  logo: "#ffd22e"
+footer:
+  background: "#16224acc"
+  text: "#fff7e0"
+  link: "#ffd22e"
+notifications:
+  background: "#ffd22e"
+  text: "#0e1630"
+  found: ["Hero move! {word}!", "{word} saved the day!", "Zoom! Pow! {word}!", "Super find: {word}!"]
+  win: "The city is safe! You are a hero!"
+icons:
+  found: "💥"
+  win: "🦸"
+  hint: "🔍"

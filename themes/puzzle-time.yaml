@@ -1,0 +1,41 @@
+# Puzzle Time: Bright puzzle-piece colours on soft paper.
+# An original look. No official logos, art or characters.
+name: Puzzle Time
+author: TurtleQueen805
+icon: "🧠"
+description: Bright puzzle-piece colours on soft paper.
+match:
+  titles: ["Rubik's Cube", "Jigsaw puzzle", "Sudoku", "Crossword", "Word search"]
+  words: [rubik, jigsaw, sudoku, crossword]
+mode: light
+colors:
+  background: "#f7f3ff"
+  glow: ["#ffd1e8", "#c9e8ff"]
+  dots: "#00000014"
+  cells: "#00000010"
+  letter: "#2a1f5a"
+  found_letter: "#2a1f5a"
+  selection: "#7a3fd088"
+  hint: "#c2185b"
+  text: "#2a1f5a"
+  muted: "#5f5a85"
+  panel: "#ffffffb0"
+  accent: "#7a3fd0"
+  words: ["#ffd84a", "#7fd0ff", "#ff9f7a", "#9be37a", "#d2a6ff", "#6fe3d0", "#ff8fb0", "#f0e68c"]
+header:
+  background: "#7a3fd0ee"
+  text: "#ffffff"
+  logo: "#ffe14a"
+footer:
+  background: "#e6dcffcc"
+  text: "#2a1f5a"
+  link: "#5a1fb0"
+notifications:
+  background: "#7a3fd0"
+  text: "#ffffff"
+  found: ["Piece fits: {word}!", "Solved {word}!", "Aha! {word}!", "{word} clicked into place!"]
+  win: "Puzzle solved! What a brain!"
+icons:
+  found: "🧩"
+  win: "🏆"
+  hint: "💡"

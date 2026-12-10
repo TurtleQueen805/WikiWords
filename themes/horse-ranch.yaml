@@ -1,0 +1,40 @@
+# Horse Ranch: Golden hay, saddle brown and a clear prairie sky.
+name: Horse Ranch
+author: TurtleQueen805
+icon: "🐴"
+description: Golden hay, saddle brown and a clear prairie sky.
+match:
+  titles: [Horse, Pony, Unicorn, Horse riding, Equestrianism, Horse racing, Stallion, Mustang (horse), Arabian horse, Clydesdale horse]
+  words: [horse, pony, equestrian, stallion, mustang]
+mode: light
+colors:
+  background: "#f5e6c4"
+  glow: ["#f2c14e", "#9ccbe8"]
+  dots: "#0000001f"
+  cells: "#00000010"
+  letter: "#3a2412"
+  found_letter: "#2a1808"
+  selection: "#8a4b1f88"
+  hint: "#b8321f"
+  text: "#3a2412"
+  muted: "#76593a"
+  panel: "#fff8e6b0"
+  accent: "#8a4b1f"
+  words: ["#7fe0a0", "#6fc3ff", "#ffd84a", "#ff9a6a", "#c9a0ff", "#5ae0d0", "#ff8fb0", "#e8e8e8"]
+header:
+  background: "#7a431ce6"
+  text: "#fff8e6"
+  logo: "#ffd27a"
+footer:
+  background: "#e8cf9dcc"
+  text: "#3a2412"
+  link: "#7a431c"
+notifications:
+  background: "#8a4b1f"
+  text: "#fff8e6"
+  found: ["Giddy-up: {word}!", "Galloped to {word}!", "Lassoed {word}!", "Hay! {word}!"]
+  win: "You rode the whole trail!"
+icons:
+  found: "🐎"
+  win: "🏆"
+  hint: "🥕"

@@ -1,0 +1,40 @@
+# Chem Lab: Bubbly lab greens and purples on a clean white bench.
+name: Chem Lab
+author: TurtleQueen805
+icon: "🧪"
+description: Bubbly lab greens and purples on a clean white bench.
+match:
+  titles: [Chemistry, Chemical element, Periodic table, Atom, Molecule, Experiment]
+  words: [chemistry, chemical, molecule, atomic]
+mode: light
+colors:
+  background: "#eaf7f0"
+  glow: ["#b9f0d0", "#d9c6f5"]
+  dots: "#1f7a5a22"
+  cells: "#1f7a5a12"
+  letter: "#1d2b3a"
+  found_letter: "#10202e"
+  selection: "#7a3fc488"
+  hint: "#c2185b"
+  text: "#1d2b3a"
+  muted: "#4f6a64"
+  panel: "#ffffffb8"
+  accent: "#7a3fc4"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#7a3fc4e6"
+  text: "#ffffff"
+  logo: "#ffe27a"
+footer:
+  background: "#cdebdbcc"
+  text: "#1d3a30"
+  link: "#5a1f9a"
+notifications:
+  background: "#7a3fc4"
+  text: "#ffffff"
+  found: ["Bubble, bubble: {word}!", "Great reaction: {word}!", "Lab success: {word}!", "Eureka! {word}!"]
+  win: "Experiment complete! Every word is found!"
+icons:
+  found: "⚗️"
+  win: "🏅"
+  hint: "🔬"

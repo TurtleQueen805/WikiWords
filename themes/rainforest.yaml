@@ -1,0 +1,40 @@
+# Rainforest: Leafy greens and bright bird colours.
+name: Rainforest
+author: TurtleQueen805
+icon: "🦜"
+description: Leafy greens and bright bird colours.
+match:
+  titles: [Rainforest, Amazon rainforest, Tropical rainforest, Jaguar, Sloth, Toucan, Parrot, Frog, Macaw, Tree frog, Poison dart frog]
+  words: [rainforest, jaguar, sloth, toucan, parrot, macaw]
+mode: dark
+colors:
+  background: "#0f2a1a"
+  glow: ["#1f6b3a", "#0d4a4a"]
+  dots: "#ffffff1a"
+  cells: "#ffffff10"
+  letter: "#f0fff4"
+  found_letter: "#0f2a1a"
+  selection: "#ffd16688"
+  hint: "#ffd166"
+  text: "#f0fff4"
+  muted: "#a8cdb4"
+  panel: "#00000059"
+  accent: "#ffd166"
+  words: ["#7fe0a0", "#6fc3ff", "#ffd84a", "#ff9a6a", "#c9a0ff", "#5ae0d0", "#ff8fb0", "#e8e8e8"]
+header:
+  background: "#1f6b3acc"
+  text: "#ffffff"
+  logo: "#ffd166"
+footer:
+  background: "#0d4a4acc"
+  text: "#f0fff4"
+  link: "#ffd166"
+notifications:
+  background: "#ff9a3c"
+  text: "#1a1a1a"
+  found: ["Squawk! {word}!", "Spotted in the canopy: {word}!", "You tracked {word}!", "Jungle find: {word}!"]
+  win: "You explored the whole jungle!"
+icons:
+  found: "🌿"
+  win: "🏆"
+  hint: "🔦"

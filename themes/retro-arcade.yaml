@@ -1,0 +1,41 @@
+# Retro Arcade: Neon glow on a dark cabinet-black screen.
+# An original look. No official logos, art or characters.
+name: Retro Arcade
+author: TurtleQueen805
+icon: "🕹️"
+description: Neon glow on a dark cabinet-black screen.
+match:
+  titles: ["Pac-Man", "Tetris", "Space Invaders", "Donkey Kong", "Arcade video game", "Atari", "Golden age of arcade video games", "Arcade cabinet", "Pinball"]
+  words: [arcade, atari, pinball]
+mode: dark
+colors:
+  background: "#0b0b1e"
+  glow: ["#6b1fb8", "#0a5a8a"]
+  dots: "#ffffff1a"
+  cells: "#00000044"
+  letter: "#e8f4ff"
+  found_letter: "#0b0b1e"
+  selection: "#ff3df088"
+  hint: "#ffe13a"
+  text: "#e8f4ff"
+  muted: "#9fb0d8"
+  panel: "#00000059"
+  accent: "#ff3df0"
+  words: ["#ffd84a", "#7fd0ff", "#ff9f7a", "#9be37a", "#d2a6ff", "#6fe3d0", "#ff8fb0", "#f0e68c"]
+header:
+  background: "#9a1a90e6"
+  text: "#ffffff"
+  logo: "#ffe13a"
+footer:
+  background: "#16163acc"
+  text: "#e8f4ff"
+  link: "#5df2ff"
+notifications:
+  background: "#5df2ff"
+  text: "#0b0b1e"
+  found: ["Insert coin: {word}!", "High score! {word}!", "{word} locked in!", "Level up with {word}!"]
+  win: "Game over? No way, you cleared the board!"
+icons:
+  found: "👾"
+  win: "🏆"
+  hint: "💡"

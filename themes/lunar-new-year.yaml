@@ -1,0 +1,41 @@
+# Lunar New Year: Lucky red and gold with lantern glow.
+# An original look. No official logos, textures, characters or art.
+name: Lunar New Year
+author: TurtleQueen805
+icon: "🧧"
+description: Lucky red and gold with lantern glow.
+match:
+  titles: [Chinese New Year, Lunar New Year, Chinese zodiac, Dragon dance, Lantern Festival]
+  words: [zodiac, lantern]
+mode: dark
+colors:
+  background: "#3a0d10"
+  glow: ["#d6281f", "#e8a41a"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#fff3e0"
+  found_letter: "#1a1a1a"
+  selection: "#ffcf3a99"
+  hint: "#ffd84a"
+  text: "#fff3e0"
+  muted: "#e0b8a8"
+  panel: "#00000059"
+  accent: "#ffcf3a"
+  words: ["#ff7a9c", "#7fd35a", "#6fc3ff", "#ffd84a", "#c49bff", "#ff8f5a", "#5ae0c8", "#e0e0e0"]
+header:
+  background: "#c4201acc"
+  text: "#fff3e0"
+  logo: "#ffd84a"
+footer:
+  background: "#5a1418cc"
+  text: "#fff3e0"
+  link: "#ffd84a"
+notifications:
+  background: "#ffcf3a"
+  text: "#3a0d10"
+  found: ["Good luck: {word}!", "Lanterns glow for {word}!", "{word} brings fortune!", "Lucky find: {word}!"]
+  win: "Fortune and joy! Every word is found!"
+icons:
+  found: "🏮"
+  win: "🐉"
+  hint: "🧧"

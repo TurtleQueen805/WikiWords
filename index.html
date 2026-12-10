@@ -88,6 +88,9 @@ body.themed .foot{background:var(--th-foot,transparent);color:var(--th-foot-text
 body.themed .foot a,body.themed .foot .donate{color:var(--th-foot-link,var(--link))!important}
 body.themed .toast{background:var(--th-toast,var(--yellow));color:var(--th-toast-text,#2a1d5c)}
 body.themed .progress div{background:var(--yellow)}
+body.themed .bar .pill,body.themed .bar .btn:not(.go){background:color-mix(in srgb,currentColor 14%,transparent);border-color:color-mix(in srgb,currentColor 28%,transparent);color:inherit}
+body.themed .btn.go,body.themed .pausebtn[aria-pressed=true]{color:var(--on-accent,#2a1d5c)}
+body.themed .btn.go{box-shadow:0 4px 0 rgba(0,0,0,.28)}
 @media (max-width:700px){.themechip .chipname{display:none}.themechip{width:44px;padding:0}}
 
 .pausebtn{cursor:pointer;color:inherit;font:inherit;font-weight:800}
@@ -964,7 +967,7 @@ setBoard(pref?pref==="dark":matchMedia("(prefers-color-scheme: dark)").matches,f
 $("themeBtn").onclick=()=>setBoard(!document.body.classList.contains("dark-board"),true);
 
 /* ---------- apply a topic theme ---------- */
-const CSSV=["--bg","--text","--mute","--panel","--panel-line","--chipbg","--yellow","--link","--drawer","--th-head","--th-head-text","--th-logo","--th-foot","--th-foot-text","--th-foot-link","--th-toast","--th-toast-text"];
+const CSSV=["--bg","--text","--mute","--panel","--panel-line","--chipbg","--yellow","--link","--drawer","--th-head","--th-head-text","--th-logo","--th-foot","--th-foot-text","--th-foot-link","--th-toast","--th-toast-text","--on-accent"];
 function applyTheme(){
   const found=themeFor(S.title),want=found&&!S.noTheme?found:null,chip=$("themeChip");
   chip.hidden=!found;
@@ -980,7 +983,7 @@ function applyTheme(){
     const text=c.text||c.letter;
     const set=(k,v)=>{if(v)st.setProperty(k,v)};
     set("--bg",c.background);set("--drawer",c.background);set("--text",text);set("--mute",c.muted);set("--panel",c.panel);
-    set("--panel-line",text+"29");set("--chipbg",text+"1a");set("--yellow",c.accent);set("--link",c.accent);
+    set("--panel-line",text+"29");set("--chipbg",text+"1a");set("--yellow",c.accent);if(c.accent){const v=parseInt(c.accent.slice(1),16),L=(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255;set("--on-accent",L>.6?"#1b1145":"#ffffff")}set("--link",c.accent);
     set("--th-head",h.background);set("--th-head-text",h.text);set("--th-logo",h.logo);
     set("--th-foot",f.background);set("--th-foot-text",f.text);set("--th-foot-link",f.link);
     set("--th-toast",n.background);set("--th-toast-text",n.text);

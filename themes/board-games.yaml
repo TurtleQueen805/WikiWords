@@ -1,0 +1,41 @@
+# Game Night: Cozy table-top green felt with dice-white and card-red.
+# An original look. No official logos, art or characters.
+name: Game Night
+author: TurtleQueen805
+icon: "🎲"
+description: Cozy table-top green felt with dice-white and card-red.
+match:
+  titles: ["Board game", "Monopoly (game)", "Scrabble", "Dungeons & Dragons", "Card game", "Uno (card game)", "Tabletop game", "Dice"]
+  words: [monopoly, scrabble, tabletop]
+mode: dark
+colors:
+  background: "#0f3a2a"
+  glow: ["#1f7a4a", "#7a1f2a"]
+  dots: "#ffffff1a"
+  cells: "#00000044"
+  letter: "#fdf8ec"
+  found_letter: "#0f3a2a"
+  selection: "#ffd84a88"
+  hint: "#ffd84a"
+  text: "#fdf8ec"
+  muted: "#b2d4c0"
+  panel: "#00000059"
+  accent: "#ff6b6b"
+  words: ["#ffd84a", "#7fd0ff", "#ff9f7a", "#9be37a", "#d2a6ff", "#6fe3d0", "#ff8fb0", "#f0e68c"]
+header:
+  background: "#7a1f2aee"
+  text: "#fdf8ec"
+  logo: "#ffd84a"
+footer:
+  background: "#08261bcc"
+  text: "#fdf8ec"
+  link: "#ffd84a"
+notifications:
+  background: "#fdf8ec"
+  text: "#7a1f2a"
+  found: ["Your roll: {word}!", "{word} scores!", "Card played: {word}!", "Game night win: {word}!"]
+  win: "Winner winner! Everyone had fun!"
+icons:
+  found: "🎲"
+  win: "🏆"
+  hint: "🃏"

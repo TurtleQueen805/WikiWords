@@ -1,0 +1,41 @@
+# Winter Holidays: Cosy red and pine green with snowy white.
+# An original look. No official logos, textures, characters or art.
+name: Winter Holidays
+author: TurtleQueen805
+icon: "🎄"
+description: Cosy red and pine green with snowy white.
+match:
+  titles: [Christmas, Santa Claus, Christmas tree, Snowman, Reindeer, Hanukkah]
+  words: [christmas, santa, snowman]
+mode: dark
+colors:
+  background: "#0f2a1c"
+  glow: ["#c0262d", "#1f7a4a"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#fff8f0"
+  found_letter: "#1a1a1a"
+  selection: "#ff6a6a99"
+  hint: "#ffe27a"
+  text: "#fff8f0"
+  muted: "#b8d4c2"
+  panel: "#00000059"
+  accent: "#ff6a6a"
+  words: ["#ff7a9c", "#7fd35a", "#6fc3ff", "#ffd84a", "#c49bff", "#ff8f5a", "#5ae0c8", "#e0e0e0"]
+header:
+  background: "#b3202acc"
+  text: "#ffffff"
+  logo: "#ffe27a"
+footer:
+  background: "#164a2ecc"
+  text: "#fff8f0"
+  link: "#ffe27a"
+notifications:
+  background: "#ffe27a"
+  text: "#0f2a1c"
+  found: ["Jingle! You found {word}!", "{word} under the tree!", "Ho ho! {word}!", "{word}, a cosy find!"]
+  win: "Happy holidays! Every gift is unwrapped!"
+icons:
+  found: "🎁"
+  win: "⛄"
+  hint: "⭐"

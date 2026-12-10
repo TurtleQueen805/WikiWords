@@ -1,0 +1,41 @@
+# Speedy Spikes: Zippy blue streaks, sunny yellow and checkered green.
+# An original look. No official logos, art or characters.
+name: Speedy Spikes
+author: TurtleQueen805
+icon: "💨"
+description: Zippy blue streaks, sunny yellow and checkered green.
+match:
+  titles: ["Sonic the Hedgehog", "Sonic the Hedgehog (character)", "Sega", "Sonic the Hedgehog (1991 video game)", "Sega Genesis", "Sonic Mania"]
+  words: [sega]
+mode: dark
+colors:
+  background: "#07205a"
+  glow: ["#1e6bff", "#2fbf5a"]
+  dots: "#ffffff1a"
+  cells: "#00000044"
+  letter: "#f0f6ff"
+  found_letter: "#07205a"
+  selection: "#ffd23f99"
+  hint: "#ffd23f"
+  text: "#f0f6ff"
+  muted: "#9fbbf0"
+  panel: "#00000059"
+  accent: "#ffd23f"
+  words: ["#ffd84a", "#7fd0ff", "#ff9f7a", "#9be37a", "#d2a6ff", "#6fe3d0", "#ff8fb0", "#f0e68c"]
+header:
+  background: "#1e6bffee"
+  text: "#ffffff"
+  logo: "#ffd23f"
+footer:
+  background: "#0d3a96cc"
+  text: "#f0f6ff"
+  link: "#ffd23f"
+notifications:
+  background: "#ffd23f"
+  text: "#07205a"
+  found: ["Zoom! {word} found!", "Super speedy: {word}!", "Speed run: {word}!", "{word} in a flash!"]
+  win: "Finish line! What a super-fast run!"
+icons:
+  found: "💍"
+  win: "🏁"
+  hint: "⚡"

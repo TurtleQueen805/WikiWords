@@ -1,0 +1,41 @@
+# Festival of Lights: Rich magenta, saffron and sparkling fireworks.
+# An original look. No official logos, textures, characters or art.
+name: Festival of Lights
+author: TurtleQueen805
+icon: "🪔"
+description: Rich magenta, saffron and sparkling fireworks.
+match:
+  titles: [Diwali, Holi, Fireworks]
+  words: [diwali, holi, fireworks]
+mode: dark
+colors:
+  background: "#24082e"
+  glow: ["#ff3d8b", "#ff9a1f"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#fff4f8"
+  found_letter: "#1a1a1a"
+  selection: "#ffb02e99"
+  hint: "#ffd84a"
+  text: "#fff4f8"
+  muted: "#d8b4d0"
+  panel: "#00000059"
+  accent: "#ffb02e"
+  words: ["#ff7a9c", "#7fd35a", "#6fc3ff", "#ffd84a", "#c49bff", "#ff8f5a", "#5ae0c8", "#e0e0e0"]
+header:
+  background: "#d1237acc"
+  text: "#ffffff"
+  logo: "#ffd84a"
+footer:
+  background: "#3a1048cc"
+  text: "#fff4f8"
+  link: "#ffd84a"
+notifications:
+  background: "#ffb02e"
+  text: "#24082e"
+  found: ["Bright spark: {word}!", "{word} lights up the sky!", "Colour burst: {word}!", "{word}, so bright!"]
+  win: "What a glow! Every light is lit!"
+icons:
+  found: "🎆"
+  win: "🪔"
+  hint: "🕯️"

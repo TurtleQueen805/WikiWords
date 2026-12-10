@@ -1,0 +1,41 @@
+# Spooky Night: Midnight purple with pumpkin orange glow.
+# An original look. No official logos, textures, characters or art.
+name: Spooky Night
+author: TurtleQueen805
+icon: "🎃"
+description: Midnight purple with pumpkin orange glow.
+match:
+  titles: [Halloween, Ghost, Vampire, Witch, Pumpkin, Jack-o'-lantern, Haunted house]
+  words: [halloween, haunted, spooky]
+mode: dark
+colors:
+  background: "#150c24"
+  glow: ["#ff7a00", "#5a1fa0"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#fdf0e0"
+  found_letter: "#1a1a1a"
+  selection: "#ff8a1f99"
+  hint: "#ff9a2a"
+  text: "#fdf0e0"
+  muted: "#c0a8d4"
+  panel: "#00000059"
+  accent: "#ff8a1f"
+  words: ["#ff7a9c", "#7fd35a", "#6fc3ff", "#ffd84a", "#c49bff", "#ff8f5a", "#5ae0c8", "#e0e0e0"]
+header:
+  background: "#5a1fa0cc"
+  text: "#fff0d8"
+  logo: "#ff9a2a"
+footer:
+  background: "#24103acc"
+  text: "#fdf0e0"
+  link: "#ffa84a"
+notifications:
+  background: "#ff8a1f"
+  text: "#150c24"
+  found: ["Boo! You found {word}!", "{word} peeks out!", "Spooky find: {word}!", "{word}, nice and eerie!"]
+  win: "Trick and treat! Every word is found!"
+icons:
+  found: "👻"
+  win: "🎃"
+  hint: "🕯️"

@@ -1,0 +1,41 @@
+# Pop Star Stage: Glittery stage lights in pink and purple.
+# An original look. No official logos, textures, characters or art.
+name: Pop Star Stage
+author: TurtleQueen805
+icon: "🎤"
+description: Glittery stage lights in pink and purple.
+match:
+  titles: [Taylor Swift, Pop music, Concert, Billie Eilish, Olivia Rodrigo, Ariana Grande]
+  words: [concert, pop music, singer]
+mode: dark
+colors:
+  background: "#1c0f2e"
+  glow: ["#ff4fa3", "#7a3cff"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#fdf0ff"
+  found_letter: "#1a1a1a"
+  selection: "#ff4fa399"
+  hint: "#ffe14a"
+  text: "#fdf0ff"
+  muted: "#d2b4e6"
+  panel: "#00000059"
+  accent: "#ff4fa3"
+  words: ["#ff7a9c", "#7fd35a", "#6fc3ff", "#ffd84a", "#c49bff", "#ff8f5a", "#5ae0c8", "#e0e0e0"]
+header:
+  background: "#7a3cffcc"
+  text: "#ffffff"
+  logo: "#ffe14a"
+footer:
+  background: "#2a1245cc"
+  text: "#fdf0ff"
+  link: "#ffe14a"
+notifications:
+  background: "#ff4fa3"
+  text: "#1c0f2e"
+  found: ["{word} hits the high note!", "Encore for {word}!", "The crowd loves {word}!", "{word} is a star!"]
+  win: "Standing ovation! You rocked the whole show!"
+icons:
+  found: "⭐"
+  win: "🏆"
+  hint: "🎧"

@@ -1,0 +1,41 @@
+# Rock Out: Black stage, red lights and loud guitar energy.
+# An original look. No official logos, textures, characters or art.
+name: Rock Out
+author: TurtleQueen805
+icon: "🎸"
+description: Black stage, red lights and loud guitar energy.
+match:
+  titles: [Rock music, The Beatles, Guitar, Electric guitar, Drum kit, Queen (band)]
+  words: [guitar, rock band, drummer]
+mode: dark
+colors:
+  background: "#150d0d"
+  glow: ["#d6281f", "#5c5c66"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#f5ecec"
+  found_letter: "#1a1a1a"
+  selection: "#ff5a3c99"
+  hint: "#ffd23f"
+  text: "#f5ecec"
+  muted: "#c4b0b0"
+  panel: "#00000059"
+  accent: "#ff5a3c"
+  words: ["#ff7a9c", "#7fd35a", "#6fc3ff", "#ffd84a", "#c49bff", "#ff8f5a", "#5ae0c8", "#e0e0e0"]
+header:
+  background: "#b3211acc"
+  text: "#ffffff"
+  logo: "#ffd23f"
+footer:
+  background: "#241414cc"
+  text: "#f5ecec"
+  link: "#ff8a6a"
+notifications:
+  background: "#ffd23f"
+  text: "#150d0d"
+  found: ["{word} rocks!", "Guitar solo for {word}!", "Turn it up: {word}!", "{word}, loud and proud!"]
+  win: "What a show! You rocked every word!"
+icons:
+  found: "🎸"
+  win: "🏆"
+  hint: "🔦"

@@ -1,0 +1,41 @@
+# Kingdom Quest: Forest green, parchment gold and royal amber.
+# An original look. No official logos, art or characters.
+name: Kingdom Quest
+author: TurtleQueen805
+icon: "🗡️"
+description: Forest green, parchment gold and royal amber.
+match:
+  titles: ["The Legend of Zelda", "Link (The Legend of Zelda)", "Role-playing video game", "Zelda", "Hyrule"]
+  words: [zelda, hyrule, role-playing]
+mode: dark
+colors:
+  background: "#0f2a1c"
+  glow: ["#2f8a4a", "#8a6a1f"]
+  dots: "#ffffff1a"
+  cells: "#00000044"
+  letter: "#f4f0d8"
+  found_letter: "#0f2a1c"
+  selection: "#e6c35a99"
+  hint: "#ffd86b"
+  text: "#f4f0d8"
+  muted: "#b5c9a8"
+  panel: "#00000059"
+  accent: "#e6c35a"
+  words: ["#ffd84a", "#7fd0ff", "#ff9f7a", "#9be37a", "#d2a6ff", "#6fe3d0", "#ff8fb0", "#f0e68c"]
+header:
+  background: "#2f6a3ae6"
+  text: "#fff8e0"
+  logo: "#ffd86b"
+footer:
+  background: "#5a431acc"
+  text: "#f4f0d8"
+  link: "#ffd86b"
+notifications:
+  background: "#e6c35a"
+  text: "#0f2a1c"
+  found: ["Quest item: {word}!", "Treasure chest: {word}!", "{word} discovered!", "Hero finds {word}!"]
+  win: "Quest complete! The kingdom is saved!"
+icons:
+  found: "🛡️"
+  win: "👑"
+  hint: "🧭"

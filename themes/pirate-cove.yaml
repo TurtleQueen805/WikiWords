@@ -1,0 +1,40 @@
+# Pirate Cove: Sandy parchment, ocean teal and treasure gold.
+name: Pirate Cove
+author: TurtleQueen805
+icon: "🏴‍☠️"
+description: Sandy parchment, ocean teal and treasure gold.
+match:
+  titles: [Piracy, Pirate, Blackbeard, Golden Age of Piracy, Treasure]
+  words: [pirate, piracy, treasure, buccaneer]
+mode: light
+colors:
+  background: "#f6e8c8"
+  glow: ["#a8dcd0", "#f2c870"]
+  dots: "#6a3a1a22"
+  cells: "#6a3a1a12"
+  letter: "#2a1c10"
+  found_letter: "#1a1008"
+  selection: "#0f6a6a88"
+  hint: "#b3261e"
+  text: "#2a1c10"
+  muted: "#6a5236"
+  panel: "#fff6dcc0"
+  accent: "#0f6a6a"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#0f5a5ae6"
+  text: "#fff6dc"
+  logo: "#ffd75e"
+footer:
+  background: "#e8d2a0cc"
+  text: "#3a2810"
+  link: "#0a4a4a"
+notifications:
+  background: "#0f6a6a"
+  text: "#fff6dc"
+  found: ["Arr! {word} ahoy!", "Treasure: {word}!", "Yo ho! {word}!", "X marks {word}!"]
+  win: "Chest full of gold! Every word found!"
+icons:
+  found: "💰"
+  win: "🏆"
+  hint: "🧭"

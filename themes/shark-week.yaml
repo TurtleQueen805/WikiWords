@@ -1,0 +1,40 @@
+# Shark Fin: Steel grey water, white foam and a flash of red.
+name: Shark Fin
+author: TurtleQueen805
+icon: "🦈"
+description: Steel grey water, white foam and a flash of red.
+match:
+  titles: [Shark, Great white shark, Hammerhead shark, Whale shark, Megalodon, Tiger shark, Bull shark, Shark attack]
+  words: [shark, megalodon, hammerhead]
+mode: dark
+colors:
+  background: "#1b2833"
+  glow: ["#3a6a88", "#7a1f2a"]
+  dots: "#ffffff1a"
+  cells: "#ffffff10"
+  letter: "#f2f7fa"
+  found_letter: "#13202a"
+  selection: "#ff5a6a99"
+  hint: "#ff6b7a"
+  text: "#f2f7fa"
+  muted: "#a9bcc8"
+  panel: "#00000059"
+  accent: "#ff6b7a"
+  words: ["#7fe0a0", "#6fc3ff", "#ffd84a", "#ff9a6a", "#c9a0ff", "#5ae0d0", "#ff8fb0", "#e8e8e8"]
+header:
+  background: "#3a6a88cc"
+  text: "#ffffff"
+  logo: "#ff8f9a"
+footer:
+  background: "#0f1b24cc"
+  text: "#f2f7fa"
+  link: "#ff9aa5"
+notifications:
+  background: "#ff6b7a"
+  text: "#13202a"
+  found: ["Fin spotted: {word}!", "Chomp! {word}!", "You caught {word}!", "Big catch: {word}!"]
+  win: "You swam through the whole school!"
+icons:
+  found: "🌊"
+  win: "🏆"
+  hint: "🔎"

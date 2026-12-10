@@ -1,0 +1,40 @@
+# Sky Flight: Bright sky blue and fluffy cloud white.
+name: Sky Flight
+author: TurtleQueen805
+icon: "✈️"
+description: Bright sky blue and fluffy cloud white.
+match:
+  titles: [Airplane, Aviation, Wright brothers, Helicopter, Hot air balloon, Airport]
+  words: [aviation, aircraft, airplane, helicopter, airport]
+mode: light
+colors:
+  background: "#e3f2fd"
+  glow: ["#90caf9", "#fff3c4"]
+  dots: "#1976d222"
+  cells: "#1976d212"
+  letter: "#12304a"
+  found_letter: "#0a2236"
+  selection: "#1976d288"
+  hint: "#e65100"
+  text: "#12304a"
+  muted: "#506b80"
+  panel: "#ffffffc0"
+  accent: "#1976d2"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#1565c0e6"
+  text: "#ffffff"
+  logo: "#ffe27a"
+footer:
+  background: "#c8e2f4cc"
+  text: "#12304a"
+  link: "#0d47a1"
+notifications:
+  background: "#1565c0"
+  text: "#ffffff"
+  found: ["Up, up and away: {word}!", "Soaring: {word}!", "Cleared for {word}!", "Blue sky find: {word}!"]
+  win: "Smooth landing! Every word found!"
+icons:
+  found: "☁️"
+  win: "🏆"
+  hint: "🧭"

@@ -1,0 +1,40 @@
+# Samurai Japan: Cherry blossom pink, ink black and temple red.
+name: Samurai Japan
+author: TurtleQueen805
+icon: "🏯"
+description: Cherry blossom pink, ink black and temple red.
+match:
+  titles: [Samurai, Ninja, Japan, Tokyo, Edo period]
+  words: [samurai, ninja, japanese, shogun]
+mode: light
+colors:
+  background: "#fbeaf0"
+  glow: ["#ffc2d6", "#d9d4e6"]
+  dots: "#b0204022"
+  cells: "#b0204012"
+  letter: "#2a1620"
+  found_letter: "#1a0c14"
+  selection: "#b0204088"
+  hint: "#1a1a1a"
+  text: "#2a1620"
+  muted: "#7a5566"
+  panel: "#ffffffbb"
+  accent: "#b02040"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#b02040e6"
+  text: "#ffffff"
+  logo: "#ffe0e8"
+footer:
+  background: "#f2d2dccc"
+  text: "#3a1a28"
+  link: "#8a1230"
+notifications:
+  background: "#b02040"
+  text: "#ffffff"
+  found: ["Swift as the wind: {word}!", "Blossom find: {word}!", "Honorable: {word}!", "Sharp eyes found {word}!"]
+  win: "Perfect focus! All words found!"
+icons:
+  found: "🌸"
+  win: "🏆"
+  hint: "🏮"

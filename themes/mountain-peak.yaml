@@ -1,0 +1,40 @@
+# Mountain Peak: Slate stone, snowy white and alpine sky blue.
+name: Mountain Peak
+author: TurtleQueen805
+icon: "🏔️"
+description: Slate stone, snowy white and alpine sky blue.
+match:
+  titles: [Mountain, Mount Everest, Himalayas, Rocky Mountains, Alps, Rock climbing, Mountaineering, K2, Matterhorn, Mont Blanc, Andes]
+  words: [mountain, himalayas, everest, matterhorn, mountaineering, alps]
+mode: dark
+colors:
+  background: "#1e2a38"
+  glow: ["#4a6a90", "#6a7f95"]
+  dots: "#ffffff1a"
+  cells: "#ffffff10"
+  letter: "#f2f6fa"
+  found_letter: "#16202c"
+  selection: "#7fd0ff99"
+  hint: "#7fd0ff"
+  text: "#f2f6fa"
+  muted: "#a9b8c8"
+  panel: "#00000059"
+  accent: "#7fd0ff"
+  words: ["#7fe0a0", "#6fc3ff", "#ffd84a", "#ff9a6a", "#c9a0ff", "#5ae0d0", "#ff8fb0", "#e8e8e8"]
+header:
+  background: "#4a6a90cc"
+  text: "#ffffff"
+  logo: "#bfe6ff"
+footer:
+  background: "#2a3a4ecc"
+  text: "#f2f6fa"
+  link: "#bfe6ff"
+notifications:
+  background: "#7fd0ff"
+  text: "#16202c"
+  found: ["Higher! {word}!", "Summit: {word}!", "Climbed to {word}!", "Trail find: {word}!"]
+  win: "You reached the summit!"
+icons:
+  found: "⛰️"
+  win: "🏆"
+  hint: "🧭"

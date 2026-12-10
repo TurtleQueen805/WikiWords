@@ -1,0 +1,40 @@
+# Arctic Ice: Icy blues, snow white and aurora green.
+name: Arctic Ice
+author: TurtleQueen805
+icon: "🐧"
+description: Icy blues, snow white and aurora green.
+match:
+  titles: [Arctic, Antarctica, Penguin, Polar bear, Emperor penguin, Glacier, Iceberg, Arctic Ocean, Aurora, Walrus, Seal]
+  words: [arctic, antarctic, penguin, glacier, iceberg, aurora]
+mode: light
+colors:
+  background: "#e3f3fb"
+  glow: ["#a9dcf5", "#b8f0d8"]
+  dots: "#0000001f"
+  cells: "#00000010"
+  letter: "#10304a"
+  found_letter: "#0a2236"
+  selection: "#1c6fa888"
+  hint: "#c2410c"
+  text: "#10304a"
+  muted: "#4a6a80"
+  panel: "#ffffffb8"
+  accent: "#1c6fa8"
+  words: ["#7fe0a0", "#6fc3ff", "#ffd84a", "#ff9a6a", "#c9a0ff", "#5ae0d0", "#ff8fb0", "#e8e8e8"]
+header:
+  background: "#1c6fa8e6"
+  text: "#ffffff"
+  logo: "#bff5e0"
+footer:
+  background: "#c8e6f4cc"
+  text: "#10304a"
+  link: "#0f5a8a"
+notifications:
+  background: "#7fe0c0"
+  text: "#0a2236"
+  found: ["Chilly find: {word}!", "Slid right to {word}!", "Frosty! {word}!", "Ice-cool: {word}!"]
+  win: "You crossed the whole ice field!"
+icons:
+  found: "❄️"
+  win: "🏆"
+  hint: "🔦"

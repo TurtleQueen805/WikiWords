@@ -1,0 +1,40 @@
+# Wild Weather: Stormy greys, lightning yellow and rain blue.
+name: Wild Weather
+author: TurtleQueen805
+icon: "⛈️"
+description: Stormy greys, lightning yellow and rain blue.
+match:
+  titles: [Weather, Tornado, Hurricane, Thunderstorm, Lightning, Rainbow, Cloud, Snow, Rain, Blizzard, Meteorology, Thunder]
+  words: [tornado, hurricane, thunderstorm, lightning, rainbow, blizzard, meteorology]
+mode: dark
+colors:
+  background: "#1a2233"
+  glow: ["#3a4a7a", "#2a5a6a"]
+  dots: "#ffffff1a"
+  cells: "#ffffff10"
+  letter: "#eef3fb"
+  found_letter: "#121a28"
+  selection: "#ffe14d99"
+  hint: "#ffe14d"
+  text: "#eef3fb"
+  muted: "#a8b6cf"
+  panel: "#00000059"
+  accent: "#ffe14d"
+  words: ["#7fe0a0", "#6fc3ff", "#ffd84a", "#ff9a6a", "#c9a0ff", "#5ae0d0", "#ff8fb0", "#e8e8e8"]
+header:
+  background: "#3a4a7acc"
+  text: "#ffffff"
+  logo: "#ffe14d"
+footer:
+  background: "#0f1624cc"
+  text: "#eef3fb"
+  link: "#ffe14d"
+notifications:
+  background: "#ffe14d"
+  text: "#121a28"
+  found: ["Boom! {word}!", "Flash! {word}!", "Weathered {word}!", "Storm find: {word}!"]
+  win: "You weathered the whole storm!"
+icons:
+  found: "🌩️"
+  win: "🌈"
+  hint: "🔦"

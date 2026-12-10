@@ -1,0 +1,41 @@
+# Pocket Critters: Bright creature-collecting colours of red, yellow and blue.
+# An original look. No official logos, art or characters.
+name: Pocket Critters
+author: TurtleQueen805
+icon: "🐾"
+description: Bright creature-collecting colours of red, yellow and blue.
+match:
+  titles: ["Pokémon", "Pokémon Go", "Pikachu", "Pokémon Red and Blue", "Pokémon Gold and Silver", "Pokédex"]
+  words: [pokémon, pokemon, pikachu, pokédex]
+mode: dark
+colors:
+  background: "#101a3a"
+  glow: ["#e03a3a", "#f5c518"]
+  dots: "#ffffff1a"
+  cells: "#00000044"
+  letter: "#f5f8ff"
+  found_letter: "#101a3a"
+  selection: "#f5c51888"
+  hint: "#f5c518"
+  text: "#f5f8ff"
+  muted: "#a8b8e0"
+  panel: "#00000059"
+  accent: "#f5c518"
+  words: ["#ffd84a", "#7fd0ff", "#ff9f7a", "#9be37a", "#d2a6ff", "#6fe3d0", "#ff8fb0", "#f0e68c"]
+header:
+  background: "#e03a3aee"
+  text: "#ffffff"
+  logo: "#f5c518"
+footer:
+  background: "#1d2d66cc"
+  text: "#f5f8ff"
+  link: "#ffd84a"
+notifications:
+  background: "#f5c518"
+  text: "#101a3a"
+  found: ["Critter caught: {word}!", "Gotcha, {word}!", "{word} joins your team!", "A wild {word} appeared!"]
+  win: "You caught them all! What a team!"
+icons:
+  found: "🔴"
+  win: "🏅"
+  hint: "🔍"

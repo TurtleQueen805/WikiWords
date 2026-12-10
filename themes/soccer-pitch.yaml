@@ -1,0 +1,41 @@
+# Soccer Pitch: Fresh grass green with white lines and stadium lights.
+# An original look. No official logos, textures, characters or art.
+name: Soccer Pitch
+author: TurtleQueen805
+icon: "⚽"
+description: Fresh grass green with white lines and stadium lights.
+match:
+  titles: [Association football, FIFA World Cup, Lionel Messi, Cristiano Ronaldo, Premier League]
+  words: [footballer, football club, fifa]
+mode: dark
+colors:
+  background: "#0c2a14"
+  glow: ["#1f9a3c", "#0e5a6a"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#f2fff4"
+  found_letter: "#1a1a1a"
+  selection: "#4be06a99"
+  hint: "#fff04a"
+  text: "#f2fff4"
+  muted: "#a9d4b3"
+  panel: "#00000059"
+  accent: "#4be06a"
+  words: ["#ff7a9c", "#7fd35a", "#6fc3ff", "#ffd84a", "#c49bff", "#ff8f5a", "#5ae0c8", "#e0e0e0"]
+header:
+  background: "#1a8a36cc"
+  text: "#ffffff"
+  logo: "#fff04a"
+footer:
+  background: "#0a3a1acc"
+  text: "#f2fff4"
+  link: "#fff04a"
+notifications:
+  background: "#fff04a"
+  text: "#0c2a14"
+  found: ["Goal! {word}!", "{word} scores!", "What a kick: {word}!", "{word} in the net!"]
+  win: "Full time! You won the match!"
+icons:
+  found: "🥅"
+  win: "🏆"
+  hint: "📣"

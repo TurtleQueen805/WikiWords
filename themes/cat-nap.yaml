@@ -1,0 +1,40 @@
+# Cat Nap: Cozy purple dusk with warm lamp-light yellow.
+name: Cat Nap
+author: TurtleQueen805
+icon: "🐱"
+description: Cozy purple dusk with warm lamp-light yellow.
+match:
+  titles: [Cat, Kitten, Maine Coon, Siamese cat, Persian cat, Domestic cat, Tabby cat, Cat breed, Ragdoll, Bengal cat, Sphynx cat]
+  words: [kitten, siamese, ragdoll, tabby]
+mode: dark
+colors:
+  background: "#241a38"
+  glow: ["#6a3fa0", "#c97a3a"]
+  dots: "#ffffff1a"
+  cells: "#ffffff10"
+  letter: "#f7f0ff"
+  found_letter: "#1c1330"
+  selection: "#ffd16688"
+  hint: "#ffd166"
+  text: "#f7f0ff"
+  muted: "#bdaed6"
+  panel: "#00000059"
+  accent: "#ffd166"
+  words: ["#7fe0a0", "#6fc3ff", "#ffd84a", "#ff9a6a", "#c9a0ff", "#5ae0d0", "#ff8fb0", "#e8e8e8"]
+header:
+  background: "#6a3fa0cc"
+  text: "#ffffff"
+  logo: "#ffd166"
+footer:
+  background: "#3a2a55cc"
+  text: "#f7f0ff"
+  link: "#ffd166"
+notifications:
+  background: "#ffd166"
+  text: "#1c1330"
+  found: ["Purr-fect: {word}!", "Meow! {word}!", "Pounced on {word}!", "Whisker-worthy: {word}!"]
+  win: "Purr-fect! All words found, time for a nap!"
+icons:
+  found: "🐾"
+  win: "🏆"
+  hint: "🧶"

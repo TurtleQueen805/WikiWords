@@ -1,0 +1,40 @@
+# Castle Keep: Stone greys, royal blue and banner gold.
+name: Castle Keep
+author: TurtleQueen805
+icon: "🏰"
+description: Stone greys, royal blue and banner gold.
+match:
+  titles: [Castle, Knight, Middle Ages, King Arthur, Medieval, Dragon]
+  words: [castle, knight, medieval]
+mode: dark
+colors:
+  background: "#22252e"
+  glow: ["#3a4a8a", "#6a2a3a"]
+  dots: "#d8dcf01a"
+  cells: "#d8dcf010"
+  letter: "#f0f2fa"
+  found_letter: "#1c1f28"
+  selection: "#ffd35c88"
+  hint: "#ffd35c"
+  text: "#f0f2fa"
+  muted: "#aeb4c8"
+  panel: "#00000066"
+  accent: "#ffd35c"
+  words: ["#7fd35a", "#6fc3ff", "#ffd84a", "#ff8f5a", "#c49bff", "#5ae0c8", "#ff7a9c", "#e0e0e0"]
+header:
+  background: "#2f4aa8cc"
+  text: "#ffffff"
+  logo: "#ffd35c"
+footer:
+  background: "#3a3e4ecc"
+  text: "#f0f2fa"
+  link: "#ffd35c"
+notifications:
+  background: "#ffd35c"
+  text: "#1c1f28"
+  found: ["Noble find: {word}!", "Knighted: {word}!", "The drawbridge opens: {word}!", "Hear ye! {word}!"]
+  win: "The kingdom is yours! All words found!"
+icons:
+  found: "🛡️"
+  win: "👑"
+  hint: "🕯️"

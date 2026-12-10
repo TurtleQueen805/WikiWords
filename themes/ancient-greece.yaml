@@ -1,0 +1,40 @@
+# Ancient Greece: Aegean blue and marble white with olive and gold.
+name: Ancient Greece
+author: TurtleQueen805
+icon: "🏛️"
+description: Aegean blue and marble white with olive and gold.
+match:
+  titles: [Ancient Greece, Greek mythology, Zeus, Athens, Parthenon, Ancient Olympic Games]
+  words: [greek, greece, olympian, athenian]
+mode: light
+colors:
+  background: "#eef4f8"
+  glow: ["#9fd0f0", "#f2e3a8"]
+  dots: "#1565a01f"
+  cells: "#1565a010"
+  letter: "#12304a"
+  found_letter: "#0c2236"
+  selection: "#1565a088"
+  hint: "#c75b12"
+  text: "#12304a"
+  muted: "#4a6478"
+  panel: "#ffffffc0"
+  accent: "#1565a0"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#1565a0e6"
+  text: "#ffffff"
+  logo: "#ffd75e"
+footer:
+  background: "#dce8f0cc"
+  text: "#12304a"
+  link: "#0d4a7a"
+notifications:
+  background: "#ffd75e"
+  text: "#12304a"
+  found: ["By the gods: {word}!", "Olive wreath for {word}!", "Wise find: {word}!", "Marble-carved: {word}!"]
+  win: "Victory! You earned the olive crown!"
+icons:
+  found: "🏺"
+  win: "🏆"
+  hint: "🦉"

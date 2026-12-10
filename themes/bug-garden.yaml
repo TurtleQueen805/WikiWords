@@ -1,0 +1,40 @@
+# Bug Garden: Fresh leaf green with ladybug red and bee yellow.
+name: Bug Garden
+author: TurtleQueen805
+icon: "🐞"
+description: Fresh leaf green with ladybug red and bee yellow.
+match:
+  titles: [Insect, Butterfly, Bee, Honey bee, Ant, Ladybird, Spider, Beetle, Caterpillar, Dragonfly, Grasshopper, Firefly, Ladybug]
+  words: [insect, butterfly, ladybird, beetle, caterpillar, dragonfly, grasshopper, firefly]
+mode: light
+colors:
+  background: "#e9f7d0"
+  glow: ["#b5e36a", "#ffe066"]
+  dots: "#0000001f"
+  cells: "#00000010"
+  letter: "#1d3a10"
+  found_letter: "#122608"
+  selection: "#3f8a1f88"
+  hint: "#c0261b"
+  text: "#1d3a10"
+  muted: "#52703d"
+  panel: "#ffffffb0"
+  accent: "#3f8a1f"
+  words: ["#7fe0a0", "#6fc3ff", "#ffd84a", "#ff9a6a", "#c9a0ff", "#5ae0d0", "#ff8fb0", "#e8e8e8"]
+header:
+  background: "#2d6a14e6"
+  text: "#ffffff"
+  logo: "#ffe066"
+footer:
+  background: "#d6edaacc"
+  text: "#1d3a10"
+  link: "#a31d14"
+notifications:
+  background: "#ffe066"
+  text: "#2a2410"
+  found: ["Buzz! {word}!", "Crawled to {word}!", "Bug find: {word}!", "Fluttered to {word}!"]
+  win: "The whole garden is buzzing! You won!"
+icons:
+  found: "🐝"
+  win: "🏆"
+  hint: "🔍"

@@ -1,0 +1,41 @@
+# Galaxy Saga: Starfield black with laser blue and green glows.
+# An original look. No official logos, textures, characters or art.
+name: Galaxy Saga
+author: TurtleQueen805
+icon: "🚀"
+description: Starfield black with laser blue and green glows.
+match:
+  titles: [Star Wars, Lightsaber, Jedi, The Mandalorian]
+  words: [lightsaber, jedi, mandalorian]
+mode: dark
+colors:
+  background: "#05070f"
+  glow: ["#1c5cff", "#13c26b"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#eaf2ff"
+  found_letter: "#1a1a1a"
+  selection: "#4aa8ff99"
+  hint: "#5aff9a"
+  text: "#eaf2ff"
+  muted: "#9db4d6"
+  panel: "#00000059"
+  accent: "#4aa8ff"
+  words: ["#ff7a9c", "#7fd35a", "#6fc3ff", "#ffd84a", "#c49bff", "#ff8f5a", "#5ae0c8", "#e0e0e0"]
+header:
+  background: "#0d2a66cc"
+  text: "#ffffff"
+  logo: "#5aff9a"
+footer:
+  background: "#0a1226cc"
+  text: "#eaf2ff"
+  link: "#5aff9a"
+notifications:
+  background: "#4aa8ff"
+  text: "#05070f"
+  found: ["Laser beam hits {word}!", "{word} spotted in deep space!", "Hyperspeed to {word}!", "{word}, mission done!"]
+  win: "Galaxy saved! Every word is found!"
+icons:
+  found: "🌟"
+  win: "🏆"
+  hint: "🛰️"

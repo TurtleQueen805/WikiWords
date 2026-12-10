@@ -1,0 +1,41 @@
+# Last Squad Standing: Sunset sky, storm purple and parachute orange.
+# An original look. No official logos, art or characters.
+name: Last Squad Standing
+author: TurtleQueen805
+icon: "🪂"
+description: Sunset sky, storm purple and parachute orange.
+match:
+  titles: ["Fortnite", "Battle royale game", "Apex Legends", "PUBG: Battlegrounds", "Fortnite Battle Royale"]
+  words: [fortnite, pubg]
+mode: dark
+colors:
+  background: "#1d1236"
+  glow: ["#ff7a2f", "#5b2fc9"]
+  dots: "#ffffff1a"
+  cells: "#00000044"
+  letter: "#fff1e6"
+  found_letter: "#1d1236"
+  selection: "#ff7a2f99"
+  hint: "#ffd23f"
+  text: "#fff1e6"
+  muted: "#c4b0e6"
+  panel: "#00000059"
+  accent: "#ff7a2f"
+  words: ["#ffd84a", "#7fd0ff", "#ff9f7a", "#9be37a", "#d2a6ff", "#6fe3d0", "#ff8fb0", "#f0e68c"]
+header:
+  background: "#5b2fc9ee"
+  text: "#ffffff"
+  logo: "#ffd23f"
+footer:
+  background: "#2d1b5acc"
+  text: "#fff1e6"
+  link: "#ffb36b"
+notifications:
+  background: "#ff7a2f"
+  text: "#1d1236"
+  found: ["Landed on {word}!", "Loot found: {word}!", "{word} secured!", "Squad goals: {word}!"]
+  win: "Victory! Your squad is the last one standing!"
+icons:
+  found: "🪂"
+  win: "🏆"
+  hint: "🧭"

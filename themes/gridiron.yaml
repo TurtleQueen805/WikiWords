@@ -1,0 +1,41 @@
+# Gridiron: Turf green, leather brown and stadium white.
+# An original look. No official logos, textures, characters or art.
+name: Gridiron
+author: TurtleQueen805
+icon: "🏈"
+description: Turf green, leather brown and stadium white.
+match:
+  titles: [American football, National Football League, Super Bowl, Touchdown]
+  words: [gridiron, quarterback, touchdown]
+mode: dark
+colors:
+  background: "#1a1410"
+  glow: ["#2f7a2a", "#7a3b1a"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#faf3ea"
+  found_letter: "#1a1a1a"
+  selection: "#c9884a99"
+  hint: "#ffd84a"
+  text: "#faf3ea"
+  muted: "#cdb9a2"
+  panel: "#00000059"
+  accent: "#c9884a"
+  words: ["#ff7a9c", "#7fd35a", "#6fc3ff", "#ffd84a", "#c49bff", "#ff8f5a", "#5ae0c8", "#e0e0e0"]
+header:
+  background: "#6b3a1acc"
+  text: "#ffffff"
+  logo: "#ffd84a"
+footer:
+  background: "#2a3a1ccc"
+  text: "#faf3ea"
+  link: "#ffd84a"
+notifications:
+  background: "#ffd84a"
+  text: "#1a1410"
+  found: ["Touchdown for {word}!", "{word}, great catch!", "Hike! {word}!", "{word} crosses the line!"]
+  win: "Victory! You won the big game!"
+icons:
+  found: "🏈"
+  win: "🏆"
+  hint: "📋"

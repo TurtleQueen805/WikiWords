@@ -1,0 +1,41 @@
+# Esports Arena: Electric teal and magenta lights on a dark arena stage.
+# An original look. No official logos, art or characters.
+name: Esports Arena
+author: TurtleQueen805
+icon: "🎮"
+description: Electric teal and magenta lights on a dark arena stage.
+match:
+  titles: ["Esports", "Twitch (service)", "Video game console", "PlayStation", "Xbox", "Nintendo Switch", "Twitch", "Video game"]
+  words: [esports, console, playstation, xbox]
+mode: dark
+colors:
+  background: "#0a1a24"
+  glow: ["#00c2b8", "#a02ad0"]
+  dots: "#ffffff1a"
+  cells: "#00000044"
+  letter: "#e8fbff"
+  found_letter: "#0a1a24"
+  selection: "#00e5d488"
+  hint: "#ff4fd8"
+  text: "#e8fbff"
+  muted: "#8fc0cc"
+  panel: "#00000059"
+  accent: "#00e5d4"
+  words: ["#ffd84a", "#7fd0ff", "#ff9f7a", "#9be37a", "#d2a6ff", "#6fe3d0", "#ff8fb0", "#f0e68c"]
+header:
+  background: "#a02ad0ee"
+  text: "#ffffff"
+  logo: "#5df2ff"
+footer:
+  background: "#10303fcc"
+  text: "#e8fbff"
+  link: "#5df2ff"
+notifications:
+  background: "#00e5d4"
+  text: "#0a1a24"
+  found: ["Clutch play: {word}!", "{word} unlocked!", "Team goal: {word}!", "GG, {word}!"]
+  win: "Champions! The crowd goes wild!"
+icons:
+  found: "🎮"
+  win: "🏆"
+  hint: "🔍"

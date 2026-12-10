@@ -1,0 +1,41 @@
+# Pizza Party: Tomato red, cheesy yellow and basil green.
+# An original look. No official logos, textures, characters or art.
+name: Pizza Party
+author: TurtleQueen805
+icon: "🍕"
+description: Tomato red, cheesy yellow and basil green.
+match:
+  titles: [Pizza, Hamburger, Taco, Sushi, Food, Cooking]
+  words: [pizza, burger, recipe]
+mode: light
+colors:
+  background: "#fff4d6"
+  glow: ["#ffb34a", "#ffd0c0"]
+  dots: "#00000014"
+  cells: "#00000010"
+  letter: "#3a1a10"
+  found_letter: "#1a1a1a"
+  selection: "#c0301f99"
+  hint: "#c0301f"
+  text: "#3a1a10"
+  muted: "#7a5a40"
+  panel: "#ffffffb0"
+  accent: "#c0301f"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#c0301fe6"
+  text: "#fff8e8"
+  logo: "#ffe27a"
+footer:
+  background: "#f0dcaacc"
+  text: "#3a1a10"
+  link: "#9a2414"
+notifications:
+  background: "#3d7a22"
+  text: "#ffffff"
+  found: ["Yum! {word} is served!", "{word}, fresh and hot!", "Tasty find: {word}!", "Order up: {word}!"]
+  win: "Dinner is served! Every dish is found!"
+icons:
+  found: "🍴"
+  win: "🍽️"
+  hint: "🔍"

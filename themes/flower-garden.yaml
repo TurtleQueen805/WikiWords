@@ -1,0 +1,40 @@
+# Flower Garden: Petal pinks, fresh greens and soft sunshine.
+name: Flower Garden
+author: TurtleQueen805
+icon: "🌷"
+description: Petal pinks, fresh greens and soft sunshine.
+match:
+  titles: [Flower, Rose, Sunflower, Tulip, Garden, Plant, Tree, Daisy, Orchid, Botanical garden, Gardening, Oak, Lily]
+  words: [flower, sunflower, tulip, daisy, orchid, gardening, blossom]
+mode: light
+colors:
+  background: "#fdeef2"
+  glow: ["#ffc2d6", "#c8f0b8"]
+  dots: "#0000001f"
+  cells: "#00000010"
+  letter: "#3a1a2a"
+  found_letter: "#2a0f1c"
+  selection: "#c2185b88"
+  hint: "#b0125a"
+  text: "#3a1a2a"
+  muted: "#7a5266"
+  panel: "#ffffffb8"
+  accent: "#c2185b"
+  words: ["#7fe0a0", "#6fc3ff", "#ffd84a", "#ff9a6a", "#c9a0ff", "#5ae0d0", "#ff8fb0", "#e8e8e8"]
+header:
+  background: "#c2185be6"
+  text: "#ffffff"
+  logo: "#ffe08a"
+footer:
+  background: "#f7d4e0cc"
+  text: "#3a1a2a"
+  link: "#8f1248"
+notifications:
+  background: "#c2185b"
+  text: "#ffffff"
+  found: ["In bloom: {word}!", "Picked {word}!", "Blossomed: {word}!", "Sweet find: {word}!"]
+  win: "Your garden is in full bloom!"
+icons:
+  found: "🌸"
+  win: "🏆"
+  hint: "🔍"

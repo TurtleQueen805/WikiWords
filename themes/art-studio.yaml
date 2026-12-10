@@ -1,0 +1,41 @@
+# Art Studio: Paper white with bright paint splashes.
+# An original look. No official logos, textures, characters or art.
+name: Art Studio
+author: TurtleQueen805
+icon: "🎨"
+description: Paper white with bright paint splashes.
+match:
+  titles: [Painting, Vincent van Gogh, Leonardo da Vinci, Mona Lisa, Pablo Picasso, Drawing]
+  words: [painting, painter, sketch]
+mode: light
+colors:
+  background: "#fbf8f0"
+  glow: ["#ffd0a0", "#b0e0ff"]
+  dots: "#00000014"
+  cells: "#00000010"
+  letter: "#2a2a3a"
+  found_letter: "#1a1a1a"
+  selection: "#d6361f99"
+  hint: "#d6361f"
+  text: "#2a2a3a"
+  muted: "#6a6a7a"
+  panel: "#ffffffb0"
+  accent: "#d6361f"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#2a2a3ae6"
+  text: "#ffffff"
+  logo: "#ffd84a"
+footer:
+  background: "#ece6d6cc"
+  text: "#2a2a3a"
+  link: "#1f5fa8"
+notifications:
+  background: "#ffd84a"
+  text: "#2a2a3a"
+  found: ["A splash of {word}!", "{word}, a fine brushstroke!", "Masterpiece: {word}!", "You painted {word}!"]
+  win: "Your masterpiece is complete!"
+icons:
+  found: "🖌️"
+  win: "🖼️"
+  hint: "🔍"

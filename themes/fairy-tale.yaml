@@ -1,0 +1,41 @@
+# Fairy Tale: Soft pastel pinks, lilacs and sparkle gold.
+# An original look. No official logos, textures, characters or art.
+name: Fairy Tale
+author: TurtleQueen805
+icon: "👑"
+description: Soft pastel pinks, lilacs and sparkle gold.
+match:
+  titles: [Fairy tale, Princess, Cinderella, Frozen (2013 film), Disney Princess, Mermaid]
+  words: [fairy, princess, mermaid]
+mode: light
+colors:
+  background: "#fbe8f3"
+  glow: ["#ffb3d9", "#c9b3ff"]
+  dots: "#00000014"
+  cells: "#00000010"
+  letter: "#4a1b44"
+  found_letter: "#1a1a1a"
+  selection: "#a8328a99"
+  hint: "#a8328a"
+  text: "#4a1b44"
+  muted: "#7a4a70"
+  panel: "#ffffffb0"
+  accent: "#a8328a"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#a8328ae6"
+  text: "#fff0fa"
+  logo: "#ffe27a"
+footer:
+  background: "#f0cfe3cc"
+  text: "#4a1b44"
+  link: "#7a1f66"
+notifications:
+  background: "#a8328a"
+  text: "#ffffff"
+  found: ["Once upon a time: {word}!", "A royal find: {word}!", "{word}, happily ever after!", "{word} sparkles!"]
+  win: "Happily ever after! Every word is found!"
+icons:
+  found: "✨"
+  win: "👑"
+  hint: "🪞"

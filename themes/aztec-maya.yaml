@@ -1,0 +1,40 @@
+# Aztec and Maya: Jungle jade, sun gold and temple stone.
+name: Aztec and Maya
+author: TurtleQueen805
+icon: "🗿"
+description: Jungle jade, sun gold and temple stone.
+match:
+  titles: [Aztecs, Maya civilization, Inca Empire, Machu Picchu, Chichén Itzá]
+  words: [aztec, mayan, inca, chichen]
+mode: dark
+colors:
+  background: "#10281f"
+  glow: ["#1f7a5a", "#8a6a1a"]
+  dots: "#ffd04a1a"
+  cells: "#ffd04a10"
+  letter: "#eefbe8"
+  found_letter: "#10281f"
+  selection: "#ffd04a88"
+  hint: "#ffd04a"
+  text: "#eefbe8"
+  muted: "#a4cbb4"
+  panel: "#00000066"
+  accent: "#3ddc97"
+  words: ["#7fd35a", "#6fc3ff", "#ffd84a", "#ff8f5a", "#c49bff", "#5ae0c8", "#ff7a9c", "#e0e0e0"]
+header:
+  background: "#0f6a4acc"
+  text: "#f4fff0"
+  logo: "#ffd04a"
+footer:
+  background: "#1a3a2ecc"
+  text: "#eefbe8"
+  link: "#ffd04a"
+notifications:
+  background: "#3ddc97"
+  text: "#10281f"
+  found: ["Sun temple: {word}!", "Jade find: {word}!", "Ancient secret: {word}!", "Hidden in the jungle: {word}!"]
+  win: "You uncovered the whole lost city!"
+icons:
+  found: "🌞"
+  win: "🏆"
+  hint: "🔦"

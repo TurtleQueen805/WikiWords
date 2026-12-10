@@ -1,0 +1,40 @@
+# Dino Dig: Fossil browns, fern greens and sunset orange.
+name: Dino Dig
+author: TurtleQueen805
+icon: "🦖"
+description: Fossil browns, fern greens and sunset orange.
+match:
+  titles: [Dinosaur, Tyrannosaurus, Triceratops, Stegosaurus, Velociraptor, Fossil, Paleontology, Jurassic, Cretaceous, Mesozoic, Paleontologist]
+  words: [dinosaur, tyrannosaurus, triceratops, stegosaurus, velociraptor, fossil, paleontology, jurassic, cretaceous]
+mode: dark
+colors:
+  background: "#21160e"
+  glow: ["#4a7a2a", "#a8501f"]
+  dots: "#ffffff1a"
+  cells: "#ffffff10"
+  letter: "#f6ecd8"
+  found_letter: "#1d130b"
+  selection: "#ffb04a99"
+  hint: "#ffb04a"
+  text: "#f6ecd8"
+  muted: "#cdb48e"
+  panel: "#00000059"
+  accent: "#ffb04a"
+  words: ["#7fe0a0", "#6fc3ff", "#ffd84a", "#ff9a6a", "#c9a0ff", "#5ae0d0", "#ff8fb0", "#e8e8e8"]
+header:
+  background: "#4a7a2acc"
+  text: "#ffffff"
+  logo: "#ffd27a"
+footer:
+  background: "#6b3a17cc"
+  text: "#f6ecd8"
+  link: "#ffd27a"
+notifications:
+  background: "#ffb04a"
+  text: "#1d130b"
+  found: ["Dino discovery: {word}!", "You dug up {word}!", "Fossil found: {word}!", "Roar! {word}!"]
+  win: "You unearthed every fossil!"
+icons:
+  found: "🦴"
+  win: "🏆"
+  hint: "🔍"

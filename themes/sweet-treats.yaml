@@ -1,0 +1,41 @@
+# Sweet Treats: Pastel candy pink, mint and cream.
+# An original look. No official logos, textures, characters or art.
+name: Sweet Treats
+author: TurtleQueen805
+icon: "🍬"
+description: Pastel candy pink, mint and cream.
+match:
+  titles: [Candy, Chocolate, Ice cream, Cake, Cookie, Doughnut]
+  words: [candy, chocolate, dessert]
+mode: light
+colors:
+  background: "#fff0f5"
+  glow: ["#ffc2dc", "#c2f0e0"]
+  dots: "#00000014"
+  cells: "#00000010"
+  letter: "#4a2236"
+  found_letter: "#1a1a1a"
+  selection: "#d6337a99"
+  hint: "#d6337a"
+  text: "#4a2236"
+  muted: "#80566a"
+  panel: "#ffffffb0"
+  accent: "#d6337a"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#b02466e6"
+  text: "#ffffff"
+  logo: "#fff3a0"
+footer:
+  background: "#f8d8e6cc"
+  text: "#4a2236"
+  link: "#a81f5c"
+notifications:
+  background: "#7a4a2a"
+  text: "#ffffff"
+  found: ["Yum! {word}!", "Sweet find: {word}!", "{word}, so tasty!", "A treat: {word}!"]
+  win: "Sugar rush! Every treat is yours!"
+icons:
+  found: "🍭"
+  win: "🎂"
+  hint: "🍓"

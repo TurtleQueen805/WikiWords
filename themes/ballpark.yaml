@@ -1,0 +1,41 @@
+# Ballpark: Sunny infield dirt, bright grass and clean white.
+# An original look. No official logos, textures, characters or art.
+name: Ballpark
+author: TurtleQueen805
+icon: "⚾"
+description: Sunny infield dirt, bright grass and clean white.
+match:
+  titles: [Baseball, Major League Baseball, World Series, Home run]
+  words: [baseball, pitcher]
+mode: light
+colors:
+  background: "#f6efe0"
+  glow: ["#9fd68a", "#e8b27a"]
+  dots: "#00000014"
+  cells: "#00000010"
+  letter: "#1b2a44"
+  found_letter: "#1a1a1a"
+  selection: "#1f4fa099"
+  hint: "#1f4fa0"
+  text: "#1b2a44"
+  muted: "#5d6a80"
+  panel: "#ffffffb0"
+  accent: "#1f4fa0"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#1f4fa0e6"
+  text: "#ffffff"
+  logo: "#ffd84a"
+footer:
+  background: "#e8dcc0cc"
+  text: "#1b2a44"
+  link: "#1f4fa0"
+notifications:
+  background: "#c0392b"
+  text: "#ffffff"
+  found: ["Home run: {word}!", "{word}, out of the park!", "Strike! {word}!", "{word}, safe at home!"]
+  win: "Game over! Every word is a home run!"
+icons:
+  found: "⚾"
+  win: "🏆"
+  hint: "🧢"

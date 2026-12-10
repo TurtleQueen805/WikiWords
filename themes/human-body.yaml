@@ -1,0 +1,40 @@
+# Human Body: Warm heart reds and soft bone whites for body science.
+name: Human Body
+author: TurtleQueen805
+icon: "🫀"
+description: Warm heart reds and soft bone whites for body science.
+match:
+  titles: [Human body, Heart, Brain, Skeleton, Human skeleton, Blood, Digestion]
+  words: [anatomy, skeleton]
+mode: light
+colors:
+  background: "#fdeee9"
+  glow: ["#ffb3a7", "#c9d8ff"]
+  dots: "#c6282822"
+  cells: "#c6282812"
+  letter: "#3a1a22"
+  found_letter: "#2a0f16"
+  selection: "#c6282888"
+  hint: "#1565c0"
+  text: "#3a1a22"
+  muted: "#7a5560"
+  panel: "#ffffffbb"
+  accent: "#c62828"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#c62828e6"
+  text: "#ffffff"
+  logo: "#ffe0b2"
+footer:
+  background: "#f7d6cfcc"
+  text: "#4a1f26"
+  link: "#a01c1c"
+notifications:
+  background: "#c62828"
+  text: "#ffffff"
+  found: ["Healthy find: {word}!", "{word} is alive!", "Strong as a bone: {word}!", "Pumping along: {word}!"]
+  win: "You explored the whole body! Great job!"
+icons:
+  found: "💪"
+  win: "🏆"
+  hint: "🩺"

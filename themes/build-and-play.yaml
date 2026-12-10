@@ -1,0 +1,41 @@
+# Build and Play: Sunny island greens, sandy beach and sky blue.
+# An original look. No official logos, art or characters.
+name: Build and Play
+author: TurtleQueen805
+icon: "🏝️"
+description: Sunny island greens, sandy beach and sky blue.
+match:
+  titles: ["Roblox", "Animal Crossing", "The Sims", "Terraria", "Animal Crossing: New Horizons", "The Sims 4"]
+  words: [roblox, terraria, sims]
+mode: light
+colors:
+  background: "#e6f7e0"
+  glow: ["#a8e6ff", "#ffe6a8"]
+  dots: "#00000014"
+  cells: "#00000010"
+  letter: "#1f3a2a"
+  found_letter: "#1f3a2a"
+  selection: "#2a9d6a88"
+  hint: "#d9480f"
+  text: "#1f3a2a"
+  muted: "#4f6e5a"
+  panel: "#ffffffb0"
+  accent: "#2a9d6a"
+  words: ["#ffd84a", "#7fd0ff", "#ff9f7a", "#9be37a", "#d2a6ff", "#6fe3d0", "#ff8fb0", "#f0e68c"]
+header:
+  background: "#1f7a52ee"
+  text: "#ffffff"
+  logo: "#ffe14a"
+footer:
+  background: "#f3e2b8cc"
+  text: "#3b2a12"
+  link: "#0b6b45"
+notifications:
+  background: "#ffd84a"
+  text: "#1f3a2a"
+  found: ["You built {word}!", "{word} added to the island!", "Decorated with {word}!", "Nice build: {word}!"]
+  win: "Your world is complete! Time to show it off!"
+icons:
+  found: "🏡"
+  win: "🌟"
+  hint: "💡"

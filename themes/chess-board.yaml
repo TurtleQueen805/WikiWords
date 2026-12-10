@@ -1,0 +1,41 @@
+# Chess Board: Classic wood and cream squares for thinking games.
+# An original look. No official logos, art or characters.
+name: Chess Board
+author: TurtleQueen805
+icon: "♟️"
+description: Classic wood and cream squares for thinking games.
+match:
+  titles: ["Chess", "Chess piece", "Checkmate", "Grandmaster (chess)", "Checkers", "Chess opening", "Draughts"]
+  words: [chess, checkmate, checkers, grandmaster]
+mode: light
+colors:
+  background: "#f1e4c8"
+  glow: ["#c9a26a", "#e9d9b0"]
+  dots: "#00000014"
+  cells: "#00000010"
+  letter: "#2a1a0e"
+  found_letter: "#2a1a0e"
+  selection: "#7a4a1f88"
+  hint: "#a3361a"
+  text: "#2a1a0e"
+  muted: "#6b5236"
+  panel: "#ffffffb0"
+  accent: "#7a4a1f"
+  words: ["#ffd84a", "#7fd0ff", "#ff9f7a", "#9be37a", "#d2a6ff", "#6fe3d0", "#ff8fb0", "#f0e68c"]
+header:
+  background: "#3b2614f2"
+  text: "#f6ecd4"
+  logo: "#e6c35a"
+footer:
+  background: "#d8bd8acc"
+  text: "#2a1a0e"
+  link: "#6b2a0f"
+notifications:
+  background: "#3b2614"
+  text: "#f6ecd4"
+  found: ["Nice move: {word}!", "{word} captured!", "A clever play: {word}!", "Your move found {word}!"]
+  win: "Checkmate! A brilliant win!"
+icons:
+  found: "♞"
+  win: "👑"
+  hint: "💡"

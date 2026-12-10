@@ -1,0 +1,41 @@
+# Hoops Court: Warm hardwood orange with deep navy.
+# An original look. No official logos, textures, characters or art.
+name: Hoops Court
+author: TurtleQueen805
+icon: "🏀"
+description: Warm hardwood orange with deep navy.
+match:
+  titles: [Basketball, National Basketball Association, LeBron James, Michael Jordan, Stephen Curry]
+  words: [basketball, nba]
+mode: dark
+colors:
+  background: "#1a1226"
+  glow: ["#ff7a1a", "#b8651f"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#fff4e8"
+  found_letter: "#1a1a1a"
+  selection: "#ff8a2a99"
+  hint: "#ffb04a"
+  text: "#fff4e8"
+  muted: "#d4bca0"
+  panel: "#00000059"
+  accent: "#ff8a2a"
+  words: ["#ff7a9c", "#7fd35a", "#6fc3ff", "#ffd84a", "#c49bff", "#ff8f5a", "#5ae0c8", "#e0e0e0"]
+header:
+  background: "#5a2a08cc"
+  text: "#fff4e8"
+  logo: "#ffb04a"
+footer:
+  background: "#2a1a40cc"
+  text: "#fff4e8"
+  link: "#ffb04a"
+notifications:
+  background: "#ff8a2a"
+  text: "#1a0f08"
+  found: ["Swish! {word}!", "{word} slams it in!", "Nothing but net: {word}!", "{word} scores big!"]
+  win: "Buzzer beater! You won the game!"
+icons:
+  found: "🏀"
+  win: "🏆"
+  hint: "🔔"

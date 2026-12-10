@@ -1,0 +1,40 @@
+# Ocean Liner: Deep sea navy with foam white and lifebuoy red.
+name: Ocean Liner
+author: TurtleQueen805
+icon: "🚢"
+description: Deep sea navy with foam white and lifebuoy red.
+match:
+  titles: [Titanic, Ship, Shipwreck, Ocean liner, Submarine]
+  words: [titanic, shipwreck, liner, submarine]
+mode: dark
+colors:
+  background: "#071a2e"
+  glow: ["#0f4a7a", "#0f6a6a"]
+  dots: "#9fd8ff1a"
+  cells: "#9fd8ff10"
+  letter: "#e8f6ff"
+  found_letter: "#071a2e"
+  selection: "#ff6a5a88"
+  hint: "#ffb4a8"
+  text: "#e8f6ff"
+  muted: "#8fb4cf"
+  panel: "#00000066"
+  accent: "#4fc3f7"
+  words: ["#7fd35a", "#6fc3ff", "#ffd84a", "#ff8f5a", "#c49bff", "#5ae0c8", "#ff7a9c", "#e0e0e0"]
+header:
+  background: "#0f4a7acc"
+  text: "#ffffff"
+  logo: "#ff8a7a"
+footer:
+  background: "#0c2840cc"
+  text: "#e8f6ff"
+  link: "#4fc3f7"
+notifications:
+  background: "#4fc3f7"
+  text: "#071a2e"
+  found: ["Anchors aweigh: {word}!", "Smooth sailing: {word}!", "Deep dive find: {word}!", "Spotted {word}!"]
+  win: "Safe harbour! Every word found!"
+icons:
+  found: "⚓"
+  win: "🏆"
+  hint: "🔦"

@@ -1,0 +1,40 @@
+# Under the Sea: Deep blues, coral pink and bubbly teal.
+name: Under the Sea
+author: TurtleQueen805
+icon: "🐙"
+description: Deep blues, coral pink and bubbly teal.
+match:
+  titles: [Ocean, Coral reef, Great Barrier Reef, Deep sea, Octopus, Jellyfish, Whale, Dolphin, Sea, Marine biology, Coral, Seabed]
+  words: [ocean, coral, octopus, jellyfish, dolphin, whale, seabed]
+mode: dark
+colors:
+  background: "#06223d"
+  glow: ["#0b6fa4", "#c2457a"]
+  dots: "#ffffff1a"
+  cells: "#ffffff10"
+  letter: "#eaf8ff"
+  found_letter: "#06223d"
+  selection: "#5ae0d099"
+  hint: "#5ae0d0"
+  text: "#eaf8ff"
+  muted: "#9fc9dd"
+  panel: "#00000055"
+  accent: "#5ae0d0"
+  words: ["#7fe0a0", "#6fc3ff", "#ffd84a", "#ff9a6a", "#c9a0ff", "#5ae0d0", "#ff8fb0", "#e8e8e8"]
+header:
+  background: "#0b6fa4cc"
+  text: "#ffffff"
+  logo: "#ffb3c8"
+footer:
+  background: "#04304fcc"
+  text: "#eaf8ff"
+  link: "#ffb3c8"
+notifications:
+  background: "#5ae0d0"
+  text: "#06223d"
+  found: ["Splash! {word}!", "Bubbles for {word}!", "You netted {word}!", "Swimming with {word}!"]
+  win: "You explored the whole ocean!"
+icons:
+  found: "🫧"
+  win: "🐠"
+  hint: "🧭"

@@ -1,0 +1,41 @@
+# Light Stick Glow: Neon purple, mint and pink like a bright fan concert.
+# An original look. No official logos, textures, characters or art.
+name: Light Stick Glow
+author: TurtleQueen805
+icon: "💜"
+description: Neon purple, mint and pink like a bright fan concert.
+match:
+  titles: [K-pop, BTS, Blackpink, Stray Kids]
+  words: [k-pop, kpop]
+mode: dark
+colors:
+  background: "#120a2a"
+  glow: ["#9b5cff", "#00d9c0"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#f4eeff"
+  found_letter: "#1a1a1a"
+  selection: "#b98bff99"
+  hint: "#5ff5d6"
+  text: "#f4eeff"
+  muted: "#bcaee0"
+  panel: "#00000059"
+  accent: "#b98bff"
+  words: ["#ff7a9c", "#7fd35a", "#6fc3ff", "#ffd84a", "#c49bff", "#ff8f5a", "#5ae0c8", "#e0e0e0"]
+header:
+  background: "#7b3cffcc"
+  text: "#ffffff"
+  logo: "#5ff5d6"
+footer:
+  background: "#1f1245cc"
+  text: "#f4eeff"
+  link: "#5ff5d6"
+notifications:
+  background: "#5ff5d6"
+  text: "#120a2a"
+  found: ["{word} nailed the dance!", "Fans cheer for {word}!", "Light up {word}!", "{word}, perfect moves!"]
+  win: "Final bow! Every word is in the show!"
+icons:
+  found: "💜"
+  win: "🎉"
+  hint: "🔦"

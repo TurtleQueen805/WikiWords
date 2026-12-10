@@ -1,0 +1,41 @@
+# Wizard School: Deep midnight blue, candle gold and castle stone.
+# An original look. No official logos, textures, characters or art.
+name: Wizard School
+author: TurtleQueen805
+icon: "🪄"
+description: Deep midnight blue, candle gold and castle stone.
+match:
+  titles: [Harry Potter, Hogwarts, Harry Potter (character), Wizard, Magic (supernatural)]
+  words: [wizard, wizards, sorcery]
+mode: dark
+colors:
+  background: "#150f2e"
+  glow: ["#4b2fa0", "#a8741a"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#f3eefc"
+  found_letter: "#1a1a1a"
+  selection: "#e3b34199"
+  hint: "#ffd34a"
+  text: "#f3eefc"
+  muted: "#b9b0d6"
+  panel: "#00000059"
+  accent: "#e3b341"
+  words: ["#ff7a9c", "#7fd35a", "#6fc3ff", "#ffd84a", "#c49bff", "#ff8f5a", "#5ae0c8", "#e0e0e0"]
+header:
+  background: "#4b2fa0cc"
+  text: "#fff6d6"
+  logo: "#ffd34a"
+footer:
+  background: "#241a4ccc"
+  text: "#f3eefc"
+  link: "#ffd34a"
+notifications:
+  background: "#e3b341"
+  text: "#150f2e"
+  found: ["A spell reveals {word}!", "{word} appears by magic!", "Abracadabra: {word}!", "{word}, spell cast!"]
+  win: "Magnificent! You mastered every spell!"
+icons:
+  found: "✨"
+  win: "🧙"
+  hint: "🕯️"

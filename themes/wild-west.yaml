@@ -1,0 +1,40 @@
+# Wild West: Dusty orange sunset, leather brown and sky blue.
+name: Wild West
+author: TurtleQueen805
+icon: "🤠"
+description: Dusty orange sunset, leather brown and sky blue.
+match:
+  titles: [American frontier, Cowboy, Gold rush, California gold rush, Rodeo]
+  words: [cowboy, frontier, rodeo, gold rush]
+mode: dark
+colors:
+  background: "#2e1a10"
+  glow: ["#b85a1f", "#7a3a2a"]
+  dots: "#ffcf8a1a"
+  cells: "#ffcf8a10"
+  letter: "#fdf0dc"
+  found_letter: "#2e1a10"
+  selection: "#ffcf6a88"
+  hint: "#ffcf6a"
+  text: "#fdf0dc"
+  muted: "#d4b494"
+  panel: "#00000066"
+  accent: "#ff9a3c"
+  words: ["#7fd35a", "#6fc3ff", "#ffd84a", "#ff8f5a", "#c49bff", "#5ae0c8", "#ff7a9c", "#e0e0e0"]
+header:
+  background: "#9a4a1ecc"
+  text: "#fff4e0"
+  logo: "#ffd86a"
+footer:
+  background: "#4a2a18cc"
+  text: "#fdf0dc"
+  link: "#ffcf6a"
+notifications:
+  background: "#ff9a3c"
+  text: "#2e1a10"
+  found: ["Yeehaw! {word}!", "Strike gold: {word}!", "Howdy, {word}!", "Lassoed {word}!"]
+  win: "Sundown! You rounded up every word!"
+icons:
+  found: "⭐"
+  win: "🏆"
+  hint: "🌵"

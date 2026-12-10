@@ -1,0 +1,41 @@
+# Platform Hopper: Sky blue, brick red and coin gold for jumping adventures.
+# An original look. No official logos, art or characters.
+name: Platform Hopper
+author: TurtleQueen805
+icon: "🍄"
+description: Sky blue, brick red and coin gold for jumping adventures.
+match:
+  titles: ["Super Mario", "Mario (franchise)", "Super Mario Bros.", "Platform game", "Nintendo"]
+  words: [mario, platformer, nintendo]
+mode: light
+colors:
+  background: "#bfe6ff"
+  glow: ["#fff2a8", "#9be37a"]
+  dots: "#00000014"
+  cells: "#00000010"
+  letter: "#1b2a4a"
+  found_letter: "#1b2a4a"
+  selection: "#d6322288"
+  hint: "#c0261a"
+  text: "#1b2a4a"
+  muted: "#4a5f80"
+  panel: "#ffffffb0"
+  accent: "#d63222"
+  words: ["#ffd84a", "#7fd0ff", "#ff9f7a", "#9be37a", "#d2a6ff", "#6fe3d0", "#ff8fb0", "#f0e68c"]
+header:
+  background: "#d63222ee"
+  text: "#ffffff"
+  logo: "#ffe14a"
+footer:
+  background: "#7a4a22e6"
+  text: "#fff6e0"
+  link: "#ffe14a"
+notifications:
+  background: "#ffd23f"
+  text: "#2a1a00"
+  found: ["Hop! {word} found!", "Coin collected: {word}!", "{word} in the bag!", "Super jump to {word}!"]
+  win: "Level complete! You reached the flag!"
+icons:
+  found: "🪙"
+  win: "⭐"
+  hint: "💡"

@@ -1,0 +1,41 @@
+# Brick Builder: Primary-colour plastic brick red, yellow and blue.
+# An original look. No official logos, art or characters.
+name: Brick Builder
+author: TurtleQueen805
+icon: "🧩"
+description: Primary-colour plastic brick red, yellow and blue.
+match:
+  titles: ["Lego", "Lego Group", "Duplo", "Legoland", "The Lego Group", "Lego minifigure"]
+  words: [lego, duplo, legoland, minifigure]
+mode: light
+colors:
+  background: "#fff6c9"
+  glow: ["#ff9a9a", "#9ac8ff"]
+  dots: "#00000014"
+  cells: "#00000010"
+  letter: "#1a2a5a"
+  found_letter: "#1a2a5a"
+  selection: "#e0282888"
+  hint: "#c01818"
+  text: "#1a2a5a"
+  muted: "#556080"
+  panel: "#ffffffb0"
+  accent: "#1a5fd0"
+  words: ["#ffd84a", "#7fd0ff", "#ff9f7a", "#9be37a", "#d2a6ff", "#6fe3d0", "#ff8fb0", "#f0e68c"]
+header:
+  background: "#c81e1eee"
+  text: "#ffffff"
+  logo: "#ffe14a"
+footer:
+  background: "#123f96e6"
+  text: "#ffffff"
+  link: "#ffe14a"
+notifications:
+  background: "#ffd400"
+  text: "#1a2a5a"
+  found: ["Snap! {word} clicked in!", "{word} brick placed!", "Built {word}!", "Click! {word} fits!"]
+  win: "Your whole model is built! Amazing work!"
+icons:
+  found: "🧱"
+  win: "🏆"
+  hint: "🔎"

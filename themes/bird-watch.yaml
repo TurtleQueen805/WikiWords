@@ -1,0 +1,40 @@
+# Bird Watch: Twilight indigo with feather gold and sunset pink.
+name: Bird Watch
+author: TurtleQueen805
+icon: "🦉"
+description: Twilight indigo with feather gold and sunset pink.
+match:
+  titles: [Bird, Owl, Eagle, Bald eagle, Hummingbird, Flamingo, Peafowl, Peacock, Falcon, Songbird, Ornithology, Birdwatching]
+  words: [owl, eagle, hummingbird, flamingo, peafowl, falcon, ornithology]
+mode: dark
+colors:
+  background: "#1d1f3d"
+  glow: ["#4a4fa0", "#c75a8a"]
+  dots: "#ffffff1a"
+  cells: "#ffffff10"
+  letter: "#f4f2ff"
+  found_letter: "#16182f"
+  selection: "#ffc85a99"
+  hint: "#ffc85a"
+  text: "#f4f2ff"
+  muted: "#b2b4d8"
+  panel: "#00000059"
+  accent: "#ffc85a"
+  words: ["#7fe0a0", "#6fc3ff", "#ffd84a", "#ff9a6a", "#c9a0ff", "#5ae0d0", "#ff8fb0", "#e8e8e8"]
+header:
+  background: "#4a4fa0cc"
+  text: "#ffffff"
+  logo: "#ffc85a"
+footer:
+  background: "#2a2d5acc"
+  text: "#f4f2ff"
+  link: "#ffb3d0"
+notifications:
+  background: "#ff8fb8"
+  text: "#16182f"
+  found: ["Tweet! {word}!", "Spotted {word}!", "Took flight: {word}!", "Bird's-eye find: {word}!"]
+  win: "You spotted every bird in the sky!"
+icons:
+  found: "🪶"
+  win: "🏆"
+  hint: "🔭"

@@ -1,0 +1,40 @@
+# Desert Dunes: Warm dunes, cactus green and a hot orange sun.
+name: Desert Dunes
+author: TurtleQueen805
+icon: "🌵"
+description: Warm dunes, cactus green and a hot orange sun.
+match:
+  titles: [Desert, Sahara, Camel, Cactus, Scorpion, Sand dune, Gobi Desert, Mojave Desert, Oasis, Dromedary]
+  words: [desert, sahara, camel, cactus, scorpion, oasis, dromedary]
+mode: light
+colors:
+  background: "#f9e0b4"
+  glow: ["#ff9a4a", "#f6c97a"]
+  dots: "#0000001f"
+  cells: "#00000010"
+  letter: "#4a2a10"
+  found_letter: "#341a08"
+  selection: "#c2410caa"
+  hint: "#9a2a0c"
+  text: "#4a2a10"
+  muted: "#80593a"
+  panel: "#fff3d9b0"
+  accent: "#c2410c"
+  words: ["#7fe0a0", "#6fc3ff", "#ffd84a", "#ff9a6a", "#c9a0ff", "#5ae0d0", "#ff8fb0", "#e8e8e8"]
+header:
+  background: "#9a3f0ce6"
+  text: "#fff3d9"
+  logo: "#ffd27a"
+footer:
+  background: "#efcf9acc"
+  text: "#4a2a10"
+  link: "#7a3208"
+notifications:
+  background: "#c2410c"
+  text: "#fff3d9"
+  found: ["Dune find: {word}!", "Sandy! {word}!", "Oasis found: {word}!", "Dug out {word}!"]
+  win: "You crossed the whole desert!"
+icons:
+  found: "☀️"
+  win: "🏆"
+  hint: "🧭"
