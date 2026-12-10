@@ -9,10 +9,12 @@ Every word you find unlocks a real fact from the article in the "Did you know?" 
 ## Features
 
 - Type any topic and the article loads automatically (or paste your own text)
-- Easy, Medium and Hard levels: across and down, then diagonals, then backwards
+- A slider for how many words (5 to 30) that snaps to Chill, Classic, Tricky, Tough and Epic. Bigger puzzles add diagonals, then backwards words
 - Drag across letters to circle a word, on a phone or a computer
 - Facts from the article unlock as you find words
-- Timer, hints, a progress bar and a celebration when you finish
+- The puzzle is drawn on a full-page dot-matrix canvas, with letters that fly in, hop and ripple
+- Timer (with pause), hints, shuffle, light and dark mode, and a celebration when you finish
+- Turk the Turtle stops by every 5 minutes with a nudge to support Wikipedia and gaming charities (you can turn him off)
 - Your game is saved, so a refresh doesn't lose your progress
 - One self-contained `index.html` with no build step, no tracking and no accounts
 

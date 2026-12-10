@@ -91,6 +91,29 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @keyframes up{from{transform:translate(-50%,30px);opacity:0}}
 .foot .ver{opacity:.6}
 
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);font-weight:600;font-size:14px;cursor:pointer}
+.switchrow input{position:absolute;opacity:0;pointer-events:none}
+.switchrow i{flex:none;width:46px;height:26px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;transition:background .2s}
+.switchrow i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.switchrow input:checked+i{background:var(--lime)}.switchrow input:checked+i::after{transform:translateX(20px)}
+.switchrow input:focus-visible+i{outline:3px solid var(--yellow);outline-offset:2px}
+.turk{position:fixed;z-index:40;left:clamp(8px,2vw,24px);bottom:calc(8px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:0;pointer-events:none;animation:turkIn .6s cubic-bezier(.3,1.5,.6,1)}
+.turk.out{animation:turkOut .4s ease-in forwards}
+@keyframes turkIn{from{transform:translateY(140%)}}@keyframes turkOut{to{transform:translateY(140%)}}
+.turk-svg{width:clamp(96px,11vw,130px);flex:none;order:-1;pointer-events:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3));animation:bob 2.4s ease-in-out infinite}
+.turk-svg .head{transform-origin:100px 56px;animation:nod 2.4s ease-in-out infinite}
+.turk-svg .eyes{transform-origin:101px 46px;animation:blink 4s infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}@keyframes nod{50%{transform:rotate(-6deg)}}@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+.bubble{pointer-events:auto;position:relative;max-width:min(320px,calc(100vw - 130px));margin:0 0 70px -6px;padding:12px 14px 10px;border-radius:18px 18px 18px 4px;background:#fff;color:#2a1d5c;box-shadow:0 12px 30px rgba(0,0,0,.3);font-size:14px;line-height:1.4}
+.bubble .tname{display:block;font-family:"Lilita One",Rubik,sans-serif;font-weight:400;font-size:16px;color:#1f9e8f;padding-right:22px}
+.bubble p{margin:4px 0 10px}
+.bubble .trow{display:flex;gap:8px}.bubble .btn{height:36px;padding:0 12px;font-size:14px}
+.bubble .btn:not(.go){background:#efe9ff;border-color:#efe9ff;color:#2a1d5c}
+.bubble .btn.go{text-decoration:none}
+.bubble .tx{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;color:#6f63a8;font-size:14px}
+.bubble .toff{display:block;margin-top:6px;font-size:12px;color:#6f63a8;text-decoration:underline;padding:2px 0}
+@media (max-width:700px){.bubble{margin-bottom:56px;font-size:13px}}
+
 /* learn panel */
 .play.three{grid-template-columns:clamp(240px,22vw,330px) minmax(0,1fr) clamp(220px,20vw,300px)}
 .learn{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0}
@@ -281,6 +304,7 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
       <div class="ticks" id="ticks"></div>
     </div>
     <div class="cntinfo" id="cntInfo"></div>
+    <label class="switchrow"><span>🐢 Turk the Turtle stops by every 5 minutes</span><input type="checkbox" id="turkOn" role="switch"><i></i></label>
     <details id="pasteBox">
       <summary>Paste text instead</summary>
       <textarea id="paste" placeholder="Paste any article or notes here…"></textarea>
@@ -310,6 +334,33 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
   </div>
 </div>
 <div class="confetti" id="confetti"></div>
+
+<!-- Turk the Turtle -->
+<div class="turk" id="turk" hidden>
+  <div class="bubble" role="status" aria-live="polite">
+    <button class="tx" id="turkClose" type="button" aria-label="Close">✕</button>
+    <b class="tname">Turk the Turtle</b>
+    <p id="turkSay"></p>
+    <div class="trow"><a class="btn go" id="turkLink" target="_blank" rel="noopener">❤ Donate</a><button class="btn" id="turkLater" type="button">Later</button></div>
+    <button class="toff" id="turkOff" type="button">Turn off Turk</button>
+  </div>
+  <svg class="turk-svg" viewBox="0 0 120 100" aria-hidden="true">
+      <ellipse cx="60" cy="92" rx="40" ry="5" fill="rgba(0,0,0,.18)"/>
+      <ellipse class="leg" cx="30" cy="80" rx="10" ry="7" fill="#5fcf6a"/><ellipse class="leg" cx="80" cy="82" rx="10" ry="7" fill="#5fcf6a"/>
+      <path d="M18 74c0-26 18-42 40-42s40 16 40 42z" fill="#1f9e8f"/>
+      <path d="M18 74c0-26 18-42 40-42s40 16 40 42z" fill="none" stroke="#14706a" stroke-width="3"/>
+      <path d="M58 38l11 7v12l-11 7-11-7V45zM36 52l9 5v10l-9 5-9-5V57zM80 52l9 5v10l-9 5-9-5V57z" fill="#2fc0ad" stroke="#14706a" stroke-width="2"/>
+      <rect x="16" y="70" width="84" height="8" rx="4" fill="#ffd23f"/>
+      <g class="head"><circle cx="100" cy="50" r="17" fill="#5fcf6a"/>
+        <path d="M86 58c6 4 22 4 28-2" stroke="#2e8f3e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <g class="eyes"><circle cx="95" cy="46" r="5.5" fill="#fff"/><circle cx="107" cy="46" r="5.5" fill="#fff"/>
+        <circle cx="96" cy="47" r="3" fill="#1b1145"/><circle cx="108" cy="47" r="3" fill="#1b1145"/>
+        <circle cx="97" cy="45.5" r="1" fill="#fff"/><circle cx="109" cy="45.5" r="1" fill="#fff"/></g>
+        <circle cx="90" cy="54" r="3" fill="#ff8fbf" opacity=".6"/>
+        <path d="M86 38c4-8 24-10 30 0" stroke="#ff4fa3" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M116 38l7-4M116 39l6 3" stroke="#ff4fa3" stroke-width="3.5" stroke-linecap="round"/></g>
+    </svg>
+</div>
 
 <script>
 {
@@ -396,15 +447,22 @@ async function fetchWiki(q){
 }
 
 /* ---------- build puzzle ---------- */
-function build(keep){
+// Seeded random numbers (mulberry32), so a topic + word list + seed always builds the same grid.
+function makeRng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const newSeed=()=>Math.random()*4294967296>>>0;
+/* build(keep, seed): keep=true is a shuffle (found words stay found).
+   Pass a seed to rebuild an exact grid, e.g. for multiplayer: same S.sel + S.count + seed = same puzzle.
+   The seed used is stored in S.seed. */
+function build(keep,seed){
   if(paused)setPause(false);
+  S.seed=seed==null?newSeed():seed>>>0;const rnd=makeRng(S.seed);
   const L=cfg(S.count);const N=S.N=L.n;
   const words=S.sel.map(show=>({show,w:norm(show)})).filter(o=>o.w.length>=3&&o.w.length<=N).sort((a,b)=>b.w.length-a.w.length);
   let best=null;
   for(let attempt=0;attempt<6;attempt++){
     const grid=Array.from({length:N},()=>Array(N).fill(""));const placed=[];
     for(const o of words){let ok=false;
-      for(let t=0;t<500&&!ok;t++){const[dr,dc]=L.dirs[Math.random()*L.dirs.length|0];const r=Math.random()*N|0,c=Math.random()*N|0;
+      for(let t=0;t<500&&!ok;t++){const[dr,dc]=L.dirs[rnd()*L.dirs.length|0];const r=rnd()*N|0,c=rnd()*N|0;
         const er=r+dr*(o.w.length-1),ec=c+dc*(o.w.length-1);if(er<0||er>=N||ec<0||ec>=N)continue;
         let fit=true;for(let i=0;i<o.w.length;i++){const g=grid[r+dr*i][c+dc*i];if(g&&g!==o.w[i]){fit=false;break}}
         if(!fit)continue;const cells=[];for(let i=0;i<o.w.length;i++){grid[r+dr*i][c+dc*i]=o.w[i];cells.push((r+dr*i)*N+c+dc*i)}
@@ -413,7 +471,7 @@ function build(keep){
     if(placed.length===words.length)break;
   }
   const AB="AABCDEEEFGHIIKLMNNOOPRRSSTTUWY";
-  for(const row of best.grid)for(let c=0;c<N;c++)if(!row[c])row[c]=AB[Math.random()*AB.length|0];
+  for(const row of best.grid)for(let c=0;c<N;c++)if(!row[c])row[c]=AB[rnd()*AB.length|0];
   best.placed.sort((a,b)=>a.show.localeCompare(b.show));
   best.placed.forEach((p,i)=>p.color=COLORS[i%COLORS.length]);
   if(keep){ // shuffle: same game, new layout. Keep found words, time and hints.
@@ -475,9 +533,21 @@ function pathTo(s,e){
 function tryMatch(){
   if(line.length<2)return false;const s=line.join(","),rs=[...line].reverse().join(",");
   for(const p of S.placed){if(S.found.includes(p.w))continue;const k=p.cells.join(",");
-    if(k===s||k===rs){S.found.push(p.w);lastFound=p.w;fx.found(p);renderList();renderLearn(p.w);toast(praise(p.show)+((S.info&&S.info.facts[p.w])?" · fact unlocked 📖":""));save();
-      if(S.found.length===S.placed.length)setTimeout(win,500);return true}}
+    if(k===s||k===rs){markFound(p.w);return true}}
   return false}
+/* markFound(word, opts): marks a placed word as found, with highlight, hop, fact unlock and win check.
+   word can be the display text or the letters-only form. opts.color overrides the highlight colour,
+   opts.by (a name) changes the toast, opts.quiet skips the toast. Returns true if it was newly found.
+   onFound(cb) registers listeners: cb({word, show, color, by}) runs after every find, local or remote. */
+const foundListeners=[];const onFound=cb=>foundListeners.push(cb);
+function markFound(word,opts={}){const w=norm(word);const p=S.placed.find(x=>x.w===w);if(!p||S.found.includes(w)||S.done)return false;
+  if(opts.color)p.color=opts.color;
+  S.found.push(w);lastFound=w;fx.found(p);renderList();renderLearn(w);
+  const fact=(S.info&&S.info.facts[w])?" · fact unlocked 📖":"";
+  if(!opts.quiet)toast(opts.by?`${opts.by} found ${p.show}!${fact}`:praise(p.show)+fact);save();
+  for(const cb of foundListeners)try{cb({word:w,show:p.show,color:p.color,by:opts.by||null})}catch(e){}
+  if(S.found.length===S.placed.length)setTimeout(win,500);return true}
+window.WikiWords={get state(){return S},build,markFound,onFound,cfg,extract,makeInfo,fetchWiki};
 const PRAISE=["Nice!","Boom!","Got it!","Sharp eyes!","Yesss!","Nailed it!","On fire 🔥","Too easy!"];
 const praise=w=>`${PRAISE[Math.random()*PRAISE.length|0]} ${w}`;
 const g=$("grid");
@@ -644,6 +714,37 @@ document.fonts&&document.fonts.ready.then(()=>dirty=true);
 g.addEventListener("pointermove",e=>{const i=dragging?-1:cellFromEvent(e);if(i!==hover){hover=i??-1;dirty=true}});
 g.addEventListener("pointerleave",()=>{hover=-1;dirty=true});
 resize();requestAnimationFrame(frame);
+
+
+/* ---------- Turk the Turtle: friendly nudges every 5 minutes of play ---------- */
+const WIKI="https://donate.wikimedia.org/",CP="https://childsplaycharity.org/",AG="https://ablegamers.org/",SE="https://www.specialeffect.org.uk/";
+const QUIPS=[
+  ["Psst! Every fact in this game was written by Wikipedia volunteers. A small donation keeps it free for everyone. 🐢",WIKI,"❤ Donate to Wikipedia"],
+  ["I'm 80 years old and Wikipedia still knows more than me. Want to chip in a few bucks to keep it going?",WIKI,"❤ Donate to Wikipedia"],
+  ["Shell yeah, you're on a roll! Fun fact: Wikipedia has no ads. Readers like you keep it running.",WIKI,"❤ Donate to Wikipedia"],
+  ["Taking a break? Turtles approve. Stretch, drink some water, and maybe give Wikipedia some love.",WIKI,"❤ Donate to Wikipedia"],
+  ["Slow and steady finds the words! And slow and steady donations keep Wikipedia free. 💚",WIKI,"❤ Donate to Wikipedia"],
+  ["Child's Play brings games and toys to kids stuck in hospitals. That's the best power-up I know.",CP,"🎮 Check out Child's Play"],
+  ["AbleGamers helps people with disabilities play games. Everyone deserves a turn, even turtles with tiny flippers.",AG,"🎮 Check out AbleGamers"],
+  ["SpecialEffect builds setups so people can play games with their eyes. My shell is officially rattled.",SE,"🎮 Check out SpecialEffect"],
+];
+const TURK_EVERY=5*60;let turkOn=true,turkSecs=0,turkIdx=Math.random()*QUIPS.length|0,turkHide=null;
+try{turkOn=localStorage.getItem("wikiwords-turk")!=="off"}catch(e){}
+$("turkOn").checked=turkOn;
+$("turkOn").onchange=()=>{setTurk($("turkOn").checked)};
+function setTurk(on){turkOn=on;$("turkOn").checked=on;try{localStorage.setItem("wikiwords-turk",on?"on":"off")}catch(e){}if(!on)hideTurk(true);turkSecs=0}
+function busyScreen(){return !$("setup").hidden||!$("winBox").hidden||document.visibilityState!=="visible"}
+function showTurk(){if(!turkOn||!$("turk").hidden)return;const[q,url,label]=QUIPS[turkIdx++%QUIPS.length];
+  $("turkSay").textContent=q;$("turkLink").href=url;$("turkLink").textContent=label;
+  const t=$("turk");t.classList.remove("out");t.hidden=false;clearTimeout(turkHide);turkHide=setTimeout(()=>hideTurk(),20000)}
+function hideTurk(now){const t=$("turk");if(t.hidden)return;clearTimeout(turkHide);if(now||reduce){t.hidden=true;return}
+  t.classList.add("out");setTimeout(()=>{t.hidden=true;t.classList.remove("out")},400)}
+setInterval(()=>{if(!turkOn||busyScreen()||!$("turk").hidden)return;if(++turkSecs>=TURK_EVERY){turkSecs=0;showTurk()}},1000);
+$("turkClose").onclick=$("turkLater").onclick=()=>hideTurk();
+$("turkLink").onclick=()=>setTimeout(()=>hideTurk(),300);
+$("turkOff").onclick=()=>{setTurk(false);toast("Turk is off. Turn him back on under New puzzle.")};
+$("turk").querySelector(".turk-svg").addEventListener("click",()=>hideTurk());
+if(/[?&]turk=now/.test(location.search))setTimeout(()=>{turkOn=true;showTurk()},1500); // preview: add ?turk=now to the URL
 
 /* ---------- board theme ---------- */
 function setBoard(dark,store){document.body.classList.toggle("dark-board",dark);themeChanged();const b=$("themeBtn");
