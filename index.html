@@ -85,6 +85,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .gridwrap{transition:background .3s,box-shadow .3s}#grid .c{transition:color .3s}
 .themebtn{flex:none}
 
+.pausebtn{cursor:pointer;color:inherit;font:inherit;font-weight:800}
+.pausebtn:hover{filter:brightness(1.2)}
+.pausebtn[aria-pressed=true]{background:var(--yellow);color:#2a1d5c;border-color:var(--yellow)}
+body.is-paused #grid,body.is-paused #hl{filter:blur(9px);opacity:.5}
+.paused{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;border-radius:var(--r);color:var(--tile-ink)}
+.paused .pz{font-family:"Lilita One",Rubik,sans-serif;font-size:clamp(28px,7cqmin,52px)}
+.paused p{margin:4px 0 14px;font-weight:600}
+
 /* learn panel */
 .play.three{grid-template-columns:clamp(240px,22vw,330px) minmax(0,1fr) clamp(220px,20vw,300px)}
 .learn{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0}
@@ -193,7 +201,7 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
   <div class="logo">Wiki<b>Words</b></div>
   <div class="topic" id="topic">Loading…</div>
   <div class="stats">
-    <span class="pill" title="Time"><i>⏱</i><span id="time">0:00</span></span>
+    <button class="pill pausebtn" id="pauseBtn" type="button" aria-pressed="false" title="Pause the timer"><i id="pauseIco">⏸</i><span id="time">0:00</span></button>
     <span class="pill" title="Words found"><i>⭐</i><span id="count">0/0</span></span>
   </div>
   <button class="btn icon themebtn" id="themeBtn" type="button" aria-pressed="false" aria-label="Dark puzzle board" title="Switch puzzle to dark">🌙</button>
@@ -215,6 +223,7 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
   <div class="board">
     <div class="gridwrap">
       <svg id="hl" aria-hidden="true"></svg>
+      <div class="paused" id="pausedCover" hidden><div><div class="pz">⏸ Paused</div><p>Take your time reading the facts.</p><button class="btn go" id="resumeBtn" type="button">▶ Resume</button></div></div>
       <div id="grid" role="application" aria-label="Letter grid. Drag from the first letter of a word to the last."></div>
     </div>
   </div>
@@ -302,7 +311,7 @@ const STOP=new Set(("a about above across after afterwards again against all alm
 /* ---------- state ---------- */
 let S={info:null,title:"",level:2,cand:[],sel:[],N:13,grid:[],placed:[],found:[],elapsed:0,hints:0,shown:false,done:false};
 let pending=null; // {title,cand,sel,info} while choosing in setup
-let tStart=0,timer=null;
+let tStart=0,timer=null,paused=false,autoPaused=false;
 
 /* ---------- word finding ---------- */
 function extract(t){
@@ -362,6 +371,7 @@ async function fetchWiki(q){
 
 /* ---------- build puzzle ---------- */
 function build(keep){
+  if(paused)setPause(false);
   const L=LEVELS[S.level];const N=S.N=L.n;
   const words=S.sel.map(show=>({show,w:norm(show)})).filter(o=>o.w.length>=3&&o.w.length<=N).sort((a,b)=>b.w.length-a.w.length);
   let best=null;
@@ -414,7 +424,7 @@ function renderList(){
   const f=S.found.length,t=S.placed.length;
   $("count").textContent=`${f}/${t}`;$("left").textContent=t?`${t-f} left`:"";
   $("bar").style.width=t?(f/t*100)+"%":"0";
-  $("hintBtn").disabled=$("giveBtn").disabled=S.done;
+  $("hintBtn").disabled=$("giveBtn").disabled=S.done||paused;
   $("giveBtn").textContent=S.shown?"🙈 Hide":"👀 Answers";
 }
 
@@ -434,7 +444,7 @@ function renderLearn(fresh){
 /* ---------- timer ---------- */
 const fmt=s=>`${s/60|0}:${String(s%60|0).padStart(2,"0")}`;
 function startTimer(){clearInterval(timer);tStart=Date.now()-S.elapsed*1000;tick();if(!S.done)timer=setInterval(tick,500)}
-function tick(){if(!S.done&&document.visibilityState==="visible"&&$("setup").hidden)S.elapsed=(Date.now()-tStart)/1000;else tStart=Date.now()-S.elapsed*1000;$("time").textContent=fmt(S.elapsed)}
+function tick(){if(!S.done&&!paused&&document.visibilityState==="visible"&&$("setup").hidden)S.elapsed=(Date.now()-tStart)/1000;else tStart=Date.now()-S.elapsed*1000;$("time").textContent=fmt(S.elapsed)}
 document.addEventListener("visibilitychange",()=>{tStart=Date.now()-S.elapsed*1000;save()});
 
 /* ---------- selecting ---------- */
@@ -456,7 +466,7 @@ function tryMatch(){
 const PRAISE=["Nice!","Boom!","Got it!","Sharp eyes!","Yesss!","Nailed it!","On fire 🔥","Too easy!"];
 const praise=w=>`${PRAISE[Math.random()*PRAISE.length|0]} ${w}`;
 const g=$("grid");
-g.addEventListener("pointerdown",e=>{if(S.done)return;const i=cellFromEvent(e);if(i==null)return;e.preventDefault();
+g.addEventListener("pointerdown",e=>{if(S.done||paused)return;const i=cellFromEvent(e);if(i==null)return;e.preventDefault();
   if(anchor!=null&&!dragging&&line.length===1&&i!==anchor){line=pathTo(anchor,e);finish();return}
   anchor=i;line=[i];dragging=true;g.setPointerCapture(e.pointerId);drawHL()});
 g.addEventListener("pointermove",e=>{if(!dragging)return;line=pathTo(anchor,e);drawHL()});
@@ -470,7 +480,15 @@ $("hintBtn").onclick=()=>{const left=S.placed.filter(p=>!S.found.includes(p.w));
   const p=left[Math.random()*left.length|0];const el=g.children[p.cells[0]];el.classList.remove("hint");void el.offsetWidth;el.classList.add("hint");
   S.hints++;toast(`Look for ${p.show} starting here 👀`);save()};
 $("shuffleBtn").onclick=()=>{if(S.done)return;build(true);toast("Shuffled! Your found words are still found ⭐")};
-$("learnBtn").onclick=()=>$("learn").classList.add("open");$("closeLearn").onclick=()=>$("learn").classList.remove("open");
+/* pause: auto-pauses while the facts drawer is open on smaller screens */
+function setPause(on){if(S.done&&on)return;tick();paused=on;tStart=Date.now()-S.elapsed*1000;
+  document.body.classList.toggle("is-paused",on);$("pausedCover").hidden=!on;
+  $("pauseBtn").setAttribute("aria-pressed",on);$("pauseIco").textContent=on?"▶":"⏸";$("pauseBtn").title=on?"Resume the timer":"Pause the timer";
+  $("hintBtn").disabled=$("shuffleBtn").disabled=$("giveBtn").disabled=on||S.done;if(!on)autoPaused=false}
+$("pauseBtn").onclick=()=>setPause(!paused);$("resumeBtn").onclick=()=>setPause(false);
+$("learnBtn").onclick=()=>{$("learn").classList.add("open");if(!paused&&!S.done){setPause(true);autoPaused=true}};
+function closeDrawer(){$("learn").classList.remove("open");if(autoPaused)setPause(false)}
+$("closeLearn").onclick=closeDrawer;
 $("giveBtn").onclick=()=>{S.shown=!S.shown;drawHL();renderList();save()};
 
 function win(){S.done=true;clearInterval(timer);tick();save();renderList();
@@ -488,7 +506,7 @@ function status(t,err){$("status").textContent=t;$("status").className="status"+
 function openSetup(){pending=null;$("pickWrap").hidden=true;status("");$("q").value="";markSeg();$("setup").hidden=false;$("closeSetup").hidden=!S.placed.length;setTimeout(()=>$("q").focus(),50)}
 function closeSetup(){if(!S.placed.length)return;$("setup").hidden=true;tStart=Date.now()-S.elapsed*1000}
 $("newBtn").onclick=openSetup;$("closeSetup").onclick=closeSetup;
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("learn").classList.remove("open");if(!$("winBox").hidden)$("winBox").hidden=true;else if(!$("setup").hidden)closeSetup()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("learn").classList.contains("open"))closeDrawer();if(!$("winBox").hidden)$("winBox").hidden=true;else if(!$("setup").hidden)closeSetup()}});
 $("samples").innerHTML=SAMPLES.map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join("");
 $("samples").onclick=e=>{const b=e.target.closest(".chip");if(b){$("q").value=b.textContent;load(b.textContent)}};
 $("searchForm").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(q)load(q);else $("q").focus()};
