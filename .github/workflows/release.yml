@@ -1,0 +1,81 @@
+# Release pipeline: push a tag like v1.2.0 and this deploys the site to
+# GitHub Pages, then creates a GitHub Release with auto-generated notes.
+#
+# Reusable for any static-site project: only the two settings under `env`
+# are project-specific.
+#   BUILD_COMMAND  shell command that builds the site ("" = no build step)
+#   SITE_DIR       folder to publish after the build ("." = repo root)
+# Examples:  Vite/React -> BUILD_COMMAND: "npm ci && npm run build", SITE_DIR: "dist"
+#            Plain HTML -> BUILD_COMMAND: "",                         SITE_DIR: "."
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:   # lets you redeploy by hand from the Actions tab
+
+env:
+  BUILD_COMMAND: ""
+  SITE_DIR: "."
+
+permissions:
+  contents: write    # create the GitHub Release
+  pages: write       # deploy to Pages
+  id-token: write    # required by deploy-pages
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build
+        if: env.BUILD_COMMAND != ''
+        run: ${{ env.BUILD_COMMAND }}
+
+      - name: Collect site files
+        run: |
+          mkdir -p _site
+          rsync -a \
+            --exclude '.git' --exclude '.github' --exclude '_site' \
+            --exclude 'node_modules' --exclude 'README.md' --exclude 'LICENSE' \
+            "$SITE_DIR"/ _site/
+          test -f _site/index.html || { echo "::error::No index.html in $SITE_DIR"; exit 1; }
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  release:
+    needs: deploy
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            --notes "Live at $PAGE_URL"
