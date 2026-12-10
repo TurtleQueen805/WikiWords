@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b1145">
+<meta name="app-version" content="__BUILD_VERSION__">
 <title>WikiWords: word search from any Wikipedia article</title>
 <meta name="description" content="Type any topic, and WikiWords turns its Wikipedia article into a word search game.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -92,6 +93,12 @@ body.is-paused #grid,body.is-paused #hl{filter:blur(9px);opacity:.5}
 .paused{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;border-radius:var(--r);color:var(--tile-ink)}
 .paused .pz{font-family:"Lilita One",Rubik,sans-serif;font-size:clamp(28px,7cqmin,52px)}
 .paused p{margin:4px 0 14px;font-weight:600}
+
+.update{position:fixed;z-index:60;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;
+  width:max-content;max-width:calc(100vw - 20px);padding:8px 8px 8px 16px;border-radius:18px;background:#2f1d80;border:2px solid var(--yellow);box-shadow:0 12px 40px rgba(0,0,0,.5);font-weight:700;animation:up .4s ease-out}
+.update .btn{height:40px;flex:none}
+@keyframes up{from{transform:translate(-50%,30px);opacity:0}}
+.foot .ver{opacity:.6}
 
 /* learn panel */
 .play.three{grid-template-columns:clamp(240px,22vw,330px) minmax(0,1fr) clamp(220px,20vw,300px)}
@@ -245,9 +252,15 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
 <footer class="foot">
   <span>Words and facts from <a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a>, free for everyone. <a class="donate" href="https://donate.wikimedia.org/" target="_blank" rel="noopener">❤ Donate to Wikipedia</a></span>
   <span>Gaming for good: <a href="https://childsplaycharity.org/" target="_blank" rel="noopener">Child's Play</a> · <a href="https://ablegamers.org/" target="_blank" rel="noopener">AbleGamers</a> · <a href="https://www.specialeffect.org.uk/" target="_blank" rel="noopener">SpecialEffect</a></span>
+  <span class="ver" id="ver"></span>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="update" id="update" role="alert" hidden>
+  <span>✨ A new version of WikiWords is out! Your game is saved.</span>
+  <button class="btn go" id="reloadBtn" type="button">Reload</button>
+  <button class="btn icon" id="laterBtn" type="button" aria-label="Not now">✕</button>
+</div>
 
 <!-- setup -->
 <div class="overlay" id="setup" hidden>
@@ -547,6 +560,23 @@ function setBoard(dark,store){document.body.classList.toggle("dark-board",dark);
 let pref=null;try{pref=localStorage.getItem("wikiwords-board")}catch(e){}
 setBoard(pref?pref==="dark":matchMedia("(prefers-color-scheme: dark)").matches,false);
 $("themeBtn").onclick=()=>setBoard(!document.body.classList.contains("dark-board"),true);
+
+/* ---------- new version check ---------- */
+// The deploy pipeline stamps this page and version.json with the same version.
+// Every few minutes (and when the tab comes back) we compare them.
+const MY_VER=document.querySelector('meta[name="app-version"]').content;
+if(!MY_VER.startsWith("__")){
+  $("ver").textContent=/^v\d/.test(MY_VER)?MY_VER:"build "+MY_VER;
+  let dismissed=null,lastCheck=0;
+  async function checkVersion(){if(Date.now()-lastCheck<30000)return;lastCheck=Date.now();
+    try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).version;
+      if(v&&v!==MY_VER&&v!==dismissed){$("update").hidden=false;$("update").dataset.v=v}}catch(e){}}
+  setInterval(checkVersion,3*60*1000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVersion()});
+  setTimeout(checkVersion,5000);
+  $("reloadBtn").onclick=()=>{save();location.reload()};
+  $("laterBtn").onclick=()=>{dismissed=$("update").dataset.v;$("update").hidden=true};
+}
 
 /* ---------- save / restore ---------- */
 function save(){try{localStorage.setItem("wikiwords1",JSON.stringify(S))}catch(e){}}
