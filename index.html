@@ -134,6 +134,20 @@ body:not(.dark-board) .actions .ico{--accent-ico:#7a4fe0}
 .btn.icon .ico{width:22px;height:22px}
 #resumeBtn .ico{width:18px;height:18px}
 
+.fxrow{display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 14px;border-radius:14px;background:var(--panel);border:1.5px solid var(--panel-line);font-weight:800;cursor:pointer}
+.actions .fxrow{grid-column:1/-1}
+.fxrow .ico{color:var(--accent-ico,#c9b8ff)}
+.fxrow select{margin-left:auto;height:32px;border-radius:10px;border:1.5px solid var(--panel-line);background:var(--chipbg);color:var(--text);font:inherit;font-weight:700;font-size:14px;padding:0 8px;cursor:pointer}
+.fxrow select option{color:#2a1d5c;background:#fff}
+.fxrow select:focus-visible{outline:3px solid var(--yellow);outline-offset:1px}
+
+.winturk{display:flex;align-items:center;gap:10px;margin:14px auto 0;max-width:440px;text-align:left;background:#fff;color:#2a1d5c;border-radius:18px;padding:10px 14px 12px 6px}
+.winturk .wt-pic{flex:none;width:96px}.winturk .wt-pic svg{width:96px;display:block}
+.modal .winturk p{color:#2a1d5c;margin:2px 0 8px}
+.winturk b{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;color:#1f9e8f;font-size:16px}
+.winturk p{margin:2px 0 8px;font-size:14px;line-height:1.4;color:#2a1d5c}
+.winturk .btn{height:34px;font-size:13px;padding:0 12px;text-decoration:none;box-shadow:0 3px 0 #c99a00}
+
 /* learn panel */
 .play.three{grid-template-columns:clamp(240px,22vw,330px) minmax(0,1fr) clamp(220px,20vw,300px)}
 .learn{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0}
@@ -187,6 +201,7 @@ body:not(.dark-board) .actions .ico{--accent-ico:#7a4fe0}
   .actions{grid-template-columns:repeat(4,1fr)}
   .actions .wide{grid-column:auto}
   .actions .btn{height:42px;padding:0 8px;font-size:14px}
+  .actions .fxrow{grid-column:1/-1;height:38px;font-size:13px}.fxrow select{height:28px;font-size:13px}
 }
 @media (max-width:420px){.pill{height:34px;padding:0 9px;font-size:14px;gap:4px}.bar .logo{font-size:21px}.bar .btn.icon,.bar .newbtn{width:40px;height:40px;padding:0}.bar{gap:6px}.pill .staric{display:none}.actions{gap:6px}.actions .btn{font-size:13px;padding:0 4px;gap:3px}}
 
@@ -333,6 +348,7 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
       <button class="btn" id="hintBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.3 1.1 2.2h5c0-.9.3-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg> Hint</button>
       <button class="btn" id="shuffleBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg> Shuffle</button>
       <button class="btn learnbtn" id="learnBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg> Facts</button>
+      <label class="fxrow wide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Effects</span><select id="fxSel" aria-label="Effect style"></select></label>
       <button class="btn wide" id="giveBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> Answers</button>
     </div>
   </aside>
@@ -392,6 +408,10 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
     <h2 id="winTitle">You found them <b>all!</b></h2>
     <div class="time" id="winTime">0:00</div>
     <p id="winSub"></p>
+    <div class="winturk" id="winTurk" hidden>
+      <div class="wt-pic" id="winTurkPic"></div>
+      <div class="wt-say"><b>Turk the Turtle</b><p id="winTurkSay"></p><a class="btn go" id="winTurkLink" target="_blank" rel="noopener"></a></div>
+    </div>
     <div class="row">
       <button class="btn go" id="againBtn" type="button">🔁 Same topic, new grid</button>
       <button class="btn pink" id="winNew" type="button">✨ New topic</button>
@@ -504,6 +524,7 @@ const STOP=new Set(("a about above across after afterwards again against all alm
 
 const ICO={"eye": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>", "eyeoff": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2\"/></svg>", "play": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 4.5v15l12-7.5z\" fill=\"currentColor\"/></svg>", "pause": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 5v14M15 5v14\"/></svg>", "sun": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg>", "moon": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z\"/></svg>"};
 /* ---------- state ---------- */
+var turkShownThisGame=false; // Turk shows once per game: popup, or on the win screen
 let S={info:null,title:"",count:12,cand:[],sel:[],N:13,grid:[],placed:[],found:[],elapsed:0,hints:0,shown:false,done:false};
 let pending=null; // {title,cand,sel,info} while choosing in setup
 let tStart=0,timer=null,paused=false,autoPaused=false;
@@ -600,7 +621,7 @@ function build(keep,seed){
     lastFound=null;
     const was=new Set(S.found);
     Object.assign(S,{grid:best.grid,placed:best.placed,found:best.placed.map(p=>p.w).filter(w=>was.has(w))});
-  }else Object.assign(S,{grid:best.grid,placed:best.placed,found:[],elapsed:0,hints:0,shown:false,done:false,noTheme:false});
+  }else{Object.assign(S,{grid:best.grid,placed:best.placed,found:[],elapsed:0,hints:0,shown:false,done:false,noTheme:false});turkShownThisGame=false}
   render();startTimer();save();mpPuzzle(keep);
 }
 
@@ -707,7 +728,7 @@ function win(){S.done=true;clearInterval(timer);tick();save();renderList();
   $("winSub").textContent=`${S.placed.length} words from “${S.title}”${S.hints?` · ${S.hints} hint${S.hints>1?"s":""}`:""}${S.shown?" · answers peeked 👀":""}`;
   const mpx=mpWin();if(mpx)$("winSub").textContent+=mpx;
   $("winIco").textContent=ico("win","🏆");if(theme&&theme.notifications&&theme.notifications.win)toast(theme.notifications.win);
-  $("winBox").hidden=false;confetti();fx.win();$("againBtn").focus()}
+  if(typeof turkOnWin==="function")turkOnWin();$("winBox").hidden=false;confetti();fx.win();$("againBtn").focus()}
 function confetti(){const c=$("confetti");c.innerHTML="";for(let i=0;i<90;i++){const el=document.createElement("i");
   el.style.left=Math.random()*100+"vw";el.style.background=((theme&&theme.colors.words)||COLORS)[i%((theme&&theme.colors.words)||COLORS).length];el.style.animationDuration=(1.8+Math.random()*1.8)+"s";el.style.animationDelay=Math.random()*.6+"s";el.style.transform=`rotate(${Math.random()*360}deg)`;c.appendChild(el)}
   setTimeout(()=>c.innerHTML="",4500)}
@@ -786,9 +807,23 @@ function spawnLetters(){
     if(reduce){x=tx;y=ty}
     return {i,ch,x,y,s:1,delay:now+(reduce?0:(swirl?Math.random()*250:((i%S.N)+(i/S.N|0))*18+Math.random()*120)),hopT:-1e9,hintT:-1e9,hopAmp:.35}});
   swirl=false;dirty=true}
+/* Effect styles: how selecting and solving look. Switch with the Effects dropdown. */
+const EFFECTS={bubble:"Bubble pop",neon:"Neon glow",pixel:"Pixel burst",confetti:"Confetti",wave:"Wave flip"};
+let effect="bubble";try{const v=localStorage.getItem("wikiwords-fx");if(EFFECTS[v])effect=v}catch(e){}
+let parts=[];
+function burst(x,y,color,n,kind){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=(kind==="pixel"?120:220)+Math.random()*260;
+  parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-(kind==="confetti"?220:0),t0:performance.now(),life:kind==="pixel"?700:1100+Math.random()*500,
+    color:kind==="confetti"?COLORS[Math.random()*COLORS.length|0]:color,size:kind==="pixel"?B.cell*.16:4+Math.random()*5,kind,rot:Math.random()*6,vr:(Math.random()-.5)*14})}}
 const fx={
-  found(p){const now=performance.now();p.cells.forEach((c,k)=>{const e=ents[c];if(e){e.hopT=now+k*55;e.hopAmp=.35}});
-    const m=cellXY(p.cells[p.cells.length>>1]);if(!reduce)ripples.push({x:m[0],y:m[1],t:now,color:pc(p)});dirty=true},
+  found(p){const now=performance.now(),col=pc(p),m=cellXY(p.cells[p.cells.length>>1]);dirty=true;if(reduce)return;
+    p.cells.forEach((c,k)=>{const e=ents[c];if(!e)return;
+      if(effect==="bubble"){e.hopT=now+k*55;e.hopAmp=.35}
+      else if(effect==="neon"){e.flashT=now+k*40}
+      else if(effect==="pixel"){e.spinT=now+k*45;const[x,y]=cellXY(c);setTimeout(()=>burst(x,y,col,7,"pixel"),k*45)}
+      else if(effect==="confetti"){e.hopT=now+k*30;e.hopAmp=.2;const[x,y]=cellXY(c);setTimeout(()=>burst(x,y,col,9,"confetti"),k*30)}
+      else if(effect==="wave"){e.flipT=now+k*70;e.hopT=now+k*70;e.hopAmp=.25}});
+    if(effect==="bubble"||effect==="wave")ripples.push({x:m[0],y:m[1],t:now,color:col});
+    if(effect==="neon")ripples.push({x:m[0],y:m[1],t:now,color:col,glow:true})},
   hint(c){const e=ents[c];if(e){e.hintT=performance.now();dirty=true}},
   win(){if(reduce)return;const now=performance.now(),N=S.N,c=(N-1)/2;
     for(const e of ents){const r=e.i/N|0,q=e.i%N;e.hopT=now+Math.hypot(r-c,q-c)*70;e.hopAmp=.6}
@@ -801,13 +836,16 @@ function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   const pTarget=paused?1:0;if(Math.abs(pauseAmt-pTarget)>.001){pauseAmt+=(pTarget-pauseAmt)*(1-Math.exp(-dt*10));dirty=true}else pauseAmt=pTarget;
-  let busy=ripples.length>0;
+  let busy=ripples.length>0;const selSet=new Set(line);
   // letters move toward their cells
   const k=1-Math.exp(-dt*9);
   for(const e of ents){const[tx,ty]=cellXY(e.i);if(now<e.delay){busy=true;continue}
     if(Math.abs(e.x-tx)>.3||Math.abs(e.y-ty)>.3){e.x+=(tx-e.x)*k;e.y+=(ty-e.y)*k;busy=true}else{e.x=tx;e.y=ty}
     const st=e.i===hover&&!paused?1.18:1;if(Math.abs(e.s-st)>.005){e.s+=(st-e.s)*(1-Math.exp(-dt*16));busy=true}
     if(now-e.hopT<600&&now>=e.hopT-1000||now-e.hintT<2600)busy=true}
+  for(const e of ents){const lt=effect==="wave"&&selSet.has(e.i)?1:0;if(Math.abs((e.lift||0)-lt)>.01){e.lift=(e.lift||0)+(lt-(e.lift||0))*(1-Math.exp(-dt*18));busy=true}else e.lift=lt;
+    if(now-(e.spinT||-1e9)<700||now-(e.flashT||-1e9)<800||now-(e.flipT||-1e9)<700)busy=true}
+  if(parts.length)busy=true;
   if(!busy&&!dirty)return;dirty=false;
   if(!bgCache)bgCache=paintBg();
   ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bgCache,0,0);ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -816,7 +854,7 @@ function frame(now){
   ripples=ripples.filter(r=>now-r.t<1400);
   for(const r of ripples){const R=(now-r.t)/1000*900,fade=1-(now-r.t)/1400;ctx.fillStyle=r.color;
     const x0=Math.max(SP/2,Math.floor((r.x-R-40)/SP)*SP+SP/2),x1=Math.min(W,r.x+R+40),y0=Math.max(SP/2,Math.floor((r.y-R-40)/SP)*SP+SP/2),y1=Math.min(H,r.y+R+40);
-    for(let yy=y0;yy<y1;yy+=SP)for(let xx=x0;xx<x1;xx+=SP){const d=Math.abs(Math.hypot(xx-r.x,yy-r.y)-R);if(d<36){const a=(1-d/36)*fade;ctx.globalAlpha=a;ctx.beginPath();ctx.arc(xx,yy,1.3+a*2.6,0,7);ctx.fill()}}}
+    for(let yy=y0;yy<y1;yy+=SP)for(let xx=x0;xx<x1;xx+=SP){const d=Math.abs(Math.hypot(xx-r.x,yy-r.y)-R);if(d<36){const a=(1-d/36)*fade;ctx.globalAlpha=a;ctx.beginPath();ctx.arc(xx,yy,(1.3+a*2.6)*(r.glow?1.5:1),0,7);ctx.fill()}}}
   ctx.globalAlpha=1;
   if(!S.N||!ents.length)return;
   // LED dots under every cell
@@ -824,8 +862,19 @@ function frame(now){
   // answers, found words, current selection
   const fade=1-pauseAmt;ctx.globalAlpha=fade;
   if(S.shown)for(const p of S.placed)if(!S.found.includes(p.w))capsule(p.cells[0],p.cells.at(-1),c*.78,t.hint,[6,5]);
-  for(const p of S.placed)if(S.found.includes(p.w))capsule(p.cells[0],p.cells.at(-1),c*.8,pc(p)+"c8");
-  if(line.length)capsule(line[0],line.at(-1),c*.8,t.sel);
+  const tiles=(cells,color,inset)=>{ctx.fillStyle=color;for(const i of cells){const[x,y]=cellXY(i),h=c*(.5-inset);ctx.beginPath();ctx.roundRect?ctx.roundRect(x-h,y-h,h*2,h*2,c*.12):ctx.rect(x-h,y-h,h*2,h*2);ctx.fill()}};
+  const glowCap=(a,b,color,w)=>{ctx.save();ctx.shadowColor=color;ctx.shadowBlur=c*.5;capsule(a,b,w,color);ctx.restore()};
+  for(const p of S.placed)if(S.found.includes(p.w)){const col=pc(p);
+    if(effect==="pixel")tiles(p.cells,col+"d0",.06);
+    else if(effect==="neon"){ctx.save();ctx.shadowColor=col;ctx.shadowBlur=c*.4;capsule(p.cells[0],p.cells.at(-1),c*.8,col+"70");ctx.restore()}
+    else capsule(p.cells[0],p.cells.at(-1),c*.8,col+"c8")}
+  if(line.length){
+    if(effect==="pixel")tiles(line,t.sel,.04);
+    else if(effect==="neon"){glowCap(line[0],line.at(-1),"rgba(61,224,255,.35)",c*.8);ctx.save();ctx.lineCap="round";ctx.lineWidth=3;ctx.strokeStyle="#3de0ff";ctx.shadowColor="#3de0ff";ctx.shadowBlur=14;const[x1,y1]=cellXY(line[0]),[x2,y2]=cellXY(line.at(-1));ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore()}
+    else if(effect==="confetti"){capsule(line[0],line.at(-1),c*.8,t.sel.replace(/[\d.]+\)$/,".22)"));const[x2,y2]=cellXY(line.at(-1));ctx.save();ctx.fillStyle="#ffd23f";
+      for(let i=0;i<5;i++){const a=now/300+i*1.26,r=c*.48;ctx.globalAlpha=.9;ctx.beginPath();ctx.arc(x2+Math.cos(a)*r,y2+Math.sin(a)*r,2.6,0,7);ctx.fill()}ctx.restore();dirty=true}
+    else if(effect==="wave")capsule(line[0],line.at(-1),c*.8,t.sel.replace(/[\d.]+\)$/,".25)"));
+    else capsule(line[0],line.at(-1),c*.8,t.sel)}
   // letters
   const foundCells=new Set();for(const p of S.placed)if(S.found.includes(p.w))p.cells.forEach(x=>foundCells.add(x));
   ctx.textAlign="center";ctx.textBaseline="middle";
@@ -833,11 +882,28 @@ function frame(now){
     let s=e.s,dy=0,col=foundCells.has(e.i)?t.found:t.ink;
     const hp=(now-e.hopT)/550;if(hp>=0&&hp<1){const h=Math.sin(hp*Math.PI);dy=-h*c*e.hopAmp;s*=1+h*.3}
     const hn=(now-e.hintT)/2600;if(hn>=0&&hn<1){const h=Math.abs(Math.sin(hn*Math.PI*3));s*=1+h*.55;col=t.hint}
+    let rot=0,sx=1,glow=0;
+    const sp=(now-(e.spinT||-1e9))/650;if(sp>=0&&sp<1){rot=(1-Math.pow(1-sp,3))*Math.PI*2;s*=1+Math.sin(sp*Math.PI)*.25}
+    const fl=(now-(e.flipT||-1e9))/650;if(fl>=0&&fl<1)sx=Math.cos(fl*Math.PI*2);
+    const fh=(now-(e.flashT||-1e9))/800;if(fh>=0&&fh<1){glow=1-fh;s*=1+(1-fh)*.5}
+    if(e.lift>0){dy-=e.lift*c*.18;s*=1+e.lift*.28}
+    if(effect==="neon"&&selSet.has(e.i))glow=Math.max(glow,.7);
     // pause: letters shrink into dots
     if(pauseAmt>.01){ctx.globalAlpha=pauseAmt;ctx.fillStyle=t.ink;ctx.beginPath();ctx.arc(e.x,e.y,c*.09,0,7);ctx.fill()}
     ctx.globalAlpha=1-pauseAmt;if(ctx.globalAlpha<.02)continue;
-    ctx.fillStyle=col;ctx.font=`800 ${c*.52*s*(1-pauseAmt*.7)}px Rubik,system-ui,sans-serif`;ctx.fillText(e.ch,e.x,e.y+dy+c*.03)}
+    ctx.fillStyle=col;ctx.font=`800 ${c*.52*s*(1-pauseAmt*.7)}px Rubik,system-ui,sans-serif`;
+    if(rot||sx!==1||glow){ctx.save();ctx.translate(e.x,e.y+dy+c*.03);ctx.rotate(rot);ctx.scale(sx||.01,1);if(glow){ctx.shadowColor=effect==="neon"?"#3de0ff":col;ctx.shadowBlur=c*.6*glow;if(fh>=0&&fh<1)ctx.fillStyle="#fff"}ctx.fillText(e.ch,0,0);ctx.restore()}
+    else ctx.fillText(e.ch,e.x,e.y+dy+c*.03)}
   ctx.globalAlpha=1;
+  // particles (pixel squares and confetti)
+  if(parts.length){parts=parts.filter(q=>now-q.t0<q.life);
+    for(const q of parts){const age=(now-q.t0)/1000,lf=(now-q.t0)/q.life;
+      const drag=q.kind==="pixel"?Math.exp(-age*4):1,gx=q.kind==="confetti"?700:0;
+      const x=q.x+q.vx*(q.kind==="pixel"?(1-drag)/4:age),y=q.y+(q.kind==="pixel"?q.vy*(1-drag)/4:q.vy*age+.5*gx*age*age);
+      ctx.globalAlpha=1-lf;ctx.fillStyle=q.color;
+      if(q.kind==="pixel"){ctx.fillRect(x-q.size/2,y-q.size/2,q.size,q.size)}
+      else{ctx.save();ctx.translate(x,y);ctx.rotate(q.rot+q.vr*age);ctx.fillRect(-q.size/2,-q.size/3,q.size,q.size*.66);ctx.restore()}}
+    ctx.globalAlpha=1}
 }
 addEventListener("resize",resize);new ResizeObserver(layoutBoard).observe($("gridwrap"));
 document.fonts&&document.fonts.ready.then(()=>dirty=true);
@@ -864,7 +930,7 @@ $("turkOn").checked=turkOn;
 $("turkOn").onchange=()=>{setTurk($("turkOn").checked)};
 function setTurk(on){turkOn=on;$("turkOn").checked=on;try{localStorage.setItem("wikiwords-turk",on?"on":"off")}catch(e){}if(!on)hideTurk(true);turkSecs=0}
 function busyScreen(){return !$("setup").hidden||!$("winBox").hidden||document.visibilityState!=="visible"}
-function showTurk(){if(!turkOn||!$("turk").hidden)return;const[q,url,label]=QUIPS[turkIdx++%QUIPS.length];
+function showTurk(){if(!turkOn||!$("turk").hidden)return;turkShownThisGame=true;const[q,url,label]=QUIPS[turkIdx++%QUIPS.length];
   $("turkSay").textContent=q;$("turkLink").href=url;$("turkLink").textContent=label;
   const t=$("turk");t.classList.remove("out");t.hidden=false;clearTimeout(turkHide);turkHide=setTimeout(()=>hideTurk(),20000)}
 function hideTurk(now){const t=$("turk");if(t.hidden)return;clearTimeout(turkHide);if(now||reduce){t.hidden=true;return}
@@ -874,7 +940,19 @@ $("turkClose").onclick=$("turkLater").onclick=()=>hideTurk();
 $("turkLink").onclick=()=>setTimeout(()=>hideTurk(),300);
 $("turkOff").onclick=()=>{setTurk(false);toast("Turk is off. Turn him back on under New puzzle.")};
 $("turk").querySelector(".turk-svg").addEventListener("click",()=>hideTurk());
+/* finished before Turk dropped by? He says hi on the win screen instead (unless he's turned off) */
+function turkOnWin(){$("winTurk").hidden=true;if(!turkOn||turkShownThisGame)return;turkShownThisGame=true;
+  const[q,url,label]=QUIPS[turkIdx++%QUIPS.length];$("winTurkSay").textContent=q;$("winTurkLink").href=url;$("winTurkLink").textContent=label;
+  if(!$("winTurkPic").firstChild)$("winTurkPic").appendChild($("turk").querySelector(".turk-svg").cloneNode(true));$("winTurk").hidden=false}
 if(/[?&]turk=now/.test(location.search))setTimeout(()=>{turkOn=true;showTurk()},1500); // preview: add ?turk=now to the URL
+
+/* ---------- effect dropdown ---------- */
+$("fxSel").innerHTML=Object.entries(EFFECTS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("fxSel").value=effect;
+$("fxSel").onchange=()=>{effect=$("fxSel").value;try{localStorage.setItem("wikiwords-fx",effect)}catch(e){}dirty=true;
+  const last=S.placed.find(p=>p.w===S.found.at(-1));if(last)fx.found(last); // replay on your last word as a preview
+  else{const m=[B.x+B.size/2,B.y+B.size/2];if(effect==="pixel"||effect==="confetti")burst(m[0],m[1],"#ff4fa3",18,effect);else ripples.push({x:m[0],y:m[1],t:performance.now(),color:"#ff4fa3",glow:effect==="neon"})}
+  toast(EFFECTS[effect]+" ✨")};
 
 /* ---------- board theme ---------- */
 let userDark=true;
@@ -1052,7 +1130,7 @@ function loadPuzzle(d){const p=d.p;
   const grid=p.grid.map(r=>Array.from({length:p.N},(_,c)=>String((r||[])[c]||"A").slice(0,1)));
   const placed=p.placed.slice(0,60).map(x=>({show:String(x.show).slice(0,30),w:norm(String(x.w)),cells:(x.cells||[]).map(Number).filter(c=>c>=0&&c<p.N*p.N),color:MP_COL.concat(COLORS).includes(x.color)?x.color:COLORS[0]}));
   const I=p.info||{};const facts={};for(const k in (I.facts||{}))facts[norm(k)]=String(I.facts[k]).slice(0,600);
-  mp.k=d.k;if(paused)setPause(false);lastFound=null;
+  mp.k=d.k;if(paused)setPause(false);lastFound=null;turkShownThisGame=false;
   Object.assign(S,{title:String(p.title||"").slice(0,120),info:{summary:String(I.summary||"").slice(0,1500),facts,url:safeUrl(I.url),thumb:safeUrl(I.thumb)},
     grid,N:p.N,count:+p.count||placed.length,placed,cand:[],sel:placed.map(x=>x.show),found:[],elapsed:0,hints:0,shown:false,done:false,noTheme:false});
   if(Array.isArray(d.found))for(const f of d.found){const q=S.placed.find(x=>x.w===f.w);if(q&&!S.found.includes(q.w)){S.found.push(q.w);if(MP_COL.includes(f.color))q.color=f.color}}
