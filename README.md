@@ -14,6 +14,7 @@ Every word you find unlocks a real fact from the article in the "Did you know?" 
 - Facts from the article unlock as you find words
 - The puzzle is drawn on a full-page dot-matrix canvas, with letters that fly in, hop and ripple
 - Timer (with pause), hints, shuffle, light and dark mode, and a celebration when you finish
+- Special words (marked ✦) shimmer in the list. Find one and speed lines sweep the screen as a holo trading card with a picture and fact flies in (can be turned off)
 - Turk the Turtle stops by every 5 minutes with a nudge to support Wikipedia and gaming charities (you can turn him off)
 - Your game is saved, so a refresh doesn't lose your progress
 - Topic themes: play a Minecraft, space, dinosaur or volcano article and the colours, header, footer and messages change to match. Anyone can add one (see [Add a theme](#add-a-theme))
