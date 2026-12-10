@@ -502,7 +502,7 @@ body.bigscreen .toast{font-size:22px;padding:14px 26px}
     </div>
     <div class="cntinfo" id="cntInfo"></div>
     <label class="switchrow"><span>🐢 Turk the Turtle stops by every 5 minutes</span><input type="checkbox" id="turkOn" role="switch"><i></i></label>
-    <label class="switchrow"><span>✦ Special words drop a holo card when found</span><input type="checkbox" id="cardsOn" role="switch"><i></i></label>
+    <label class="switchrow"><span>✦ Words with a Wikipedia picture drop a holo card</span><input type="checkbox" id="cardsOn" role="switch"><i></i></label>
     <details id="pasteBox">
       <summary>Paste text instead</summary>
       <textarea id="paste" placeholder="Paste any article or notes here…"></textarea>
@@ -787,7 +787,7 @@ function build(keep,seed){
 
 /* ---------- render ---------- */
 function render(){
-  applyTheme();spawnLetters();
+  applyTheme();spawnLetters();if(typeof checkPictures==="function")setTimeout(checkPictures,0);
   $("topic").innerHTML=S.title?`${esc(cfg(S.count).name)} · ${S.placed.length} words · <span>${esc(S.title)}</span>`:"";
   document.title=S.title?`${S.title} · WikiWords`:"WikiWords";
   drawHL();renderList();renderLearn();
@@ -797,7 +797,7 @@ let lastFound=null;
 function drawHL(){dirty=true}
 function renderList(){
   const sp=typeof specialWords==="function"?specialWords():new Set();
-  $("wl").innerHTML=S.placed.map(p=>`<li class="${S.found.includes(p.w)?"done":""}${sp.has(p.w)?" special":""}" style="--wc:${pc(p)}"${sp.has(p.w)?' title="Special word: find it for a holo card"':""}>${esc(p.show)}</li>`).join("");
+  $("wl").innerHTML=S.placed.map(p=>`<li class="${S.found.includes(p.w)?"done":""}${sp.has(p.w)?" special":""}" style="--wc:${pc(p)}"${sp.has(p.w)?' title="Has a picture: find it for a holo card"':""}>${esc(p.show)}</li>`).join("");
   const f=S.found.length,t=S.placed.length;
   $("count").textContent=`${f}/${t}`;$("left").textContent=t?`${t-f} left`:"";
   $("bar").style.width=t?(f/t*100)+"%":"0";
@@ -1134,16 +1134,26 @@ $("fxSel").onchange=()=>{effect=$("fxSel").value;try{localStorage.setItem("wikiw
 /* ================= special words + holo cards ================= */
 let cardsOn=true;try{cardsOn=localStorage.getItem("wikiwords-cards")!=="off"}catch(e){}
 $("cardsOn").checked=cardsOn;
-$("cardsOn").onchange=()=>{cardsOn=$("cardsOn").checked;try{localStorage.setItem("wikiwords-cards",cardsOn?"on":"off")}catch(e){}renderList();dirty=true};
-// Same special words for every player: chosen by a hash of topic + word, preferring words with a fact.
+$("cardsOn").onchange=()=>{cardsOn=$("cardsOn").checked;try{localStorage.setItem("wikiwords-cards",cardsOn?"on":"off")}catch(e){}renderList();dirty=true;checkPictures()};
+// Special = every placed word whose own Wikipedia page has a picture (one batch request per puzzle).
+// Works the same for custom words. If Wikipedia can't be reached, nothing is special.
+const picOf={};let picBusy=false;
+async function checkPictures(){if(!cardsOn||picBusy)return;const todo=S.placed.filter(p=>!(p.w in picOf));if(!todo.length)return;picBusy=true;
+  try{for(let i=0;i<todo.length;i+=40){const part=todo.slice(i,i+40);
+    const u="https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=640&titles="+encodeURIComponent(part.map(p=>p.show).join("|"));
+    const j=await (await fetch(u)).json(),q=j.query||{};const map={};for(const n of [...(q.normalized||[]),...(q.redirects||[])])map[n.from]=n.to;
+    const pages={};for(const g of q.pages||[])pages[g.title]=g;
+    for(const p of part){let t=p.show;for(let k=0;k<3&&map[t];k++)t=map[t];const g=pages[t];picOf[p.w]=g&&g.thumbnail?g.thumbnail.source:""}}}
+  catch(e){for(const p of todo)if(!(p.w in picOf))delete picOf[p.w]}
+  picBusy=false;renderList();dirty=true}
+// (hashStr kept for other features)
 function hashStr(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function specialWords(){if(!cardsOn||!S.placed.length)return new Set();const n=Math.max(1,Math.min(3,Math.round(S.placed.length/6)));
-  const F=(S.info&&S.info.facts)||{};
-  return new Set([...S.placed].sort((a,b)=>(!!F[b.w]-!!F[a.w])||(hashStr(S.title+a.w)-hashStr(S.title+b.w))).slice(0,n).map(p=>p.w))}
+function specialWords(){if(!cardsOn||!S.placed.length)return new Set();return new Set(S.placed.filter(p=>picOf[p.w]).map(p=>p.w))}
 const isSpecial=w=>specialWords().has(w);
 // picture + blurb for a card: the word's own Wikipedia page if it has a picture, else the puzzle's article
 const cardCache={};
 function cardData(p){if(cardCache[p.w])return cardCache[p.w];
+  if(picOf[p.w])return cardCache[p.w]=Promise.resolve({img:picOf[p.w],text:""});
   const u="https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages%7Cextracts&exintro=1&explaintext=1&exsentences=2&piprop=thumbnail&pithumbsize=640&titles="+encodeURIComponent(p.show);
   return cardCache[p.w]=fetch(u).then(r=>r.json()).then(j=>{const g=j.query&&j.query.pages&&j.query.pages[0];return{img:g&&g.thumbnail&&g.thumbnail.source||"",text:g&&!g.missing&&g.extract||""}}).catch(()=>({img:"",text:""}))}
 let cardOpen=false,afterCard=null,cardPaused=false,lightRaf=0;
