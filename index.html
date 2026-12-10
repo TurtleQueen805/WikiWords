@@ -172,11 +172,21 @@ body.is-paused #grid,body.is-paused #hl{filter:blur(9px);opacity:.5}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{height:38px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.18);font-weight:600;font-size:14px}
 .chip:hover{background:rgba(255,255,255,.18)}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.seg button{border-radius:14px;padding:10px 6px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14);text-align:center}
-.seg button b{display:block;font-size:16px}
-.seg button small{color:var(--mute);font-size:12px}
-.seg button[aria-pressed=true]{border-color:var(--yellow);background:rgba(255,210,63,.15)}
+.cntlab{display:flex;align-items:baseline;justify-content:space-between}
+.cntlab label{cursor:default}
+#cntBig{font-family:"Lilita One",Rubik,sans-serif;font-size:30px;letter-spacing:0;color:var(--yellow);line-height:1}
+.slider{position:relative;padding:4px 10px 40px}
+#cnt{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:99px;margin:0;cursor:pointer;
+  background:linear-gradient(90deg,var(--cyan),var(--pink) var(--p,30%),rgba(255,255,255,.14) var(--p,30%))}
+#cnt::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--yellow);border:4px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4);transition:transform .15s}
+#cnt::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--yellow);border:4px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+#cnt:active::-webkit-slider-thumb{transform:scale(1.15)}
+.ticks{position:absolute;left:10px;right:10px;top:22px;height:30px}
+.ticks button{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--mute);padding:0 2px}
+.ticks button::before{content:"";width:4px;height:8px;border-radius:2px;background:rgba(255,255,255,.35)}
+.ticks button.on{color:var(--yellow)}.ticks button.on::before{background:var(--yellow)}
+.cntinfo{font-size:13px;color:var(--mute);margin-top:4px;text-align:center}
+.spark{width:1.15em;height:1.15em;flex:none}
 details{margin-top:14px}
 summary{cursor:pointer;color:var(--mute);font-weight:600;font-size:14px}
 textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);padding:12px;resize:vertical}
@@ -212,7 +222,7 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
     <span class="pill" title="Words found"><i>⭐</i><span id="count">0/0</span></span>
   </div>
   <button class="btn icon themebtn" id="themeBtn" type="button" aria-pressed="false" aria-label="Dark puzzle board" title="Switch puzzle to dark">🌙</button>
-  <button class="btn go newbtn" id="newBtn" type="button">✨ <span class="lbl">New puzzle</span></button>
+  <button class="btn go newbtn" id="newBtn" type="button"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="sparkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2bb0"/><stop offset=".55" stop-color="#7a2fc0"/><stop offset="1" stop-color="#b0308f"/></linearGradient></defs><path fill="url(#sparkG)" d="M10 2c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7zM19 13c.3 2.3 1.2 3.2 3.5 3.5-2.3.3-3.2 1.2-3.5 3.5-.3-2.3-1.2-3.2-3.5-3.5 2.3-.3 3.2-1.2 3.5-3.5zM18.5 1.5c.2 1.4.8 2 2.2 2.2-1.4.2-2 .8-2.2 2.2-.2-1.4-.8-2-2.2-2.2 1.4-.2 2-.8 2.2-2.2z"/></svg><span class="lbl">New puzzle</span></button>
 </header>
 
 <main class="play three">
@@ -274,12 +284,12 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
     </form>
     <div class="lab">Or try one</div>
     <div class="chips" id="samples"></div>
-    <div class="lab">Difficulty</div>
-    <div class="seg" id="seg">
-      <button type="button" data-l="1"><b>Easy</b><small>10×10 · across, down</small></button>
-      <button type="button" data-l="2"><b>Medium</b><small>13×13 · + diagonal</small></button>
-      <button type="button" data-l="3"><b>Hard</b><small>16×16 · + backwards</small></button>
+    <div class="lab cntlab"><label for="cnt">How many words?</label> <span id="cntBig">12</span></div>
+    <div class="slider">
+      <input type="range" id="cnt" min="5" max="30" step="1" value="12">
+      <div class="ticks" id="ticks"></div>
     </div>
+    <div class="cntinfo" id="cntInfo"></div>
     <details id="pasteBox">
       <summary>Paste text instead</summary>
       <textarea id="paste" placeholder="Paste any article or notes here…"></textarea>
@@ -316,13 +326,21 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=w=>w.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
 const COLORS=["#ff4fa3","#3de0ff","#8cf56b","#ffd23f","#b98cff","#ff8a3d","#4dffc3","#ff6b6b","#7aa2ff","#f9a8ff"];
-const LEVELS={1:{n:10,count:8,dirs:[[0,1],[1,0]],name:"Easy"},2:{n:13,count:12,dirs:[[0,1],[1,0],[1,1],[-1,1]],name:"Medium"},3:{n:16,count:16,dirs:[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]],name:"Hard"}};
+// Word-count slider: the grid size and directions grow with the number of words.
+const CHECKPOINTS=[{v:8,name:"Chill"},{v:12,name:"Classic"},{v:16,name:"Tricky"},{v:20,name:"Tough"},{v:25,name:"Epic"}];
+const DIR_EASY=[[0,1],[1,0]],DIR_DIAG=[[0,1],[1,0],[1,1],[-1,1]],DIR_ALL=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
+function cfg(count){
+  const n=count<=8?10:count<=12?13:count<=16?15:count<=20?17:count<=25?19:20;
+  const dirs=count<=8?DIR_EASY:count<=16?DIR_DIAG:DIR_ALL;
+  const tier=[...CHECKPOINTS].reverse().find(c=>count>=c.v)||{name:"Mini"};
+  return {n,count,dirs,name:tier.name,dirText:count<=8?"across and down":count<=16?"across, down and diagonal":"every direction, even backwards"};
+}
 const SAMPLES=["Minecraft","Taylor Swift","Black hole","Ancient Egypt","Basketball","Harry Potter","Volcano","Solar System"];
 const FALLBACK={title:"Apollo 11",text:"Apollo 11 was the American spaceflight that first landed humans on the Moon. Commander Neil Armstrong and lunar module pilot Buzz Aldrin landed the lunar module Eagle on July 20, 1969, while Michael Collins stayed in lunar orbit aboard the command module Columbia. Armstrong became the first person to step onto the lunar surface, and Aldrin joined him about twenty minutes later. NASA launched the mission on a Saturn V rocket from Kennedy Space Center in Florida. The landing site was a flat plain called the Sea of Tranquility. Armstrong and Aldrin collected lunar rock samples, set up science experiments and planted an American flag. The astronauts returned to Earth and splashed down in the Pacific Ocean, where the aircraft carrier Hornet recovered them. Apollo 11 fulfilled a goal that President John F. Kennedy set in 1961 during the Space Race with the Soviet Union. Mission Control in Houston guided the astronauts throughout the flight. Neil Armstrong said one small step for man. Buzz Aldrin and Neil Armstrong spent about two hours outside the Eagle. Michael Collins orbited alone in Columbia."};
 const STOP=new Set(("a about above across after afterwards again against all almost alone along already also although always am among amongst an and another any anyhow anyone anything anyway anywhere are around as at back be became because become becomes becoming been before beforehand behind being below beside besides between beyond both but by can cannot could did do does doing done down due during each either else elsewhere enough even ever every everyone everything everywhere except few first for former formerly from further get gets give given gives go goes going gone got had has have having he hence her here hereby herein hers herself him himself his how however i if in indeed instead into is it its itself just keep last later latter least less made make makes making many may me meanwhile might mine more moreover most mostly much must my myself namely near nearly neither never nevertheless new next no nobody none nor not nothing now nowhere of off often on once one only onto or other others otherwise our ours ourselves out over own part per perhaps please put quite rather really said same say says see seem seemed seeming seems several she should show since so some somehow someone something sometime sometimes somewhere still such take taken than that the their theirs them themselves then thence there thereafter thereby therefore therein these they thing things this those though through throughout thus to together too took toward towards under until up upon us use used uses using very via was way we well were what whatever when whence whenever where whereas whereby wherein whether which while who whoever whole whom whose why will with within without would yet you your yours yourself yourselves two three four five six seven eight nine ten eleven twelve twenty thirty hundred thousand million billion second third early late called known including include includes included like large small great high long born died year years time times day days people person name named period number left right largest major main various based following total approximately roughly century centuries january february march april june july august september october november december monday tuesday wednesday thursday friday saturday sunday retrieved archived original isbn doi pmid issn press university journal edit cite citation needed wikipedia article references external links notes further reading pdf html www http https com org page pages vol pp ed eds et al accessed archive help category categories list jstor oclc bibcode wayback machine according although became began began however including".split(/\s+/)));
 
 /* ---------- state ---------- */
-let S={info:null,title:"",level:2,cand:[],sel:[],N:13,grid:[],placed:[],found:[],elapsed:0,hints:0,shown:false,done:false};
+let S={info:null,title:"",count:12,cand:[],sel:[],N:13,grid:[],placed:[],found:[],elapsed:0,hints:0,shown:false,done:false};
 let pending=null; // {title,cand,sel,info} while choosing in setup
 let tStart=0,timer=null,paused=false,autoPaused=false;
 
@@ -389,7 +407,7 @@ async function fetchWiki(q){
 /* ---------- build puzzle ---------- */
 function build(keep){
   if(paused)setPause(false);
-  const L=LEVELS[S.level];const N=S.N=L.n;
+  const L=cfg(S.count);const N=S.N=L.n;
   const words=S.sel.map(show=>({show,w:norm(show)})).filter(o=>o.w.length>=3&&o.w.length<=N).sort((a,b)=>b.w.length-a.w.length);
   let best=null;
   for(let attempt=0;attempt<6;attempt++){
@@ -420,7 +438,7 @@ function render(){
   const N=S.N,g=$("grid");
   g.style.setProperty("--n",N);g.style.gridTemplateColumns=`repeat(${N},1fr)`;g.style.gridTemplateRows=`repeat(${N},1fr)`;
   g.innerHTML=S.grid.flat().map((ch,i)=>`<div class="c" data-i="${i}">${ch}</div>`).join("");
-  $("topic").innerHTML=S.title?`${esc(LEVELS[S.level].name)} · <span>${esc(S.title)}</span>`:"";
+  $("topic").innerHTML=S.title?`${esc(cfg(S.count).name)} · ${S.placed.length} words · <span>${esc(S.title)}</span>`:"";
   document.title=S.title?`${S.title} · WikiWords`:"WikiWords";
   drawHL();renderList();renderLearn();
 }
@@ -525,29 +543,40 @@ $("winNew").onclick=()=>{$("winBox").hidden=true;openSetup()};
 
 /* ---------- setup ---------- */
 function status(t,err){$("status").textContent=t;$("status").className="status"+(err?" err":"")}
-function openSetup(){pending=null;$("pickWrap").hidden=true;status("");$("q").value="";markSeg();$("setup").hidden=false;$("closeSetup").hidden=!S.placed.length;setTimeout(()=>$("q").focus(),50)}
+function openSetup(){pending=null;$("pickWrap").hidden=true;status("");$("q").value="";syncSlider();$("setup").hidden=false;$("closeSetup").hidden=!S.placed.length;setTimeout(()=>$("q").focus(),50)}
 function closeSetup(){if(!S.placed.length)return;$("setup").hidden=true;tStart=Date.now()-S.elapsed*1000}
 $("newBtn").onclick=openSetup;$("closeSetup").onclick=closeSetup;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("learn").classList.contains("open"))closeDrawer();if(!$("winBox").hidden)$("winBox").hidden=true;else if(!$("setup").hidden)closeSetup()}});
 $("samples").innerHTML=SAMPLES.map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join("");
 $("samples").onclick=e=>{const b=e.target.closest(".chip");if(b){$("q").value=b.textContent;load(b.textContent)}};
 $("searchForm").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(q)load(q);else $("q").focus()};
-function markSeg(){for(const b of $("seg").children)b.setAttribute("aria-pressed",+b.dataset.l===S.level)}
-$("seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.level=+b.dataset.l;markSeg();if(pending)choose(pending.title,pending.cand,pending.info)};
+/* slider with sticky checkpoints: values within 1 of a checkpoint snap to it */
+const cnt=$("cnt");
+$("ticks").innerHTML=CHECKPOINTS.map(c=>`<button type="button" data-v="${c.v}" style="left:${(c.v-cnt.min)/(cnt.max-cnt.min)*100}%">${c.v}<span>${c.name}</span></button>`).join("");
+function syncSlider(){cnt.value=S.count;const L=cfg(S.count);
+  $("cntBig").textContent=S.count;cnt.style.setProperty("--p",(S.count-cnt.min)/(cnt.max-cnt.min)*100+"%");
+  for(const b of $("ticks").children)b.classList.toggle("on",+b.dataset.v===S.count);
+  $("cntInfo").textContent=`${L.name} · ${L.n}×${L.n} grid · ${L.dirText}`}
+let lastSnap=null,reTimer;
+function setCount(v){const cp=CHECKPOINTS.find(c=>Math.abs(c.v-v)<=1);if(cp){v=cp.v;if(lastSnap!==v&&navigator.vibrate)navigator.vibrate(8)}lastSnap=cp?v:null;
+  if(v===S.count){syncSlider();return}S.count=v;syncSlider();
+  clearTimeout(reTimer);if(pending)reTimer=setTimeout(()=>choose(pending.title,pending.allCand||pending.cand,pending.info),120)}
+cnt.addEventListener("input",()=>setCount(+cnt.value));
+$("ticks").onclick=e=>{const b=e.target.closest("button");if(b)setCount(+b.dataset.v)};
 $("pasteGo").onclick=()=>{const t=$("paste").value;if(t.trim().length<80){status("Paste a bit more text, at least a paragraph.",true);return}
   const w=extract(t);choose($("q").value.trim()||"My text",w,makeInfo({text:t},w))};
 async function load(q){status("Grabbing the article…");$("pickWrap").hidden=true;
   try{const a=await fetchWiki(q);const words=extract(a.text);if(words.length<6)throw new Error("few");choose(a.title,words,makeInfo(a,words))}
   catch(e){status(e.message==="none"?`Couldn't find “${q}” on Wikipedia. Try another spelling.`:e.message==="few"?"That article is too short. Try a bigger topic.":"Couldn't reach Wikipedia. Paste the text below instead.",true);
     if(e.message!=="none"&&e.message!=="few")$("pasteBox").open=true}}
-function choose(title,cand,info){const n=LEVELS[S.level].count,N=LEVELS[S.level].n;
-  const fit=cand.filter(w=>norm(w).length<=N);pending={title,cand:fit,sel:new Set(fit.slice(0,n)),info};
+function choose(title,cand,info){const L=cfg(S.count),n=L.count,N=L.n;
+  const fit=cand.filter(w=>norm(w).length<=N);pending={title,cand:fit,allCand:cand,sel:new Set(fit.slice(0,n)),info};
   status(`📖 ${title}: found ${fit.length} words.`);renderPick();$("pickWrap").hidden=false;$("playBtn").focus({preventScroll:true});
   $("pickWrap").scrollIntoView({block:"nearest",behavior:"smooth"})}
 function renderPick(){$("pick").innerHTML=pending.cand.map((w,i)=>`<button type="button" data-i="${i}" aria-pressed="${pending.sel.has(w)}">${esc(w)}</button>`).join("");
   $("playBtn").textContent=`Play with ${pending.sel.size} words ▶`;$("playBtn").disabled=pending.sel.size<3}
 $("pick").onclick=e=>{const b=e.target.closest("button");if(!b)return;const w=pending.cand[+b.dataset.i];pending.sel.has(w)?pending.sel.delete(w):pending.sel.add(w);renderPick()};
-function addOwn(){const v=$("addIn").value.trim();if(!pending||norm(v).length<3)return;if(norm(v).length>LEVELS[S.level].n){status("That word is too long for this grid size.",true);return}
+function addOwn(){const v=$("addIn").value.trim();if(!pending||norm(v).length<3)return;if(norm(v).length>cfg(S.count).n){status("That word is too long for this grid size.",true);return}
   const nv=norm(v);if(pending.cand.some(w=>{const k=norm(w);return k===nv||stem(k)===stem(nv)})){status("That word is already in the list.",true);return}
   pending.cand.unshift(v);pending.sel.add(v);$("addIn").value="";renderPick()}
 $("addBtn").onclick=addOwn;$("addIn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addOwn()}};
@@ -581,8 +610,8 @@ if(!MY_VER.startsWith("__")){
 /* ---------- save / restore ---------- */
 function save(){try{localStorage.setItem("wikiwords1",JSON.stringify(S))}catch(e){}}
 let st=null;try{st=JSON.parse(localStorage.getItem("wikiwords1"))}catch(e){}
-if(st&&st.placed&&st.placed.length&&st.grid&&st.grid.length===st.N){S=Object.assign(S,st);render();startTimer()}
-else{S.title=FALLBACK.title;const fw=extract(FALLBACK.text);S.info=makeInfo({text:FALLBACK.text,url:"https://en.wikipedia.org/wiki/Apollo_11"},fw);S.sel=fw.filter(w=>norm(w).length<=13).slice(0,LEVELS[2].count);build();openSetup();
+if(st&&st.placed&&st.placed.length&&st.grid&&st.grid.length===st.N){if(!st.count)st.count=({1:8,2:12,3:16})[st.level]||12;delete st.level;S=Object.assign(S,st);render();startTimer()}
+else{S.title=FALLBACK.title;const fw=extract(FALLBACK.text);S.info=makeInfo({text:FALLBACK.text,url:"https://en.wikipedia.org/wiki/Apollo_11"},fw);S.sel=fw.filter(w=>norm(w).length<=cfg(S.count).n).slice(0,S.count);build();openSetup();
   $("closeSetup").hidden=false;status("A practice puzzle is ready behind this. Close to play it, or pick a topic.")}
 
 }
