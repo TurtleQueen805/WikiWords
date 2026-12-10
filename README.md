@@ -20,6 +20,14 @@ Every word you find unlocks a real fact from the article in the "Did you know?" 
 - Topic themes: play a Minecraft, space, dinosaur or volcano article and the colours, header, footer and messages change to match. Anyone can add one (see [Add a theme](#add-a-theme))
 - One self-contained `index.html` with no tracking and no accounts
 
+## Install it and play offline
+
+WikiWords is an installable app that works without internet. Every topic you play is saved on your device (up to 30, oldest dropped first), together with its facts and pictures. Tap ⭐ on a saved topic to keep it for good. A few starter puzzles are built in, so there's always something to play. Playing together needs internet.
+
+- **Android (Chrome):** open the site, tap **New puzzle** then **📲 Install WikiWords** (or Chrome's ⋮ menu → **Install app**).
+- **iPhone / iPad (Safari):** open the site, tap **Share** ⬆︎ then **Add to Home Screen**.
+- **Computer (Chrome or Edge):** click the install icon in the address bar.
+
 ## ❤️ This game runs on Wikipedia, so please support it
 
 All of the words and facts in WikiWords come from **Wikipedia**, written by volunteers and free for everyone, with no ads. It's run by the nonprofit Wikimedia Foundation and kept alive by donations from readers.

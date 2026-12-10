@@ -55,7 +55,7 @@ jobs:
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then VERSION="$GITHUB_REF_NAME"; else VERSION="${GITHUB_SHA::7}"; fi
           printf '{"version":"%s","built":"%s"}\n' "$VERSION" "$(date -u +%FT%TZ)" > _site/version.json
-          grep -rl --include='*.html' '__BUILD_VERSION__' _site | xargs -r sed -i "s/__BUILD_VERSION__/$VERSION/g"
+          grep -rl --include='*.html' --include='*.js' '__BUILD_VERSION__' _site | xargs -r sed -i "s/__BUILD_VERSION__/$VERSION/g"
           echo "Version: $VERSION"
 
       - uses: actions/configure-pages@v5

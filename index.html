@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b1145">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WikiWords">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="app-version" content="__BUILD_VERSION__">
 <title>WikiWords: word search from any Wikipedia article</title>
 <meta name="description" content="Type any topic, and WikiWords turns its Wikipedia article into a word search game.">
@@ -199,6 +206,16 @@ body:not(.dark-board) .actions .ico{--accent-ico:#7a4fe0}
 .tcg-ok{height:48px;padding:0 26px;font-size:17px;opacity:0;animation:btnIn .4s ease-out .9s forwards}
 @keyframes btnIn{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.tcg-wrap,.tcg-wrap.floating{animation:none}.tcg-ok{opacity:1}}
+
+.offnote{margin:-4px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(61,224,255,.14);color:#c9f6ff;font-weight:600;font-size:14px}
+.lab-note{text-transform:none;letter-spacing:0;font-weight:600;opacity:.8;margin-left:6px}
+.chip.savedchip{display:inline-flex;align-items:center;gap:6px;padding:0 4px 0 14px}
+.chip.savedchip .pin{width:28px;height:28px;border-radius:50%;font-size:15px;line-height:1;opacity:.45;filter:grayscale(1)}
+.chip.savedchip .pin[aria-pressed=true]{opacity:1;filter:none}
+.chip.starter{border-style:dashed}
+.installrow{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ioshint{font-size:13px;color:var(--mute)}
+body.offline .stats::before{content:"📴";align-self:center;font-size:16px;margin-right:2px}
 
 /* learn panel */
 .scrim,.learn .grab{display:none}
@@ -493,8 +510,17 @@ body.bigscreen .toast{font-size:22px;padding:14px 26px}
       <input id="q" placeholder="Try “Minecraft” or “Black holes”" autocomplete="off" enterkeyhint="go" aria-label="Topic">
       <button class="btn go" type="submit">Go</button>
     </form>
-    <div class="lab">Or try one</div>
+    <div class="lab" id="samplesLab">Or try one</div>
+    <div class="offnote" id="offNote" hidden>📴 You're offline. Pick a topic you've played before or a starter puzzle.</div>
     <div class="chips" id="samples"></div>
+    <div id="savedWrap" hidden>
+      <div class="lab">Saved for offline <span class="lab-note">⭐ keeps a topic for good</span></div>
+      <div class="chips" id="saved"></div>
+    </div>
+    <div class="installrow" id="installRow" hidden>
+      <button class="btn" id="installBtn" type="button" hidden>📲 Install WikiWords</button>
+      <span class="ioshint" id="iosHint" hidden>📲 To install on iPhone: tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>.</span>
+    </div>
     <div class="lab cntlab"><label for="cnt">How many words?</label> <span id="cntBig">12</span></div>
     <div class="slider">
       <input type="range" id="cnt" min="5" max="30" step="1" value="12">
@@ -910,7 +936,7 @@ $("winNew").onclick=()=>{$("winBox").hidden=true;openSetup()};
 
 /* ---------- setup ---------- */
 function status(t,err){$("status").textContent=t;$("status").className="status"+(err?" err":"")}
-function openSetup(){pending=null;$("pickWrap").hidden=true;status("");$("q").value="";syncSlider();$("setup").hidden=false;$("closeSetup").hidden=!S.placed.length;setTimeout(()=>$("q").focus(),50)}
+function openSetup(){if(typeof renderSaved==="function")renderSaved();pending=null;$("pickWrap").hidden=true;status("");$("q").value="";syncSlider();$("setup").hidden=false;$("closeSetup").hidden=!S.placed.length;setTimeout(()=>$("q").focus(),50)}
 function closeSetup(){if(!S.placed.length)return;$("setup").hidden=true;tStart=Date.now()-S.elapsed*1000}
 $("newBtn").onclick=openSetup;$("closeSetup").onclick=closeSetup;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("mpBox").hidden){closeMp();return}if(!$("resBox").hidden){$("resBox").hidden=true;return}if($("learn").classList.contains("open"))closeDrawer();if(!$("winBox").hidden)$("winBox").hidden=true;else if(!$("setup").hidden)closeSetup()}});
@@ -1197,6 +1223,73 @@ function speedLines(){if(reduce)return;const c=$("speed"),x=c.getContext("2d"),D
     if(age<1400)requestAnimationFrame(step);else x.clearRect(0,0,w,h)};requestAnimationFrame(step)}
 // for the multiplayer and theme code: window.WikiWords.isSpecial(word)
 if(window.WikiWords)Object.assign(window.WikiWords,{isSpecial:w=>isSpecial(norm(w)),showCard});
+
+
+/* ================= offline: saved topics (IndexedDB), starters, install ================= */
+const STARTERS=[FALLBACK,
+ {title:"Honey bee",text:"The honey bee is a flying insect that lives in large colonies inside a hive. Each colony has one queen, thousands of female worker bees and a few hundred male drones. Worker bees collect nectar and pollen from flowers, and they turn nectar into honey to feed the colony through winter. While they visit flowers, honey bees carry pollen from plant to plant, which helps apples, almonds, blueberries and many other crops grow. Bees build honeycomb from wax made in their own bodies, and each six-sided cell can hold honey, pollen or a growing larva. A worker bee tells her sisters where food is by doing a waggle dance that points toward the flowers. Beekeepers keep honey bees in wooden hives and collect extra honey and beeswax. The queen lays up to two thousand eggs a day. Honey bees face threats from Varroa mites, pesticides and the loss of wild flowers. The western honey bee came from Europe, Africa and Asia and now lives on every continent except Antarctica. Worker bees guard the hive, clean cells and fan their wings to cool the honeycomb. Pollen gives bees protein, while nectar and honey give them energy."},
+ {title:"Volcano",text:"A volcano is an opening in the crust of a planet where molten rock, ash and gases escape from below the surface. Molten rock underground is called magma, and once it reaches the surface it is called lava. Many volcanoes form where tectonic plates pull apart or push together, such as around the Pacific Ring of Fire. Others, like the volcanoes of Hawaii, form over hot spots deep in the mantle. Mauna Loa in Hawaii is one of the largest volcanoes on Earth, and Olympus Mons on Mars is the tallest known volcano in the Solar System. Some volcanoes erupt gently with rivers of lava, while others explode and send ash clouds high into the sky. The eruption of Mount Vesuvius in the year 79 buried the Roman towns of Pompeii and Herculaneum. Krakatoa erupted in 1883 with one of the loudest sounds ever recorded. Scientists called volcanologists watch for earthquakes, gas and swelling ground to warn people before an eruption. Volcanic ash makes soil rich, so farmers often grow crops near volcanoes. Iceland, Indonesia, Japan and Italy all have active volcanoes. Lava cools into rocks such as basalt, pumice and obsidian."},
+ {title:"Solar System",text:"The Solar System is the Sun and everything that orbits it, including eight planets, dwarf planets, moons, asteroids and comets. The four inner planets, Mercury, Venus, Earth and Mars, are small and rocky. The four outer planets, Jupiter, Saturn, Uranus and Neptune, are giant worlds made mostly of gas and ice. Jupiter is the largest planet, and its Great Red Spot is a storm bigger than Earth. Saturn is famous for its bright rings of ice and rock. Between Mars and Jupiter lies the asteroid belt, and beyond Neptune lies the Kuiper belt, home to the dwarf planet Pluto. The Sun holds more than ninety nine percent of the mass of the Solar System, and its gravity keeps the planets in their orbits. Earth is the only planet known to have life and liquid water on its surface. Venus is the hottest planet because its thick clouds trap heat. Mars has the giant volcano Olympus Mons and the deep canyon Valles Marineris. Comets travel from the distant Oort cloud and grow glowing tails when they come close to the Sun. Space probes such as Voyager, Cassini and New Horizons have visited the outer planets."}];
+const LIB={
+  db:null,
+  open(){return this.db||(this.db=new Promise((ok,no)=>{if(!("indexedDB" in window))return no(new Error("no idb"));const r=indexedDB.open("wikiwords",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("topics",{keyPath:"key"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+  async req(mode,fn){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction("topics",mode),q=fn(t.objectStore("topics"));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})},
+  get(key){return this.req("readonly",s=>s.get(key)).catch(()=>null)},
+  all(){return this.req("readonly",s=>s.getAll()).catch(()=>[])},
+  put(rec){return this.req("readwrite",s=>s.put(rec)).catch(()=>{})},
+  del(key){return this.req("readwrite",s=>s.delete(key)).catch(()=>{})}
+};
+const LIB_MAX=30; // unpinned topics kept; the oldest go first
+const libKey=t=>String(t||"").trim().toLowerCase();
+async function saveTopic(a){if(!a||!a.title||!a.text)return;const key=libKey(a.title),old=await LIB.get(key);
+  await LIB.put({key,title:a.title,text:a.text.slice(0,400000),url:a.url||"",thumb:a.thumb||"",pics:(old&&old.pics)||{},pinned:!!(old&&old.pinned),savedAt:Date.now(),lastPlayed:(old&&old.lastPlayed)||Date.now()});
+  if(a.thumb)precacheImgs([a.thumb]);
+  const list=(await LIB.all()).filter(r=>!r.pinned).sort((x,y)=>y.lastPlayed-x.lastPlayed);for(const r of list.slice(LIB_MAX))await LIB.del(r.key);
+  renderSaved()}
+async function touchTopic(title){const r=await LIB.get(libKey(title));if(r){r.lastPlayed=Date.now();await LIB.put(r)}}
+async function findSaved(q){const k=libKey(q),all=await LIB.all();return all.find(r=>r.key===k)||all.find(r=>r.key.includes(k)||k.includes(r.key))||null}
+function precacheImgs(urls){urls=urls.filter(Boolean);if(urls.length&&navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:"precache",urls})}
+// wrap the Wikipedia fetch: save what we get; offline, fall back to the saved copy
+const fetchWikiOnline=fetchWiki;
+fetchWiki=async function(q){try{const a=await fetchWikiOnline(q);saveTopic(a);return a}
+  catch(e){if(e.message==="none")throw e;const r=await findSaved(q.replace(/^.*wikipedia\.org\/wiki\//i,"").replace(/_/g," "));
+    if(r){toast("📴 Using your saved copy");return {title:r.title,text:r.text,url:r.url,thumb:r.thumb}}
+    const st=STARTERS.find(x=>libKey(x.title)===libKey(q));if(st)return {title:st.title,text:st.text,url:"",thumb:""};throw e}};
+if(window.WikiWords)window.WikiWords.fetchWiki=fetchWiki;
+// remember which words had pictures, so cards still work offline
+const checkPicturesOnline=checkPictures;
+checkPictures=async function(){const r=S.title&&await LIB.get(libKey(S.title));
+  if(r&&r.pics)for(const p of S.placed)if(!(p.w in picOf)&&r.pics[p.w]!==undefined)picOf[p.w]=r.pics[p.w];
+  await checkPicturesOnline();
+  if(r){let ch=false;for(const p of S.placed)if(p.w in picOf&&r.pics[p.w]!==picOf[p.w]){r.pics[p.w]=picOf[p.w];ch=true}if(ch){await LIB.put(r);if(r.pinned)precacheImgs(Object.values(r.pics))}}
+  renderList();dirty=true};
+// saved topics + starters in the New puzzle screen
+async function renderSaved(){const all=(await LIB.all()).sort((x,y)=>(y.pinned-x.pinned)||(y.lastPlayed-x.lastPlayed));const off=!navigator.onLine;
+  const starters=off?STARTERS.filter(st=>!all.some(r=>r.key===libKey(st.title))):[];
+  $("savedWrap").hidden=!all.length&&!starters.length;
+  $("saved").innerHTML=all.slice(0,16).map(r=>`<span class="chip savedchip" data-k="${esc(r.key)}"><button type="button" class="go" data-k="${esc(r.key)}">${esc(r.title)}</button><button type="button" class="pin" data-pin="${esc(r.key)}" aria-pressed="${!!r.pinned}" aria-label="${r.pinned?"Unpin":"Keep"} ${esc(r.title)} offline" title="${r.pinned?"Kept offline for good":"Keep offline for good"}">⭐</button></span>`).join("")+
+    starters.map(st=>`<button type="button" class="chip starter" data-st="${esc(st.title)}">${esc(st.title)}</button>`).join("");
+  $("offNote").hidden=!off;$("samples").hidden=off;$("samplesLab").hidden=off;document.body.classList.toggle("offline",off)}
+$("saved").onclick=async e=>{const pin=e.target.closest("[data-pin]");if(pin){const r=await LIB.get(pin.dataset.pin);if(r){r.pinned=!r.pinned;await LIB.put(r);if(r.pinned){precacheImgs([r.thumb,...Object.values(r.pics||{})]);toast(`⭐ ${r.title} is kept offline`)}renderSaved()}return}
+  const go=e.target.closest("[data-k]");if(go&&go.classList.contains("go")){const r=await LIB.get(go.dataset.k);if(r){$("q").value=r.title;const words=extract(r.text);choose(r.title,words,makeInfo(r,words))}return}
+  const st=e.target.closest("[data-st]");if(st){const a=STARTERS.find(x=>x.title===st.dataset.st);const words=extract(a.text);$("q").value=a.title;choose(a.title,words,makeInfo({text:a.text},words))}};
+addEventListener("online",()=>{renderSaved();toast("Back online")});addEventListener("offline",()=>{renderSaved();toast("📴 You're offline. Saved topics still work")});
+// multiplayer needs the internet
+$("mpBtn").addEventListener("click",e=>{if(!navigator.onLine&&!(typeof mp!=="undefined"&&mp)){e.stopImmediatePropagation();e.preventDefault();toast("Playing together needs the internet. Try again when you're online")}},true);
+// mark the topic as recently played when a game starts
+$("playBtn").addEventListener("click",()=>{if(S.title)touchTopic(S.title)});
+// pictures load with CORS so the offline cache can keep them
+$("heroImg").crossOrigin="anonymous";$("tcgImg").crossOrigin="anonymous";
+// install: Chrome/Edge/Android show a button; iPhone gets Add to Home Screen steps
+let installEvt=null;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("installBtn").hidden=false;$("installRow").hidden=false});
+$("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();const c=await installEvt.userChoice.catch(()=>null);installEvt=null;$("installBtn").hidden=true;if(c&&c.outcome==="accepted")toast("Installed! WikiWords now works offline")};
+addEventListener("appinstalled",()=>{$("installRow").hidden=true});
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$("iosHint").hidden=false;$("installRow").hidden=false}
+// the service worker keeps the app and its Wikipedia content for offline use
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+renderSaved();
 
 /* ---------- board theme ---------- */
 let userDark=true;
