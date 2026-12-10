@@ -114,6 +114,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .bubble .toff{display:block;margin-top:6px;font-size:12px;color:#6f63a8;text-decoration:underline;padding:2px 0}
 @media (max-width:700px){.bubble{margin-bottom:56px;font-size:13px}}
 
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.actions .ico{color:var(--accent-ico,#c9b8ff)}
+body:not(.dark-board) .actions .ico{--accent-ico:#7a4fe0}
+.pill i .ico{width:16px;height:16px;display:block}
+.pill .staric{color:var(--yellow)}body:not(.dark-board) .pill .staric{color:#e0a400}
+.btn.icon .ico{width:22px;height:22px}
+#resumeBtn .ico{width:18px;height:18px}
+
 /* learn panel */
 .play.three{grid-template-columns:clamp(240px,22vw,330px) minmax(0,1fr) clamp(220px,20vw,300px)}
 .learn{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0}
@@ -142,8 +150,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* medium screens: learn panel becomes a drawer */
 @media (max-width:1099px){
   .play.three{grid-template-columns:minmax(0,1fr) clamp(220px,28vw,320px)}
-  .learn{position:fixed;z-index:15;top:0;bottom:0;left:0;width:min(380px,90vw);border-radius:0 var(--r) var(--r) 0;background:var(--drawer,#2a1a6a);transform:translateX(-105%);transition:transform .3s;box-shadow:20px 0 60px rgba(0,0,0,.5)}
-  .learn.open{transform:none}
+  .learn{position:fixed;z-index:15;top:0;bottom:0;left:0;width:min(380px,90vw);border-radius:0 var(--r) var(--r) 0;background:var(--drawer,#2a1a6a);transform:translateX(-105%);transition:transform .3s,visibility .3s;visibility:hidden}
+  .learn.open{transform:none;visibility:visible;box-shadow:20px 0 60px rgba(0,0,0,.5)}
   .learn .closeL{display:inline-flex;position:absolute;top:10px;right:10px;z-index:2}
   .learnbtn{display:inline-flex}
   .actions .wide{grid-column:auto}
@@ -168,7 +176,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   .actions .wide{grid-column:auto}
   .actions .btn{height:42px;padding:0 8px;font-size:14px}
 }
-@media (max-width:420px){.pill{height:34px;padding:0 9px;font-size:14px;gap:4px}.bar .logo{font-size:21px}.bar .btn.icon,.bar .newbtn{width:40px;height:40px;padding:0}.bar{gap:6px}.pill i{display:none}.actions{gap:6px}.actions .btn{font-size:13px;padding:0 4px;gap:3px}}
+@media (max-width:420px){.pill{height:34px;padding:0 9px;font-size:14px;gap:4px}.bar .logo{font-size:21px}.bar .btn.icon,.bar .newbtn{width:40px;height:40px;padding:0}.bar{gap:6px}.pill .staric{display:none}.actions{gap:6px}.actions .btn{font-size:13px;padding:0 4px;gap:3px}}
 
 /* ---------- setup overlay ---------- */
 .overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(14,8,40,.72);backdrop-filter:blur(8px)}
@@ -233,10 +241,10 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
   <div class="logo">Wiki<b>Words</b></div>
   <div class="topic" id="topic">Loading…</div>
   <div class="stats">
-    <button class="pill pausebtn" id="pauseBtn" type="button" aria-pressed="false" title="Pause the timer"><i id="pauseIco">⏸</i><span id="time">0:00</span></button>
-    <span class="pill" title="Words found"><i>⭐</i><span id="count">0/0</span></span>
+    <button class="pill pausebtn" id="pauseBtn" type="button" aria-pressed="false" title="Pause the timer"><i id="pauseIco"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></i><span id="time">0:00</span></button>
+    <span class="pill" title="Words found"><i class="staric"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/></svg></i><span id="count">0/0</span></span>
   </div>
-  <button class="btn icon themebtn" id="themeBtn" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
+  <button class="btn icon themebtn" id="themeBtn" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <button class="btn go newbtn" id="newBtn" type="button"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="sparkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2bb0"/><stop offset=".55" stop-color="#7a2fc0"/><stop offset="1" stop-color="#b0308f"/></linearGradient></defs><path fill="url(#sparkG)" d="M10 2c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7zM19 13c.3 2.3 1.2 3.2 3.5 3.5-2.3.3-3.2 1.2-3.5 3.5-.3-2.3-1.2-3.2-3.5-3.5 2.3-.3 3.2-1.2 3.5-3.5zM18.5 1.5c.2 1.4.8 2 2.2 2.2-1.4.2-2 .8-2.2 2.2-.2-1.4-.8-2-2.2-2.2 1.4-.2 2-.8 2.2-2.2z"/></svg><span class="lbl">New puzzle</span></button>
 </header>
 
@@ -254,7 +262,7 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
   </section>
   <div class="board">
     <div class="gridwrap" id="gridwrap">
-      <div class="paused" id="pausedCover" hidden><div><div class="pz">⏸ Paused</div><p>Take your time reading the facts.</p><button class="btn go" id="resumeBtn" type="button">▶ Resume</button></div></div>
+      <div class="paused" id="pausedCover" hidden><div><div class="pz">Paused</div><p>Take your time reading the facts.</p><button class="btn go" id="resumeBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg> Resume</button></div></div>
       <div id="grid" role="application" aria-label="Letter grid. Drag from the first letter of a word to the last."></div>
     </div>
   </div>
@@ -265,10 +273,10 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
       <div class="progress"><div id="bar"></div></div>
     </section>
     <div class="actions">
-      <button class="btn" id="hintBtn" type="button">💡 Hint</button>
-      <button class="btn" id="shuffleBtn" type="button">🔀 Shuffle</button>
-      <button class="btn learnbtn" id="learnBtn" type="button">📖 Facts</button>
-      <button class="btn wide" id="giveBtn" type="button">👀 Answers</button>
+      <button class="btn" id="hintBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.3 1.1 2.2h5c0-.9.3-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg> Hint</button>
+      <button class="btn" id="shuffleBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg> Shuffle</button>
+      <button class="btn learnbtn" id="learnBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg> Facts</button>
+      <button class="btn wide" id="giveBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> Answers</button>
     </div>
   </aside>
 </main>
@@ -381,6 +389,7 @@ const SAMPLES=["Minecraft","Taylor Swift","Black hole","Ancient Egypt","Basketba
 const FALLBACK={title:"Apollo 11",text:"Apollo 11 was the American spaceflight that first landed humans on the Moon. Commander Neil Armstrong and lunar module pilot Buzz Aldrin landed the lunar module Eagle on July 20, 1969, while Michael Collins stayed in lunar orbit aboard the command module Columbia. Armstrong became the first person to step onto the lunar surface, and Aldrin joined him about twenty minutes later. NASA launched the mission on a Saturn V rocket from Kennedy Space Center in Florida. The landing site was a flat plain called the Sea of Tranquility. Armstrong and Aldrin collected lunar rock samples, set up science experiments and planted an American flag. The astronauts returned to Earth and splashed down in the Pacific Ocean, where the aircraft carrier Hornet recovered them. Apollo 11 fulfilled a goal that President John F. Kennedy set in 1961 during the Space Race with the Soviet Union. Mission Control in Houston guided the astronauts throughout the flight. Neil Armstrong said one small step for man. Buzz Aldrin and Neil Armstrong spent about two hours outside the Eagle. Michael Collins orbited alone in Columbia."};
 const STOP=new Set(("a about above across after afterwards again against all almost alone along already also although always am among amongst an and another any anyhow anyone anything anyway anywhere are around as at back be became because become becomes becoming been before beforehand behind being below beside besides between beyond both but by can cannot could did do does doing done down due during each either else elsewhere enough even ever every everyone everything everywhere except few first for former formerly from further get gets give given gives go goes going gone got had has have having he hence her here hereby herein hers herself him himself his how however i if in indeed instead into is it its itself just keep last later latter least less made make makes making many may me meanwhile might mine more moreover most mostly much must my myself namely near nearly neither never nevertheless new next no nobody none nor not nothing now nowhere of off often on once one only onto or other others otherwise our ours ourselves out over own part per perhaps please put quite rather really said same say says see seem seemed seeming seems several she should show since so some somehow someone something sometime sometimes somewhere still such take taken than that the their theirs them themselves then thence there thereafter thereby therefore therein these they thing things this those though through throughout thus to together too took toward towards under until up upon us use used uses using very via was way we well were what whatever when whence whenever where whereas whereby wherein whether which while who whoever whole whom whose why will with within without would yet you your yours yourself yourselves two three four five six seven eight nine ten eleven twelve twenty thirty hundred thousand million billion second third early late called known including include includes included like large small great high long born died year years time times day days people person name named period number left right largest major main various based following total approximately roughly century centuries january february march april june july august september october november december monday tuesday wednesday thursday friday saturday sunday retrieved archived original isbn doi pmid issn press university journal edit cite citation needed wikipedia article references external links notes further reading pdf html www http https com org page pages vol pp ed eds et al accessed archive help category categories list jstor oclc bibcode wayback machine according although became began began however including".split(/\s+/)));
 
+const ICO={"eye": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>", "eyeoff": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2\"/></svg>", "play": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 4.5v15l12-7.5z\" fill=\"currentColor\"/></svg>", "pause": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 5v14M15 5v14\"/></svg>", "sun": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg>", "moon": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z\"/></svg>"};
 /* ---------- state ---------- */
 let S={info:null,title:"",count:12,cand:[],sel:[],N:13,grid:[],placed:[],found:[],elapsed:0,hints:0,shown:false,done:false};
 let pending=null; // {title,cand,sel,info} while choosing in setup
@@ -498,7 +507,7 @@ function renderList(){
   $("count").textContent=`${f}/${t}`;$("left").textContent=t?`${t-f} left`:"";
   $("bar").style.width=t?(f/t*100)+"%":"0";
   $("hintBtn").disabled=$("giveBtn").disabled=S.done||paused;
-  $("giveBtn").textContent=S.shown?"🙈 Hide":"👀 Answers";
+  $("giveBtn").innerHTML=S.shown?ICO.eyeoff+" Hide":ICO.eye+" Answers";
 }
 
 function renderLearn(fresh){
@@ -568,7 +577,7 @@ $("shuffleBtn").onclick=()=>{if(S.done)return;swirl=true;build(true);toast("Shuf
 /* pause: auto-pauses while the facts drawer is open on smaller screens */
 function setPause(on){if(S.done&&on)return;tick();paused=on;tStart=Date.now()-S.elapsed*1000;
   document.body.classList.toggle("is-paused",on);dirty=true;$("pausedCover").hidden=!on;
-  $("pauseBtn").setAttribute("aria-pressed",on);$("pauseIco").textContent=on?"▶":"⏸";$("pauseBtn").title=on?"Resume the timer":"Pause the timer";
+  $("pauseBtn").setAttribute("aria-pressed",on);$("pauseIco").innerHTML=on?ICO.play:ICO.pause;$("pauseBtn").title=on?"Resume the timer":"Pause the timer";
   $("hintBtn").disabled=$("shuffleBtn").disabled=$("giveBtn").disabled=on||S.done;if(!on)autoPaused=false}
 $("pauseBtn").onclick=()=>setPause(!paused);$("resumeBtn").onclick=()=>setPause(false);
 $("learnBtn").onclick=()=>{$("learn").classList.add("open");if(!paused&&!S.done){setPause(true);autoPaused=true}};
@@ -748,7 +757,7 @@ if(/[?&]turk=now/.test(location.search))setTimeout(()=>{turkOn=true;showTurk()},
 
 /* ---------- board theme ---------- */
 function setBoard(dark,store){document.body.classList.toggle("dark-board",dark);themeChanged();const b=$("themeBtn");
-  b.textContent=dark?"☀️":"🌙";b.setAttribute("aria-pressed",dark);b.title=dark?"Switch to light mode":"Switch to dark mode";$("themeBtn").setAttribute("aria-label",b.title);
+  b.innerHTML=dark?ICO.sun:ICO.moon;b.setAttribute("aria-pressed",dark);b.title=dark?"Switch to light mode":"Switch to dark mode";$("themeBtn").setAttribute("aria-label",b.title);
   if(store)try{localStorage.setItem("wikiwords-board",dark?"dark":"light")}catch(e){}}
 let pref=null;try{pref=localStorage.getItem("wikiwords-board")}catch(e){}
 setBoard(pref?pref==="dark":matchMedia("(prefers-color-scheme: dark)").matches,false);
