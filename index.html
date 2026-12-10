@@ -152,6 +152,7 @@ body:not(.dark-board) .actions .ico{--accent-ico:#7a4fe0}
 .winturk .btn{height:34px;font-size:13px;padding:0 12px;text-decoration:none;box-shadow:0 3px 0 #c99a00}
 
 /* learn panel */
+.scrim,.learn .grab{display:none}
 .play.three{grid-template-columns:clamp(240px,22vw,330px) minmax(0,1fr) clamp(220px,20vw,300px)}
 .learn{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0}
 .learn .scroll{overflow:auto;min-height:0;padding:14px;flex:1}
@@ -189,6 +190,11 @@ body:not(.dark-board) .actions .ico{--accent-ico:#7a4fe0}
 /* portrait / phones: grid on top, words below */
 @media (max-aspect-ratio:1/1),(max-width:700px){
   .foot{font-size:11px;padding:2px 8px 6px;gap:2px 10px}
+  /* facts drawer: swipe left or tap outside to close (mobile layout only) */
+  .learn{touch-action:pan-y}.learn.dragging{transition:none}
+  .scrim{display:block;position:fixed;inset:0;z-index:14;background:rgba(10,6,30,.45);opacity:0;pointer-events:none;transition:opacity .3s}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .learn .grab{display:block;position:absolute;right:6px;top:50%;width:5px;height:56px;margin-top:-28px;border-radius:9px;background:var(--panel-line)}
   /* header: row 1 = logo + buttons, row 2 = timer, found count, topic */
   .bar{flex-wrap:wrap;gap:8px;row-gap:6px}
   .bar::after{content:"";order:2;flex-basis:100%;height:0}
@@ -353,7 +359,9 @@ body.bigscreen .toast{font-size:22px;padding:14px 26px}
 </header>
 
 <main class="play three">
+  <div class="scrim" id="scrim"></div>
   <section class="card learn" id="learn" aria-label="About this topic">
+    <div class="grab" aria-hidden="true"></div>
     <button class="btn icon closeL" id="closeLearn" type="button" aria-label="Close">✕</button>
     <div class="scroll">
       <img class="hero" id="heroImg" alt="" hidden>
@@ -761,8 +769,18 @@ function setPause(on){if(S.done&&on)return;tick();paused=on;tStart=Date.now()-S.
   $("pauseBtn").setAttribute("aria-pressed",on);$("pauseIco").innerHTML=on?ICO.play:ICO.pause;$("pauseBtn").title=on?"Resume the timer":"Pause the timer";
   $("hintBtn").disabled=$("shuffleBtn").disabled=$("giveBtn").disabled=on||S.done;if(!on)autoPaused=false;mpUi()}
 $("pauseBtn").onclick=()=>setPause(!paused);$("resumeBtn").onclick=()=>setPause(false);
-$("learnBtn").onclick=()=>{$("learn").classList.add("open");if(!paused&&!S.done){setPause(true);autoPaused=true}};
-function closeDrawer(){$("learn").classList.remove("open");if(autoPaused)setPause(false)}
+$("learnBtn").onclick=()=>{$("learn").classList.add("open");$("scrim").classList.add("on");if(!paused&&!S.done){setPause(true);autoPaused=true}};
+function closeDrawer(){const L=$("learn");L.classList.remove("open","dragging");L.style.transform="";$("scrim").classList.remove("on");$("scrim").style.opacity="";if(autoPaused)setPause(false)}
+$("scrim").onclick=closeDrawer;
+/* swipe the facts drawer left to close it (touch or mouse drag); vertical moves still scroll it */
+{const L=$("learn"),MOBILE=matchMedia("(max-aspect-ratio:1/1),(max-width:700px)");let sx=0,sy=0,st=0,dx=0,mode=null,pid=null;
+  L.addEventListener("pointerdown",e=>{if(!MOBILE.matches||!L.classList.contains("open")||e.target.closest("a,button"))return;sx=e.clientX;sy=e.clientY;st=performance.now();dx=0;mode=null;pid=e.pointerId});
+  L.addEventListener("pointermove",e=>{if(e.pointerId!==pid)return;const mx=e.clientX-sx,my=e.clientY-sy;
+    if(!mode){if(Math.abs(mx)<8&&Math.abs(my)<8)return;mode=Math.abs(mx)>Math.abs(my)&&mx<0?"swipe":"scroll";if(mode==="swipe"){L.setPointerCapture(pid);L.classList.add("dragging")}}
+    if(mode!=="swipe")return;dx=Math.min(0,mx);L.style.transform=`translateX(${dx}px)`;$("scrim").style.opacity=String(Math.max(0,1+dx/L.offsetWidth))});
+  const end=e=>{if(e.pointerId!==pid)return;pid=null;if(mode!=="swipe")return;const v=dx/Math.max(1,performance.now()-st);
+    L.classList.remove("dragging");if(dx<-L.offsetWidth*.3||v<-.5)closeDrawer();else{L.style.transform="";$("scrim").style.opacity=""}};
+  L.addEventListener("pointerup",end);L.addEventListener("pointercancel",end)}
 $("closeLearn").onclick=closeDrawer;
 $("giveBtn").onclick=()=>{S.shown=!S.shown;drawHL();renderList();save()};
 
