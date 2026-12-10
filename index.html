@@ -308,6 +308,25 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
 .mpplayers li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);font-weight:700}
 .mpplayers li span{margin-left:auto;color:var(--mute);font-weight:600;font-size:13px}
 .mpnote{font-size:13px}
+#mpModes{grid-template-columns:repeat(3,1fr)}
+.battle{display:none;flex-direction:column;gap:6px}
+.mpcard.mbattle .battle{display:flex}
+.battle .trow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-weight:800;font-size:13px}
+.battle .trow.mine{color:var(--text)}.battle .trow:not(.mine){color:var(--mute)}
+.battle .tbar{height:10px;border-radius:99px;background:var(--chipbg);overflow:hidden}
+.battle .tbar div{height:100%;border-radius:99px;background:var(--tc);transition:width .4s}
+.battle .tnum{font-variant-numeric:tabular-nums}
+.mpchips li em{font-style:normal}
+body.bigscreen .battle .trow{font-size:17px}body.bigscreen .battle .tbar{height:16px}
+.res .restable{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin:8px 0 12px;font-weight:700}
+.res .restable>div{padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.07);text-align:center;font-variant-numeric:tabular-nums}
+.res .restable>.rh{background:none;text-align:left;color:var(--mute);font-size:13px;display:flex;align-items:center}
+.res .restable>.th{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;font-size:19px;color:var(--tc);background:none}
+.res .restable>.win{background:color-mix(in srgb,var(--tc) 30%,transparent);outline:2px solid var(--tc)}
+.res .restable>.win::after{content:" 🏆"}
+.resdefs{margin:0;padding-left:18px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.resdefs b{color:var(--text)}
+.res .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .realrow{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .realrow label{font-size:13px;font-weight:700;color:var(--mute)}.realrow label span{font-weight:400}
 #mpReal{height:42px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);padding:0 12px;font-weight:600}
@@ -383,6 +402,7 @@ body.bigscreen .toast{font-size:22px;padding:14px 26px}
       <button class="mproom" id="mpCardOpen" type="button">Room <b id="mpCCode"></b> · <span id="mpCMode"></span> · <span id="mpCCount"></span></button>
       <div class="teambar" id="mpTeam"><div class="tlab"><span>Team score</span><b id="mpTeamTxt"></b></div><div class="progress"><div id="mpTeamBar"></div></div></div>
       <ul class="mpchips" id="mpCPlayers"></ul>
+      <div class="battle" id="mpBattle"></div>
       <div class="mpmore" id="mpMore"></div>
       <div class="emos" id="mpEmos"></div>
     </section>
@@ -483,6 +503,7 @@ body.bigscreen .toast{font-size:22px;padding:14px 26px}
           <div class="seg" role="radiogroup" aria-label="Game mode" id="mpModes">
             <button type="button" role="radio" data-m="coop" aria-checked="true">🤝 Co-op<span>Find them together</span></button>
             <button type="button" role="radio" data-m="race" aria-checked="false">🏁 Race<span>First to find all</span></button>
+            <button type="button" role="radio" data-m="battle" aria-checked="false">⚔️ Teams<span>Two teams battle</span></button>
           </div>
           <div class="seg" role="radiogroup" aria-label="Player names" id="mpNames">
             <button type="button" role="radio" data-n="fun" aria-checked="true">🦦 Fun names<span>Best for kids</span></button>
@@ -504,13 +525,29 @@ body.bigscreen .toast{font-size:22px;padding:14px 26px}
       <div class="mprow"><button class="btn go" id="mpShare" type="button">🔗 Copy invite link</button><button class="btn" id="mpBig" type="button" aria-pressed="false">📺 Big screen view</button></div>
       <div class="lab">Players</div>
       <ul class="mpplayers" id="mpRPlayers"></ul>
-      <div class="mprow" id="mpHostCtl"><button class="btn pink" id="mpFresh" type="button"></button><button class="btn" id="mpTopic" type="button">✨ Pick a new topic</button></div>
+      <div class="mprow" id="mpHostCtl"><button class="btn pink" id="mpFresh" type="button"></button><button class="btn" id="mpTopic" type="button">✨ Pick a new topic</button><button class="btn" id="mpEndRound" type="button">⏹ End round, show scores</button></div>
       <p class="mpnote" id="mpRNote"></p>
       <div class="mprow"><button class="btn" id="mpLeave" type="button">🚪 Leave room</button></div>
     </div>
   </div>
 </div>
 <div class="emofly" id="emoFly"></div>
+<!-- team battle results -->
+<div class="overlay" id="resBox" hidden>
+  <div class="modal res" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+    <button class="btn icon x" id="resClose" type="button" aria-label="Close">✕</button>
+    <h2 id="resTitle"></h2>
+    <p id="resSub"></p>
+    <div class="restable" id="resTable"></div>
+    <ul class="resdefs">
+      <li><b>Finds per minute</b> = words the team found ÷ minutes played ÷ players on the team, so a bigger team doesn't win just by being bigger.</li>
+      <li><b>Accuracy</b> = correct selections ÷ all selections. Dragging over letters that aren't a word, or a word your team already found, counts as a miss.</li>
+      <li><b>Speed</b> = time to find every word. A team that didn't finish loses this one.</li>
+    </ul>
+    <p class="mpnote">The team that wins 2 of the 3 scores wins the round.</p>
+    <div class="row"><button class="btn pink" id="resAgain" type="button">⚔️ New round, new teams</button><button class="btn" id="resOk" type="button">Close</button></div>
+  </div>
+</div>
 
 <!-- Turk the Turtle -->
 <div class="turk" id="turk" hidden>
@@ -730,7 +767,7 @@ function tryMatch(){
   if(line.length<2)return false;const s=line.join(","),rs=[...line].reverse().join(",");
   for(const p of S.placed){if(S.found.includes(p.w))continue;const k=p.cells.join(",");
     if(k===s||k===rs){if(markFound(p.w,{color:mpColor()}))mpLocalFind(p);return true}}
-  return false}
+  mpMiss();return false}
 /* markFound(word, opts): marks a placed word as found, with highlight, hop, fact unlock and win check.
    word can be the display text or the letters-only form. opts.color overrides the highlight colour,
    opts.by (a name) changes the toast, opts.quiet skips the toast. Returns true if it was newly found.
@@ -786,7 +823,7 @@ $("giveBtn").onclick=()=>{S.shown=!S.shown;drawHL();renderList();save()};
 
 function win(){S.done=true;clearInterval(timer);tick();save();renderList();
   $("winTime").textContent=fmt(S.elapsed);
-  $("winTitle").innerHTML=mp&&mp.mode==="coop"&&mp.players.length>1?"Your team found them <b>all!</b>":"You found them <b>all!</b>";
+  $("winTitle").innerHTML=mp&&mp.mode!=="race"&&mp.players.length>1?"Your team found them <b>all!</b>":"You found them <b>all!</b>";
   $("winSub").textContent=`${S.placed.length} words from “${S.title}”${S.hints?` · ${S.hints} hint${S.hints>1?"s":""}`:""}${S.shown?" · answers peeked 👀":""}`;
   const mpx=mpWin();if(mpx)$("winSub").textContent+=mpx;
   $("winIco").textContent=ico("win","🏆");if(theme&&theme.notifications&&theme.notifications.win)toast(theme.notifications.win);
@@ -802,7 +839,7 @@ function status(t,err){$("status").textContent=t;$("status").className="status"+
 function openSetup(){pending=null;$("pickWrap").hidden=true;status("");$("q").value="";syncSlider();$("setup").hidden=false;$("closeSetup").hidden=!S.placed.length;setTimeout(()=>$("q").focus(),50)}
 function closeSetup(){if(!S.placed.length)return;$("setup").hidden=true;tStart=Date.now()-S.elapsed*1000}
 $("newBtn").onclick=openSetup;$("closeSetup").onclick=closeSetup;
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("mpBox").hidden){closeMp();return}if($("learn").classList.contains("open"))closeDrawer();if(!$("winBox").hidden)$("winBox").hidden=true;else if(!$("setup").hidden)closeSetup()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("mpBox").hidden){closeMp();return}if(!$("resBox").hidden){$("resBox").hidden=true;return}if($("learn").classList.contains("open"))closeDrawer();if(!$("winBox").hidden)$("winBox").hidden=true;else if(!$("setup").hidden)closeSetup()}});
 $("samples").innerHTML=SAMPLES.map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join("");
 $("samples").onclick=e=>{const b=e.target.closest(".chip");if(b){$("q").value=b.textContent;load(b.textContent)}};
 $("searchForm").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(q)load(q);else $("q").focus()};
@@ -1077,6 +1114,7 @@ const MP_ADJ=["Happy","Speedy","Sleepy","Brave","Clever","Sunny","Jolly","Mighty
 const MP_ANI=["Turtle","Otter","Panda","Fox","Koala","Penguin","Owl","Llama","Dolphin","Hedgehog","Narwhal","Gecko","Badger","Puffin","Axolotl","Capybara"];
 const MP_EMO=["👋","🎉","😮","😂","🔥","🐢"];
 const MP_COL=["#ff4fa3","#3de0ff","#8cf56b","#ffd23f","#b98cff","#ff8a3d","#4dffc3","#ff6b6b","#7aa2ff","#f9a8ff","#c6ff4d","#ffb84d","#4dd2ff","#ff4dd8","#a0ffa0","#ffe38a","#9d8cff","#ff9e9e","#5effe0","#e0a0ff"];
+const TEAMS={A:{name:"Team Comet",icon:"☄️",color:"#3de0ff"},B:{name:"Team Nova",icon:"✨",color:"#ff4fa3"}};
 const MP_MAX=20,MP_CHIPS=6,MP_PREFIX="wikiwords-room-",MP_LET="BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so codes can't spell words
 const PEER_SRC="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js",PEER_SRI="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu";
 var mp=null; // the room we're in: {role,mode,code,peer,me,players,k,...}
@@ -1116,7 +1154,7 @@ async function hostRoom(){
       try{peer=await openPeer(Peer,MP_PREFIX+code)}catch(e){if(e.type!=="unavailable-id")throw e}}
     if(!peer)throw {type:"timeout"};
     mp={role:"host",mode:mpMode,names:mpNames,code,peer,me:"h",k:1,seq:1,by:{},conns:new Map(),lastEmo:{},players:[]};
-    mp.players.push({id:"h",name:mpNames==="real"&&cleanReal(mpReal)||mpName,color:MP_COL[0],score:0,fin:null,got:new Set()});
+    mp.players.push({id:"h",name:mpNames==="real"&&cleanReal(mpReal)||mpName,color:MP_COL[0],score:0,fin:null,got:new Set(),team:"A",hits:0,miss:0});
     peer.on("connection",conn=>{conn.on("data",d=>hostData(conn,d));conn.on("close",()=>dropConn(conn));conn.on("error",()=>dropConn(conn))});
     peer.on("disconnected",()=>{if(mp&&mp.peer===peer&&!peer.destroyed)peer.reconnect()});
     peer.on("error",()=>{});
@@ -1125,12 +1163,18 @@ async function hostRoom(){
   $("mpHost").disabled=false;
 }
 const sendAll=(m,except)=>{if(!mp||mp.role!=="host")return;for(const[,c] of mp.conns)if(c.conn!==except&&c.conn.open)c.conn.send(m)};
-const pubPlayers=()=>mp.players.map(({id,name,color,score,fin})=>({id,name,color,score,fin}));
-const bcastPlayers=()=>{sendAll({t:"players",players:pubPlayers()});renderMp()};
-function puzzleMsg(){return {t:"puzzle",k:mp.k,host:mpMe().name,
+const pubPlayers=()=>mp.players.map(({id,name,color,score,fin,team})=>({id,name,color,score,fin,team}));
+const teamProg=()=>mp.tf?{A:mp.tf.A.found.size,B:mp.tf.B.found.size}:null;
+const bcastPlayers=()=>{if(mp.mode==="battle")mp.tp=teamProg();sendAll({t:"players",players:pubPlayers(),tp:mp.tp||null});renderMp()};
+function puzzleMsg(team){if(mp.mode==="battle"){const m=puzzleMsg0();const tf=mp.tf[team];
+    m.found=tf?[...tf.found].map(([w,pid])=>({w,color:(mpPl(pid)||{}).color})):[];return m}
+  return puzzleMsg0()}
+function puzzleMsg0(){return {t:"puzzle",k:mp.k,host:mpMe().name,
   p:{title:S.title,info:S.info,grid:S.grid,N:S.N,count:S.count,placed:S.placed.map(({show,w,cells,color})=>({show,w,cells,color}))},
   found:mp.mode==="coop"?S.found.map(w=>({w,color:(S.placed.find(p=>p.w===w)||{}).color})):[]}}
-function freshScores(){for(const p of mp.players){p.fin=null;p.got=new Set();p.score=0}
+function freshScores(){for(const p of mp.players){p.fin=null;p.got=new Set();p.score=0;p.hits=0;p.miss=0}
+  if(mp.mode==="battle"){mp.tf={A:{found:new Map(),done:null},B:{found:new Map(),done:null}};mp.t0=Date.now();mp.roundOn=true;
+    const me=mpMe();for(const w of S.found){mp.tf[me.team].found.set(w,"h");me.score++}return}
   if(mp.mode==="race"){const me=mpMe();S.found.forEach(w=>me.got.add(w));me.score=me.got.size}
   else for(const w of S.found){const pl=mpPl(mp.by[w]||"h");if(pl)pl.score++}}
 function hostData(conn,d){
@@ -1140,18 +1184,21 @@ function hostData(conn,d){
     let name=mp.names==="real"&&cleanReal(d.real)||(funName(d.name)?d.name:rndName());
     if(mp.players.some(p=>p.name===name)){const base=name.slice(0,13);let i=2;if(funName(name))do name=rndName();while(mp.players.some(p=>p.name===name));else{while(mp.players.some(p=>p.name===base+" "+i))i++;name=base+" "+i}}
     const id="p"+(mp.seq++),color=MP_COL.find(c=>!mp.players.some(p=>p.color===c))||MP_COL[mp.seq%MP_COL.length];
-    mp.players.push({id,name,color,score:0,fin:null,got:new Set()});mp.conns.set(conn.peer,{conn,id});
-    conn.send({t:"welcome",you:id,mode:mp.mode,names:mp.names,code:mp.code,name});conn.send(puzzleMsg());bcastPlayers();
+    const nA=mp.players.filter(p=>p.team==="A").length,nB=mp.players.length-nA,team=nA<nB?"A":nB<nA?"B":Math.random()<.5?"A":"B";
+    mp.players.push({id,name,color,score:0,fin:null,got:new Set(),team,hits:0,miss:0});mp.conns.set(conn.peer,{conn,id});
+    conn.send({t:"welcome",you:id,mode:mp.mode,names:mp.names,code:mp.code,name});conn.send(puzzleMsg(team));bcastPlayers();
     toast(`${name} joined 👋`);return}
   if(!ent)return;const pl=mpPl(ent.id);if(!pl)return;
   if(d.t==="find"&&d.k===mp.k&&typeof d.w==="string")applyFind(pl,d.w);
   else if(d.t==="emo")hostEmo(pl,d.e);
   else if(d.t==="fin"&&d.k===mp.k)hostFinish(pl,+d.time||0);
+  else if(d.t==="miss"&&d.k===mp.k&&mp.mode==="battle"&&mp.roundOn)pl.miss++;
 }
 function dropConn(conn){if(!mp||mp.role!=="host")return;const ent=mp.conns.get(conn.peer);if(!ent)return;mp.conns.delete(conn.peer);
   const pl=mpPl(ent.id);mp.players=mp.players.filter(p=>p.id!==ent.id);if(pl)toast(`${pl.name} left`);bcastPlayers()}
 function applyFind(pl,w){const p=S.placed.find(x=>x.w===w);if(!p)return;
   if(mp.mode==="race"){if(!pl.got.has(w)){pl.got.add(w);pl.score=pl.got.size;bcastPlayers()}return}
+  if(mp.mode==="battle"){if(mp.roundOn)battleFind(pl,p);return}
   if(markFound(w,{color:pl.color,by:pl.name})){mp.by[w]=pl.id;pl.score++}
   sendAll({t:"found",k:mp.k,w,color:p.color,by:mp.by[w]});bcastPlayers()}
 function hostFinish(pl,time){if(mp.mode!=="race"||pl.fin!=null||pl.got.size<S.placed.length)return;
@@ -1160,7 +1207,50 @@ function hostFinish(pl,time){if(mp.mode!=="race"||pl.fin!=null||pl.got.size<S.pl
 function hostEmo(pl,e){if(!MP_EMO.includes(e))return;const now=Date.now();if(now-(mp.lastEmo[pl.id]||0)<1200)return;mp.lastEmo[pl.id]=now;
   const m={t:"emo",id:pl.id,e};sendAll(m);showEmo(m)}
 // called by build(): the host's new puzzle goes to everyone
-function mpPuzzle(keep){if(!mp||mp.role!=="host"||keep)return;mp.k++;mp.by={};freshScores();sendAll(puzzleMsg());bcastPlayers()}
+function mpPuzzle(keep){if(!mp||mp.role!=="host"||keep)return;mp.k++;mp.by={};
+  if(mp.mode==="battle"){splitTeams();freshScores();$("resBox").hidden=true;for(const[,c] of mp.conns){const pl=mpPl(c.id);if(pl&&c.conn.open)c.conn.send(puzzleMsg(pl.team))}
+    sendAll({t:"round"});toast(`New round! You're on ${TEAMS[mpMe().team].icon} ${TEAMS[mpMe().team].name}`)}
+  else{freshScores();sendAll(puzzleMsg())}
+  bcastPlayers()}
+
+/* ----- team battle: two random, even teams; each team shares its own finds ----- */
+function splitTeams(){const ps=[...mp.players];for(let i=ps.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ps[i],ps[j]]=[ps[j],ps[i]]}
+  const first=Math.random()<.5?"A":"B",other=first==="A"?"B":"A";ps.forEach((p,i)=>p.team=i%2?other:first)}
+function sendTeam(team,m){for(const[,c] of mp.conns){const pl=mpPl(c.id);if(pl&&pl.team===team&&c.conn.open)c.conn.send(m)}}
+// host: someone (maybe the host) found word p for their team
+function battleFind(pl,p,local){const tf=mp.tf[pl.team];pl.hits++;
+  if(!tf.found.has(p.w)){tf.found.set(p.w,pl.id);pl.score++;
+    if(!local&&pl.team===mpMe().team)markFound(p.w,{color:pl.color,by:pl.name})}
+  const by=tf.found.get(p.w);sendTeam(pl.team,{t:"found",k:mp.k,w:p.w,color:(mpPl(by)||pl).color,by});
+  if(tf.found.size>=S.placed.length&&!tf.done){tf.done=Date.now();const m={t:"teamdone",team:pl.team,time:(tf.done-mp.t0)/1000};sendAll(m);onTeamDone(m);
+    if(mp.tf.A.done&&mp.tf.B.done)setTimeout(endRound,1200)}
+  bcastPlayers()}
+function onTeamDone(d){const T=TEAMS[d.team];if(!T)return;toast(`${T.icon} ${T.name} found every word in ${fmt(+d.time||0)}!`)}
+function endRound(){if(!mp||mp.role!=="host"||mp.mode!=="battle"||!mp.roundOn)return;mp.roundOn=false;
+  const now=Date.now(),r={teams:{},wins:{}};
+  for(const t of ["A","B"]){const ms=mp.players.filter(p=>p.team===t),tf=mp.tf[t],end=tf.done||now,mins=Math.max(1/60,(end-mp.t0)/60000);
+    const hits=ms.reduce((a,p)=>a+p.hits,0),tries=hits+ms.reduce((a,p)=>a+p.miss,0),mvp=[...ms].sort((a,b)=>b.score-a.score)[0];
+    r.teams[t]={n:ms.length,finds:tf.found.size,total:S.placed.length,fpm:ms.length?tf.found.size/mins/ms.length:0,acc:tries?hits/tries:0,tries,
+      time:tf.done?(tf.done-mp.t0)/1000:null,mvp:mvp&&mvp.score?mvp.name:"",mvpN:mvp?mvp.score:0}}
+  const A=r.teams.A,B=r.teams.B,cmp=(a,b,lowWins)=>Math.abs(a-b)<1e-9?"tie":(lowWins?a<b:a>b)?"A":"B";
+  r.wins.fpm=cmp(+A.fpm.toFixed(2),+B.fpm.toFixed(2));r.wins.acc=cmp(Math.round(A.acc*100),Math.round(B.acc*100));
+  r.wins.speed=A.time==null&&B.time==null?"tie":A.time==null?"B":B.time==null?"A":cmp(Math.round(A.time),Math.round(B.time),true);
+  const wA=Object.values(r.wins).filter(x=>x==="A").length,wB=Object.values(r.wins).filter(x=>x==="B").length;
+  r.winner=wA>wB?"A":wB>wA?"B":"tie";
+  sendAll({t:"results",r});showResults(r)}
+function showResults(r){if(!r||!r.teams||!r.teams.A||!r.teams.B)return;const me=mpMe(),mine=me&&me.team;
+  const T=t=>TEAMS[t],num=x=>Number.isFinite(+x)?+x:0;
+  $("resTitle").innerHTML=r.winner==="tie"?"It's a <b>tie!</b>":`${T(r.winner).icon} ${esc(T(r.winner).name)} <b>wins!</b>`;
+  $("resSub").textContent=r.winner==="tie"?"Both teams won the same number of scores.":mine?(mine===r.winner?"Your team won the round. Great teamwork!":"So close! Your team will get them next round."):"";
+  const cell=(t,key,txt)=>`<div style="--tc:${T(t).color}" class="${r.wins[key]===t?"win":""}">${txt}</div>`;
+  const row=(label,key,f)=>`<div class="rh">${label}</div>`+cell("A",key,f(r.teams.A))+cell("B",key,f(r.teams.B));
+  $("resTable").innerHTML=`<div class="rh"></div>`+["A","B"].map(t=>`<div class="th" style="--tc:${T(t).color}">${T(t).icon} ${esc(T(t).name)}${t===mine?" (you)":""}</div>`).join("")+
+    row("Finds per minute","fpm",x=>num(x.fpm).toFixed(2))+
+    row("Accuracy","acc",x=>Math.round(num(x.acc)*100)+"%"+(x.tries?` <small>(${num(x.tries)} tries)</small>`:""))+
+    row("Speed","speed",x=>x.time==null?"didn't finish":fmt(num(x.time)))+
+    `<div class="rh">Words found</div>`+["A","B"].map(t=>`<div>${num(r.teams[t].finds)} of ${num(r.teams[t].total)}</div>`).join("")+
+    `<div class="rh">Top finder</div>`+["A","B"].map(t=>`<div>${r.teams[t].mvp&&validName(r.teams[t].mvp)?esc(r.teams[t].mvp)+" ("+num(r.teams[t].mvpN)+")":"–"}</div>`).join("");
+  $("resAgain").hidden=!mp||mp.role!=="host";$("winBox").hidden=true;$("resBox").hidden=false;confetti()}
 
 /* ----- guest ----- */
 async function joinRoom(code){
@@ -1174,7 +1264,7 @@ async function joinRoom(code){
       conn.on("data",d=>{if(!d||typeof d!=="object")return;
         if(d.t==="full"){clearTimeout(t);rej({type:"full"});return}
         if(d.t==="welcome"&&!mp){clearTimeout(t);
-          mp={role:"guest",mode:d.mode==="race"?"race":"coop",names:d.names==="real"?"real":"fun",code,peer,conn,me:String(d.you),k:0,players:[]};
+          mp={role:"guest",mode:["race","battle"].includes(d.mode)?d.mode:"coop",names:d.names==="real"?"real":"fun",code,peer,conn,me:String(d.you),k:0,players:[]};
           peer.removeAllListeners("error");peer.on("error",()=>{});res();return}
         if(mp&&mp.conn===conn)guestData(d)});
       conn.on("close",()=>{if(mp&&mp.conn===conn)mpEnd("The host ended the room. You can keep playing on your own.")});
@@ -1185,8 +1275,12 @@ async function joinRoom(code){
 }
 function guestData(d){
   if(d.t==="puzzle")loadPuzzle(d);
-  else if(d.t==="players"&&Array.isArray(d.players)){mp.players=d.players.slice(0,MP_MAX).map(p=>({id:String(p.id),name:validName(p.name)?p.name:"Player",color:MP_COL.includes(p.color)?p.color:"#ffffff",score:+p.score||0,fin:p.fin==null?null:+p.fin}));renderMp()}
-  else if(d.t==="found"&&d.k===mp.k&&mp.mode==="coop"){const p=S.placed.find(x=>x.w===d.w);if(!p)return;
+  else if(d.t==="players"&&Array.isArray(d.players)){mp.players=d.players.slice(0,MP_MAX).map(p=>({id:String(p.id),name:validName(p.name)?p.name:"Player",color:MP_COL.includes(p.color)?p.color:"#ffffff",score:+p.score||0,fin:p.fin==null?null:+p.fin,team:p.team==="B"?"B":"A"}));
+    mp.tp=d.tp&&typeof d.tp==="object"?{A:+d.tp.A||0,B:+d.tp.B||0}:null;renderMp()}
+  else if(d.t==="teamdone")onTeamDone(d);
+  else if(d.t==="results")showResults(d.r);
+  else if(d.t==="round"){$("resBox").hidden=true;setTimeout(()=>{const me=mpMe();if(me)toast(`New round! You're on ${TEAMS[me.team].icon} ${TEAMS[me.team].name}`)},400)}
+  else if(d.t==="found"&&d.k===mp.k&&mp.mode!=="race"){const p=S.placed.find(x=>x.w===d.w);if(!p)return;
     if(MP_COL.includes(d.color))p.color=d.color;
     const by=mpPl(d.by);if(!markFound(p.w,{by:by&&by.id!==mp.me?by.name:undefined,quiet:!by||by.id===mp.me}))renderList();drawHL()}
   else if(d.t==="emo")showEmo(d);
@@ -1206,14 +1300,18 @@ function loadPuzzle(d){const p=d.p;
 
 /* ----- both ----- */
 // called by tryMatch() right after you find a word
-const mpColor=()=>mp&&mp.mode==="coop"&&mpMe()?mpMe().color:undefined;
+const mpColor=()=>mp&&mp.mode!=="race"&&mpMe()?mpMe().color:undefined;
+// called by tryMatch() when a selection isn't a word (counts against accuracy in team battle)
+function mpMiss(){if(!mp||mp.mode!=="battle")return;if(mp.role==="host"){if(mp.roundOn)mpMe().miss++}else mp.conn.send({t:"miss",k:mp.k})}
 function mpLocalFind(p){if(!mp)return;const me=mpMe();
+  if(mp.role==="host"&&mp.mode==="battle"){if(mp.roundOn)battleFind(me,p,true);return}
   if(mp.role==="host"){if(mp.mode==="race"){me.got.add(p.w);me.score=me.got.size}
     else{mp.by[p.w]="h";p.color=me.color;me.score++;sendAll({t:"found",k:mp.k,w:p.w,color:p.color,by:"h"})}
     bcastPlayers()}
-  else{if(mp.mode==="coop"&&me)p.color=me.color;mp.conn.send({t:"find",k:mp.k,w:p.w})}}
+  else{if(mp.mode!=="race"&&me)p.color=me.color;mp.conn.send({t:"find",k:mp.k,w:p.w})}}
 // called by win()
 function mpWin(){if(!mp)return"";const next=isGuest()?" · the host picks what's next":"";
+  if(mp.mode==="battle")return " · scores appear when the other team finishes or the host ends the round";
   if(mp.mode==="race"){if(mp.role==="host")hostFinish(mpMe(),S.elapsed);else mp.conn.send({t:"fin",k:mp.k,time:S.elapsed});return next}
   const top=[...mp.players].sort((a,b)=>b.score-a.score)[0];
   return (mp.players.length>1&&top?` · teamwork! Most finds: ${top.name} (${top.score})`:"")+next}
@@ -1231,35 +1329,41 @@ function mpEnd(msg){if(!mp)return;const m=mp;mp=null;
   setTimeout(()=>{try{m.peer.destroy()}catch(e){}},300);setBig(false);
   // back to solo: put back the puzzle's own word colors
   S.placed.forEach((p,i)=>p.color=COLORS[i%COLORS.length]);
-  $("emoFly").innerHTML="";renderMp();render();closeMp();if(msg)toast(msg)}
+  $("emoFly").innerHTML="";$("resBox").hidden=true;renderMp();render();closeMp();if(msg)toast(msg)}
 // buttons that only the host (or only solo players) can use
 function mpUi(){const g=isGuest();
   $("newBtn").disabled=g;$("newBtn").title=g?"The host picks the puzzle":"";
   $("shuffleBtn").disabled=!!mp||paused||S.done;$("shuffleBtn").title=mp?"Shuffling is off while playing together":"";
-  if(mp&&mp.mode==="race")$("giveBtn").disabled=true;
+  if(mp&&mp.mode!=="coop")$("giveBtn").disabled=true;
   $("againBtn").hidden=$("winNew").hidden=g}
-function playerLi(p,cls){const me=p.id===mp.me;
-  return `<li class="${me&&cls?"me":""}" style="--pc:${p.color}"><i></i>${esc(p.name)}${me?" (you)":""}${p.id==="h"&&!cls?" · host":""}<span>${p.fin!=null?"🏁 ":""}${p.score}${cls?"":" found"}</span></li>`}
+function playerLi(p,cls){const me=p.id===mp.me,tm=mp.mode==="battle"&&TEAMS[p.team]?`<em title="${TEAMS[p.team].name}">${TEAMS[p.team].icon}</em>`:"";
+  return `<li class="${me&&cls?"me":""}" style="--pc:${p.color}"><i></i>${tm}${esc(p.name)}${me?" (you)":""}${p.id==="h"&&!cls?" · host":""}<span>${p.fin!=null?"🏁 ":""}${p.score}${cls?"":" found"}</span></li>`}
 function setBig(on){document.body.classList.toggle("bigscreen",on);$("mpBig").setAttribute("aria-pressed",on);
   $("mpBig").textContent=on?"📺 Leave big screen":"📺 Big screen view";setTimeout(layoutBoard,50)}
 function renderMp(){const on=!!mp;
   $("mpCard").hidden=!on;$("mpBtn").setAttribute("aria-pressed",on);$("mpBtn").title=on?"Your room":"Play together";
-  if(on){const modeName=mp.mode==="race"?"🏁 Race":"🤝 Co-op";
+  if(on){const modeName=mp.mode==="race"?"🏁 Race":mp.mode==="battle"?"⚔️ Teams":"🤝 Co-op";
     $("mpCCode").textContent=mp.code;$("mpCMode").textContent=modeName;
-    const ps=[...mp.players].sort((a,b)=>b.score-a.score||(a.id===mp.me?-1:b.id===mp.me?1:0));
+    const ps=[...mp.players].sort((a,b)=>(mp.mode==="battle"?a.team.localeCompare(b.team):0)||b.score-a.score||(a.id===mp.me?-1:b.id===mp.me?1:0));
     // the sidebar shows the top finders (and you); big screen shows everyone
     const big=document.body.classList.contains("bigscreen");
     let shown=big||ps.length<=MP_CHIPS?ps:ps.slice(0,MP_CHIPS-1);if(!shown.some(p=>p.id===mp.me)&&mpMe())shown=shown.concat(mpMe());
     $("mpCPlayers").innerHTML=shown.map(p=>playerLi(p,true)).join("");
     $("mpMore").textContent=ps.length>shown.length?`+ ${ps.length-shown.length} more players`:"";
     $("mpCCount").textContent=ps.length===1?"just you":`${ps.length} players`;
-    $("mpCard").classList.toggle("coop",mp.mode==="coop");
+    $("mpCard").classList.toggle("coop",mp.mode==="coop");$("mpCard").classList.toggle("mbattle",mp.mode==="battle");
+    if(mp.mode==="battle"){const tp=mp.role==="host"?teamProg():mp.tp,me=mpMe(),t=S.placed.length;
+      $("mpBattle").innerHTML=["A","B"].map(k=>{const n=tp?tp[k]:0,cnt=mp.players.filter(p=>p.team===k).length;
+        return `<div class="trow${me&&me.team===k?" mine":""}" style="--tc:${TEAMS[k].color}"><span>${TEAMS[k].icon} ${TEAMS[k].name}${me&&me.team===k?" (you)":""} · ${cnt}</span><div class="tbar"><div style="width:${t?n/t*100:0}%"></div></div><span class="tnum">${n}/${t}</span></div>`}).join("")}
     const f=S.found.length,t=S.placed.length;$("mpTeamTxt").textContent=`${f} of ${t} words`;$("mpTeamBar").style.width=t?(f/t*100)+"%":"0";
     $("mpBigUrl").textContent=(location.host+location.pathname).replace(/index\.html$/,"").replace(/\/$/,"");$("mpBigCode").textContent=mp.code;
     $("mpRCode").textContent=mp.code;
-    $("mpRMode").textContent=mp.mode==="race"?"🏁 Race: everyone gets the same grid. First to find every word wins.":"🤝 Co-op: one shared grid. Each word you find lights up in your color.";
+    $("mpRMode").textContent=mp.mode==="race"?"🏁 Race: everyone gets the same grid. First to find every word wins.":
+      mp.mode==="battle"?"⚔️ Team battle: each round splits the room randomly into two even teams. Teammates share their finds. Teams are scored on finds per minute, accuracy and speed.":
+      "🤝 Co-op: one shared grid. Each word you find lights up in your color.";
     $("mpRPlayers").innerHTML=ps.map(p=>playerLi(p,false)).join("");
-    $("mpHostCtl").hidden=mp.role!=="host";$("mpFresh").textContent=mp.mode==="race"?"🏁 Start the race":"🔁 New grid for everyone";
+    $("mpHostCtl").hidden=mp.role!=="host";$("mpFresh").textContent=mp.mode==="race"?"🏁 Start the race":mp.mode==="battle"?"⚔️ Start a round (new teams)":"🔁 New grid for everyone";
+    $("mpEndRound").hidden=mp.mode!=="battle"||!mp.roundOn;
     $("mpRNote").textContent=mp.role==="host"?`Share the code ${mp.code} or the link. Friends join from the 👥 button. Up to ${MP_MAX} players. Sharing your screen in a meeting? Try the big screen view.`:"The host picks the topic. Hang tight for the next puzzle!";}
   mpUi()}
 function openMp(){$("mpNick").textContent=mpName;$("mpReal").value=mpReal;$("mpStart").hidden=!!mp;$("mpRoom").hidden=!mp;mpStatus("");$("mpBox").hidden=false;
@@ -1277,6 +1381,9 @@ $("mpBig").onclick=()=>{setBig(!document.body.classList.contains("bigscreen"));r
 $("mpHost").onclick=hostRoom;
 $("mpCode").oninput=()=>{const v=$("mpCode").value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);if(v!==$("mpCode").value)$("mpCode").value=v};
 $("mpJoinForm").onsubmit=e=>{e.preventDefault();joinRoom($("mpCode").value)};
+$("mpEndRound").onclick=()=>{closeMp();endRound()};
+$("resClose").onclick=$("resOk").onclick=()=>{$("resBox").hidden=true};
+$("resAgain").onclick=()=>{$("resBox").hidden=true;swirl=true;build()};
 $("mpLeave").onclick=()=>mpEnd(mp&&mp.role==="host"?"Room closed. Back to playing solo.":"You left the room.");
 $("mpFresh").onclick=()=>{closeMp();$("winBox").hidden=true;swirl=true;build()};
 $("mpTopic").onclick=()=>{closeMp();$("winBox").hidden=true;openSetup()};
