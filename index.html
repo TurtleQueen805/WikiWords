@@ -1330,16 +1330,42 @@ $("fxSel").onchange=()=>{effect=$("fxSel").value;try{localStorage.setItem("wikiw
 let cardsOn=true;try{cardsOn=localStorage.getItem("wikiwords-cards")!=="off"}catch(e){}
 $("cardsOn").checked=cardsOn;
 $("cardsOn").onchange=()=>{cardsOn=$("cardsOn").checked;try{localStorage.setItem("wikiwords-cards",cardsOn?"on":"off")}catch(e){}renderList();dirty=true;checkPictures()};
-// Special = every placed word whose own Wikipedia page has a picture (one batch request per puzzle).
-// Works the same for custom words. If Wikipedia can't be reached, nothing is special.
-const picOf={};let picBusy=false;
-async function checkPictures(){if(!cardsOn||picBusy)return;const todo=S.placed.filter(p=>!(p.w in picOf));if(!todo.length)return;picBusy=true;
-  try{for(let i=0;i<todo.length;i+=40){const part=todo.slice(i,i+40);
-    const u="https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=640&titles="+encodeURIComponent(part.map(p=>p.show).join("|"));
-    const j=await (await fetch(u)).json(),q=j.query||{};const map={};for(const n of [...(q.normalized||[]),...(q.redirects||[])])map[n.from]=n.to;
-    const pages={};for(const g of q.pages||[])pages[g.title]=g;
-    for(const p of part){let t=p.show;for(let k=0;k<3&&map[t];k++)t=map[t];const g=pages[t];picOf[p.w]=g&&g.thumbnail?g.thumbnail.source:""}}}
-  catch(e){for(const p of todo)if(!(p.w in picOf))delete picOf[p.w]}
+// Special = a placed word that has a picture which fits the puzzle's topic. For each word, in order:
+//  1. a picture inside the topic's own article whose file name mentions the word ("Basketball court.jpg" for COURT)
+//  2. a Wikipedia page found by searching the word together with the topic, whose title names the word and whose
+//     intro mentions the topic ("Basketball court" for COURT, "Jupiter" in Solar System), using that page's picture
+// No fitting picture means the word isn't special. If Wikipedia can't be reached, nothing is special.
+const PIC_V=2; // bump to forget pictures saved by older rules
+const picOf={};let picBusy=false,picTitle=null;
+// pictures depend on the topic, so start fresh when the topic changes
+function picsForTopic(){if(S.title===picTitle)return;picTitle=S.title;for(const k in picOf)delete picOf[k];for(const k in cardCache)delete cardCache[k]}
+const wordRe=w=>new RegExp("(^|[^a-z0-9])"+reEsc(w.toLowerCase()).replace(/\s+/g,"[ _-]+")+"(s|es)?([^a-z0-9]|$)","i");
+const BAD_FILE=/(logo|icon|flag of|symbol|commons|wiki|ambox|question.book|padlock|portal|stub|crystal|nuvola|disambig|locator|signature|coat.of.arms|emblem|edit-clear|increase|decrease|steady)/i;
+const STOPW=new Set("the of and in on at to for a an by with from list".split(" "));
+const topicTokens=()=>(S.title||"").replace(/\s*\(.*?\)/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>=3&&!STOPW.has(t)||/^\d+$/.test(t)&&t.length>=2);
+async function wpq(params){const r=await fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&"+params);return r.json()}
+async function pool(list,n,fn){let i=0;await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{while(i<list.length){const x=list[i++];try{await fn(x)}catch(e){}}}))}
+async function contextPics(todo){const out={},T=S.title||"",toks=topicTokens();
+  const mentionsTopic=t=>{t=(t||"").toLowerCase();return toks.length?toks.some(k=>new RegExp("(^|[^a-z0-9])"+reEsc(k)).test(t)):true};
+  // 1) pictures from the topic article itself
+  if(T){const j=await wpq("prop=images&imlimit=max&titles="+encodeURIComponent(T));const pg=j.query&&j.query.pages&&j.query.pages[0];
+    const files=((pg&&pg.images)||[]).map(x=>x.title).filter(f=>/\.(jpe?g|png|gif|webp|tiff?)$/i.test(f)&&!BAD_FILE.test(f));
+    const want={};for(const p of todo){const re=wordRe(p.show);const f=files.find(f=>re.test(f.replace(/^[^:]*:/,"").replace(/\.[a-z]+$/i,"").replace(/_/g," ")));if(f)want[p.w]=f}
+    const names=[...new Set(Object.values(want))];
+    for(let i=0;i<names.length;i+=40){const j2=await wpq("prop=imageinfo&iiprop=url&iiurlwidth=640&titles="+encodeURIComponent(names.slice(i,i+40).join("|")));const q=j2.query||{};
+      const map={};for(const n of q.normalized||[])map[n.from]=n.to;const by={};for(const g of q.pages||[])by[g.title]=g;
+      for(const w in want){const g=by[map[want[w]]||want[w]],ii=g&&g.imageinfo&&g.imageinfo[0];if(ii&&(ii.thumburl||ii.url))out[w]=ii.thumburl||ii.url}}}
+  // 2) search the word with the topic
+  const rest=todo.filter(p=>!out[p.w]);const done=new Set(Object.keys(out));
+  await pool(rest,4,async p=>{const re=wordRe(p.show);
+    const j=await wpq("prop=pageimages%7Cextracts&piprop=thumbnail&pithumbsize=640&exintro=1&explaintext=1&exlimit=max&exchars=1200&generator=search&gsrlimit=8&gsrsearch="+encodeURIComponent(T?`"${p.show}" ${T.replace(/\s*\(.*?\)/g,"")}`:p.show));
+    const pages=((j.query&&j.query.pages)||[]).sort((a,b)=>(a.index||0)-(b.index||0));
+    const ok=g=>g.thumbnail&&re.test(g.title)&&g.title.toLowerCase()!==T.toLowerCase()&&!/^(list|lists|index|outline|glossary) of/i.test(g.title)&&!/\(disambiguation\)/i.test(g.title);
+    const g=pages.find(g=>ok(g)&&mentionsTopic(g.title))||pages.find(g=>ok(g)&&mentionsTopic(g.extract));
+    out[p.w]=g?g.thumbnail.source:"";done.add(p.w)});
+  return {out,done}}
+async function checkPictures(){picsForTopic();if(!cardsOn||picBusy)return;const todo=S.placed.filter(p=>!(p.w in picOf));if(!todo.length)return;picBusy=true;const title=S.title;
+  try{const {out,done}=await contextPics(todo);if(S.title===title)for(const p of todo)if(done.has(p.w))picOf[p.w]=out[p.w]||""}catch(e){}
   picBusy=false;renderList();dirty=true}
 // (hashStr kept for other features)
 function hashStr(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -1412,7 +1438,7 @@ const LIB={
 const LIB_MAX=30; // unpinned topics kept; the oldest go first
 const libKey=t=>String(t||"").trim().toLowerCase();
 async function saveTopic(a,opt={}){if(!a||!a.title||!a.text)return;const key=libKey(a.title),old=await LIB.get(key);
-  await LIB.put({key,title:a.title,text:a.text.slice(0,400000),url:a.url||"",thumb:a.thumb||"",pics:(old&&old.pics)||{},pinned:!!(opt.keep||(old&&old.pinned)),savedAt:Date.now(),lastPlayed:(old&&old.lastPlayed)||Date.now()});
+  await LIB.put({key,title:a.title,text:a.text.slice(0,400000),url:a.url||"",thumb:a.thumb||"",pics:(old&&old.picsV===PIC_V&&old.pics)||{},picsV:PIC_V,pinned:!!(opt.keep||(old&&old.pinned)),savedAt:Date.now(),lastPlayed:(old&&old.lastPlayed)||Date.now()});
   if(a.thumb)precacheImgs([a.thumb]);
   const list=(await LIB.all()).filter(r=>!r.pinned).sort((x,y)=>y.lastPlayed-x.lastPlayed);for(const r of list.slice(LIB_MAX))await LIB.del(r.key);
   if(!opt.keep)renderSaved()}
@@ -1428,7 +1454,8 @@ fetchWiki=async function(q){try{const a=await fetchWikiOnline(q);saveTopic(a);re
 if(window.WikiWords)window.WikiWords.fetchWiki=fetchWiki;
 // remember which words had pictures, so cards still work offline
 const checkPicturesOnline=checkPictures;
-checkPictures=async function(){const r=S.title&&await LIB.get(libKey(S.title));
+checkPictures=async function(){picsForTopic();const r=S.title&&await LIB.get(libKey(S.title));
+  if(r&&r.picsV!==PIC_V){r.pics={};r.picsV=PIC_V}
   if(r&&r.pics)for(const p of S.placed)if(!(p.w in picOf)&&r.pics[p.w]!==undefined)picOf[p.w]=r.pics[p.w];
   await checkPicturesOnline();
   if(r){let ch=false;for(const p of S.placed)if(p.w in picOf&&r.pics[p.w]!==picOf[p.w]){r.pics[p.w]=picOf[p.w];ch=true}if(ch){await LIB.put(r);if(r.pinned)precacheImgs(Object.values(r.pics))}}
