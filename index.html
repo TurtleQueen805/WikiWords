@@ -77,6 +77,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 .themebtn{flex:none}
+/* topic theme chip (shows when the article has a community theme) */
+.themechip{flex:none;height:44px;padding:0 12px;gap:6px;font-size:14px;max-width:190px}
+.themechip .chipname{overflow:hidden;text-overflow:ellipsis}
+.themechip[aria-pressed=false]{opacity:.65;text-decoration:line-through}
+body.themed .bar{background:var(--th-head,transparent);color:var(--th-head-text,inherit)}
+body.themed .bar .logo b{color:var(--th-logo,var(--yellow))!important}
+body.themed .bar .topic,body.themed .bar .topic span{color:var(--th-head-text,inherit)}
+body.themed .foot{background:var(--th-foot,transparent);color:var(--th-foot-text,var(--mute))}
+body.themed .foot a,body.themed .foot .donate{color:var(--th-foot-link,var(--link))!important}
+body.themed .toast{background:var(--th-toast,var(--yellow));color:var(--th-toast-text,#2a1d5c)}
+body.themed .progress div{background:var(--yellow)}
+@media (max-width:700px){.themechip .chipname{display:none}.themechip{width:44px;padding:0}}
 
 .pausebtn{cursor:pointer;color:inherit;font:inherit;font-weight:800}
 .pausebtn:hover{filter:brightness(1.2)}
@@ -283,6 +295,7 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
     <span class="pill" title="Words found"><i class="staric"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/></svg></i><span id="count">0/0</span></span>
   </div>
   <button class="btn icon" id="mpBtn" type="button" aria-pressed="false" aria-label="Play together" title="Play together"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.2c2.9.2 5 2.3 5 5.3"/></svg></button>
+  <button class="btn themechip" id="themeChip" type="button" hidden aria-pressed="true"><span id="chipIco" aria-hidden="true"></span><span class="chipname" id="chipName"></span></button>
   <button class="btn icon themebtn" id="themeBtn" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <button class="btn go newbtn" id="newBtn" type="button"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="sparkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2bb0"/><stop offset=".55" stop-color="#7a2fc0"/><stop offset="1" stop-color="#b0308f"/></linearGradient></defs><path fill="url(#sparkG)" d="M10 2c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7zM19 13c.3 2.3 1.2 3.2 3.5 3.5-2.3.3-3.2 1.2-3.5 3.5-.3-2.3-1.2-3.2-3.5-3.5 2.3-.3 3.2-1.2 3.5-3.5zM18.5 1.5c.2 1.4.8 2 2.2 2.2-1.4.2-2 .8-2.2 2.2-.2-1.4-.8-2-2.2-2.2 1.4-.2 2-.8 2.2-2.2z"/></svg><span class="lbl">New puzzle</span></button>
 </header>
@@ -375,7 +388,7 @@ textarea{width:100%;min-height:110px;margin-top:8px;border-radius:14px;border:2p
 <!-- win -->
 <div class="overlay" id="winBox" hidden>
   <div class="modal win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
-    <div class="big">🏆</div>
+    <div class="big" id="winIco">🏆</div>
     <h2 id="winTitle">You found them <b>all!</b></h2>
     <div class="time" id="winTime">0:00</div>
     <p id="winSub"></p>
@@ -460,6 +473,22 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=w=>w.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
 const COLORS=["#ff4fa3","#3de0ff","#8cf56b","#ffd23f","#b98cff","#ff8a3d","#4dffc3","#ff6b6b","#7aa2ff","#f9a8ff"];
+/* ---------- community topic themes ----------
+   The themes/*.yaml files are checked and bundled in here by tools/themes.py when the site deploys.
+   Themes are plain data (colours, short texts, emoji); nothing in them is run as code or loaded from elsewhere. */
+const THEMES=/*THEMES*/[]/*END THEMES*/;
+const PREVIEW_THEME=(location.search.match(/[?&]theme=([a-z0-9-]+)/)||[])[1]||null; // ?theme=deep-space previews a theme on any article
+let theme=null; // the active theme, or null
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function themeFor(title){
+  if(PREVIEW_THEME){const f=THEMES.find(t=>t.id===PREVIEW_THEME);if(f)return f}
+  if(!title)return null;const t=title.toLowerCase().trim();
+  const exact=THEMES.find(x=>x.match.titles.includes(t));if(exact)return exact;
+  let best=null,len=0; // otherwise the longest whole-word match in the title wins
+  for(const x of THEMES)for(const w of x.match.words)if(w.length>len&&new RegExp("(^|[^a-z0-9])"+reEsc(w)+"(e?s)?($|[^a-z0-9])").test(t)){best=x;len=w.length}
+  return best}
+const pc=p=>{const w=theme&&theme.colors.words;if(!w)return p.color;const i=COLORS.indexOf(p.color);return i<0?p.color:w[i%w.length]};
+const ico=(k,d)=>(theme&&theme.icons&&theme.icons[k])||d;
 // Word-count slider: the grid size and directions grow with the number of words.
 const CHECKPOINTS=[{v:8,name:"Chill"},{v:12,name:"Classic"},{v:16,name:"Tricky"},{v:20,name:"Tough"},{v:25,name:"Epic"}];
 const DIR_EASY=[[0,1],[1,0]],DIR_DIAG=[[0,1],[1,0],[1,1],[-1,1]],DIR_ALL=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
@@ -571,13 +600,13 @@ function build(keep,seed){
     lastFound=null;
     const was=new Set(S.found);
     Object.assign(S,{grid:best.grid,placed:best.placed,found:best.placed.map(p=>p.w).filter(w=>was.has(w))});
-  }else Object.assign(S,{grid:best.grid,placed:best.placed,found:[],elapsed:0,hints:0,shown:false,done:false});
+  }else Object.assign(S,{grid:best.grid,placed:best.placed,found:[],elapsed:0,hints:0,shown:false,done:false,noTheme:false});
   render();startTimer();save();mpPuzzle(keep);
 }
 
 /* ---------- render ---------- */
 function render(){
-  spawnLetters();
+  applyTheme();spawnLetters();
   $("topic").innerHTML=S.title?`${esc(cfg(S.count).name)} · ${S.placed.length} words · <span>${esc(S.title)}</span>`:"";
   document.title=S.title?`${S.title} · WikiWords`:"WikiWords";
   drawHL();renderList();renderLearn();
@@ -586,7 +615,7 @@ function render(){
 let lastFound=null;
 function drawHL(){dirty=true}
 function renderList(){
-  $("wl").innerHTML=S.placed.map(p=>`<li class="${S.found.includes(p.w)?"done":""}" style="--wc:${p.color}">${esc(p.show)}</li>`).join("");
+  $("wl").innerHTML=S.placed.map(p=>`<li class="${S.found.includes(p.w)?"done":""}" style="--wc:${pc(p)}">${esc(p.show)}</li>`).join("");
   const f=S.found.length,t=S.placed.length;
   $("count").textContent=`${f}/${t}`;$("left").textContent=t?`${t-f} left`:"";
   $("bar").style.width=t?(f/t*100)+"%":"0";
@@ -603,7 +632,7 @@ function renderLearn(fresh){
   const got=[...S.found].reverse().map(w=>S.placed.find(p=>p.w===w)).filter(p=>p&&I.facts[p.w]);
   $("lCount").textContent=withFact.length?`${got.length}/${withFact.length} unlocked`:"";
   const hl=(txt,p)=>esc(txt).replace(new RegExp("("+esc(p.show).replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g,"\\s+")+")","i"),`<mark style="background:none;color:var(--wc);font-weight:800">$1</mark>`);
-  $("facts").innerHTML=got.map(p=>`<li style="--wc:${p.color}"${p.w===fresh?' class="new"':""}><b>${esc(p.show)}</b>${hl(I.facts[p.w],p)}</li>`).join("")+
+  $("facts").innerHTML=got.map(p=>`<li style="--wc:${pc(p)}"${p.w===fresh?' class="new"':""}><b>${esc(p.show)}</b>${hl(I.facts[p.w],p)}</li>`).join("")+
     (withFact.length>got.length?`<li class="lock">🔒 ${withFact.length-got.length} more fact${withFact.length-got.length>1?"s":""} hidden in the grid. Find words to unlock them!</li>`:"");
   $("lSrc").innerHTML=I.url?`From <a href="${esc(I.url)}" target="_blank" rel="noopener">Wikipedia: ${esc(S.title)}</a> · CC BY-SA`:"Text you pasted";
 }
@@ -643,7 +672,9 @@ function markFound(word,opts={}){const w=norm(word);const p=S.placed.find(x=>x.w
   if(S.found.length===S.placed.length)setTimeout(win,500);return true}
 window.WikiWords={get state(){return S},build,markFound,onFound,cfg,extract,makeInfo,fetchWiki};
 const PRAISE=["Nice!","Boom!","Got it!","Sharp eyes!","Yesss!","Nailed it!","On fire 🔥","Too easy!"];
-const praise=w=>`${PRAISE[Math.random()*PRAISE.length|0]} ${w}`;
+const praise=w=>{const n=theme&&theme.notifications;
+  if(n&&n.found)return n.found[Math.random()*n.found.length|0].replace(/\{word\}/gi,w)+(theme.icons&&theme.icons.found?" "+theme.icons.found:"");
+  return `${PRAISE[Math.random()*PRAISE.length|0]} ${w}`};
 const g=$("grid");
 g.addEventListener("pointerdown",e=>{if(S.done||paused)return;const i=cellFromEvent(e);if(i==null)return;e.preventDefault();
   if(anchor!=null&&!dragging&&line.length===1&&i!==anchor){line=pathTo(anchor,e);finish();return}
@@ -657,7 +688,7 @@ function finish(){const hit=tryMatch();anchor=null;if(!hit){const l=line;setTime
 let toastT;function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),1300)}
 $("hintBtn").onclick=()=>{const left=S.placed.filter(p=>!S.found.includes(p.w));if(!left.length)return;
   const p=left[Math.random()*left.length|0];fx.hint(p.cells[0]);
-  S.hints++;toast(`Look for ${p.show} starting here 👀`);save()};
+  S.hints++;toast(`Look for ${p.show} starting here ${ico("hint","👀")}`);save()};
 $("shuffleBtn").onclick=()=>{if(S.done)return;swirl=true;build(true);toast("Shuffled! Your found words are still found ⭐")};
 /* pause: auto-pauses while the facts drawer is open on smaller screens */
 function setPause(on){if(S.done&&on)return;tick();paused=on;tStart=Date.now()-S.elapsed*1000;
@@ -675,9 +706,10 @@ function win(){S.done=true;clearInterval(timer);tick();save();renderList();
   $("winTitle").innerHTML=mp&&mp.mode==="coop"&&mp.players.length>1?"Your team found them <b>all!</b>":"You found them <b>all!</b>";
   $("winSub").textContent=`${S.placed.length} words from “${S.title}”${S.hints?` · ${S.hints} hint${S.hints>1?"s":""}`:""}${S.shown?" · answers peeked 👀":""}`;
   const mpx=mpWin();if(mpx)$("winSub").textContent+=mpx;
+  $("winIco").textContent=ico("win","🏆");if(theme&&theme.notifications&&theme.notifications.win)toast(theme.notifications.win);
   $("winBox").hidden=false;confetti();fx.win();$("againBtn").focus()}
 function confetti(){const c=$("confetti");c.innerHTML="";for(let i=0;i<90;i++){const el=document.createElement("i");
-  el.style.left=Math.random()*100+"vw";el.style.background=COLORS[i%COLORS.length];el.style.animationDuration=(1.8+Math.random()*1.8)+"s";el.style.animationDelay=Math.random()*.6+"s";el.style.transform=`rotate(${Math.random()*360}deg)`;c.appendChild(el)}
+  el.style.left=Math.random()*100+"vw";el.style.background=((theme&&theme.colors.words)||COLORS)[i%((theme&&theme.colors.words)||COLORS).length];el.style.animationDuration=(1.8+Math.random()*1.8)+"s";el.style.animationDelay=Math.random()*.6+"s";el.style.transform=`rotate(${Math.random()*360}deg)`;c.appendChild(el)}
   setTimeout(()=>c.innerHTML="",4500)}
 $("againBtn").onclick=()=>{$("winBox").hidden=true;build()};
 $("winNew").onclick=()=>{$("winBox").hidden=true;openSetup()};
@@ -731,7 +763,9 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isDark=()=>document.body.classList.contains("dark-board");
 const TH={dark:{base:"#1b1145",g1:"#4a2bb0",g2:"#7a1f7a",dot:"rgba(255,255,255,.16)",led:"rgba(255,255,255,.07)",ink:"#f5f0ff",sel:"rgba(255,79,163,.55)"},
           light:{base:"#f4efff",g1:"#d6c8ff",g2:"#ffd1ec",dot:"rgba(74,43,176,.16)",led:"rgba(74,43,176,.075)",ink:"#2a1d5c",sel:"rgba(255,79,163,.45)"}};
-const th=()=>isDark()?TH.dark:TH.light;
+for(const k in TH)Object.assign(TH[k],{found:"#1b1145",hint:"#ff4fa3"});
+let TT=null; // canvas colours of the active theme
+const th=()=>TT||(isDark()?TH.dark:TH.light);
 const SP=24; // page dot spacing
 function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);bgCache=null;layoutBoard()}
 function layoutBoard(){const r=$("gridwrap").getBoundingClientRect();B={x:r.left,y:r.top,size:r.width,cell:r.width/(S.N||10)};dirty=true}
@@ -740,7 +774,7 @@ function paintBg(){
   const c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;const x=c.getContext("2d");x.scale(DPR,DPR);const t=th();
   x.fillStyle=t.base;x.fillRect(0,0,W,H);
   const rg=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,col+"00");x.fillStyle=g;x.fillRect(0,0,W,H)};
-  rg(W*.15,H*.1,Math.max(W,H)*.5,t.g1);rg(W*.9,H*.9,Math.max(W,H)*.45,t.g2);
+  rg(W*.15,H*.1,Math.max(W,H)*.5,t.g1);if(t.g2)rg(W*.9,H*.9,Math.max(W,H)*.45,t.g2);
   x.fillStyle=t.dot;for(let yy=SP/2;yy<H;yy+=SP)for(let xx=SP/2;xx<W;xx+=SP){x.beginPath();x.arc(xx,yy,1.3,0,7);x.fill()}
   return c}
 const cellXY=i=>[B.x+(i%S.N+.5)*B.cell,B.y+((i/S.N|0)+.5)*B.cell];
@@ -754,7 +788,7 @@ function spawnLetters(){
   swirl=false;dirty=true}
 const fx={
   found(p){const now=performance.now();p.cells.forEach((c,k)=>{const e=ents[c];if(e){e.hopT=now+k*55;e.hopAmp=.35}});
-    const m=cellXY(p.cells[p.cells.length>>1]);if(!reduce)ripples.push({x:m[0],y:m[1],t:now,color:p.color});dirty=true},
+    const m=cellXY(p.cells[p.cells.length>>1]);if(!reduce)ripples.push({x:m[0],y:m[1],t:now,color:pc(p)});dirty=true},
   hint(c){const e=ents[c];if(e){e.hintT=performance.now();dirty=true}},
   win(){if(reduce)return;const now=performance.now(),N=S.N,c=(N-1)/2;
     for(const e of ents){const r=e.i/N|0,q=e.i%N;e.hopT=now+Math.hypot(r-c,q-c)*70;e.hopAmp=.6}
@@ -789,16 +823,16 @@ function frame(now){
   ctx.fillStyle=t.led;for(let i=0;i<S.N*S.N;i++){const[x,y]=cellXY(i);ctx.beginPath();ctx.arc(x,y,c*.42,0,7);ctx.fill()}
   // answers, found words, current selection
   const fade=1-pauseAmt;ctx.globalAlpha=fade;
-  if(S.shown)for(const p of S.placed)if(!S.found.includes(p.w))capsule(p.cells[0],p.cells.at(-1),c*.78,"#ff4fa3",[6,5]);
-  for(const p of S.placed)if(S.found.includes(p.w))capsule(p.cells[0],p.cells.at(-1),c*.8,p.color+"c8");
+  if(S.shown)for(const p of S.placed)if(!S.found.includes(p.w))capsule(p.cells[0],p.cells.at(-1),c*.78,t.hint,[6,5]);
+  for(const p of S.placed)if(S.found.includes(p.w))capsule(p.cells[0],p.cells.at(-1),c*.8,pc(p)+"c8");
   if(line.length)capsule(line[0],line.at(-1),c*.8,t.sel);
   // letters
   const foundCells=new Set();for(const p of S.placed)if(S.found.includes(p.w))p.cells.forEach(x=>foundCells.add(x));
   ctx.textAlign="center";ctx.textBaseline="middle";
   for(const e of ents){if(now<e.delay)continue;
-    let s=e.s,dy=0,col=foundCells.has(e.i)?"#1b1145":t.ink;
+    let s=e.s,dy=0,col=foundCells.has(e.i)?t.found:t.ink;
     const hp=(now-e.hopT)/550;if(hp>=0&&hp<1){const h=Math.sin(hp*Math.PI);dy=-h*c*e.hopAmp;s*=1+h*.3}
-    const hn=(now-e.hintT)/2600;if(hn>=0&&hn<1){const h=Math.abs(Math.sin(hn*Math.PI*3));s*=1+h*.55;col="#ff4fa3"}
+    const hn=(now-e.hintT)/2600;if(hn>=0&&hn<1){const h=Math.abs(Math.sin(hn*Math.PI*3));s*=1+h*.55;col=t.hint}
     // pause: letters shrink into dots
     if(pauseAmt>.01){ctx.globalAlpha=pauseAmt;ctx.fillStyle=t.ink;ctx.beginPath();ctx.arc(e.x,e.y,c*.09,0,7);ctx.fill()}
     ctx.globalAlpha=1-pauseAmt;if(ctx.globalAlpha<.02)continue;
@@ -843,12 +877,38 @@ $("turk").querySelector(".turk-svg").addEventListener("click",()=>hideTurk());
 if(/[?&]turk=now/.test(location.search))setTimeout(()=>{turkOn=true;showTurk()},1500); // preview: add ?turk=now to the URL
 
 /* ---------- board theme ---------- */
-function setBoard(dark,store){document.body.classList.toggle("dark-board",dark);themeChanged();const b=$("themeBtn");
+let userDark=true;
+function setBoard(dark,store){userDark=dark;if(theme)return;document.body.classList.toggle("dark-board",dark);themeChanged();const b=$("themeBtn");
   b.innerHTML=dark?ICO.sun:ICO.moon;b.setAttribute("aria-pressed",dark);b.title=dark?"Switch to light mode":"Switch to dark mode";$("themeBtn").setAttribute("aria-label",b.title);
   if(store)try{localStorage.setItem("wikiwords-board",dark?"dark":"light")}catch(e){}}
 let pref=null;try{pref=localStorage.getItem("wikiwords-board")}catch(e){}
 setBoard(pref?pref==="dark":matchMedia("(prefers-color-scheme: dark)").matches,false);
 $("themeBtn").onclick=()=>setBoard(!document.body.classList.contains("dark-board"),true);
+
+/* ---------- apply a topic theme ---------- */
+const CSSV=["--bg","--text","--mute","--panel","--panel-line","--chipbg","--yellow","--link","--drawer","--th-head","--th-head-text","--th-logo","--th-foot","--th-foot-text","--th-foot-link","--th-toast","--th-toast-text"];
+function applyTheme(){
+  const found=themeFor(S.title),want=found&&!S.noTheme?found:null,chip=$("themeChip");
+  chip.hidden=!found;
+  if(found){$("chipIco").textContent=found.icon;$("chipName").textContent=found.name;chip.setAttribute("aria-pressed",!S.noTheme);
+    chip.title=(S.noTheme?"Turn on the ":"Turn off the ")+found.name+" theme"+(found.author?" (by "+found.author+")":"");chip.setAttribute("aria-label",chip.title)}
+  if(want===theme)return;theme=want;const b=document.body,st=b.style;
+  CSSV.forEach(v=>st.removeProperty(v));b.classList.toggle("themed",!!theme);$("themeBtn").hidden=!!theme;
+  if(!theme){TT=null;setBoard(userDark,false)}
+  else{const c=theme.colors,dark=theme.mode!=="light",h=theme.header||{},f=theme.footer||{},n=theme.notifications||{},base=dark?TH.dark:TH.light;
+    b.classList.toggle("dark-board",dark);
+    TT={base:c.background,g1:(c.glow||[])[0]||c.background,g2:(c.glow||[])[1]||null,dot:c.dots||base.dot,led:c.cells||base.led,ink:c.letter,
+        sel:c.selection||base.sel,found:c.found_letter||base.found,hint:c.hint||base.hint};
+    const text=c.text||c.letter;
+    const set=(k,v)=>{if(v)st.setProperty(k,v)};
+    set("--bg",c.background);set("--drawer",c.background);set("--text",text);set("--mute",c.muted);set("--panel",c.panel);
+    set("--panel-line",text+"29");set("--chipbg",text+"1a");set("--yellow",c.accent);set("--link",c.accent);
+    set("--th-head",h.background);set("--th-head-text",h.text);set("--th-logo",h.logo);
+    set("--th-foot",f.background);set("--th-foot-text",f.text);set("--th-foot-link",f.link);
+    set("--th-toast",n.background);set("--th-toast-text",n.text);
+    themeChanged()}
+  renderList();renderLearn()}
+$("themeChip").onclick=()=>{S.noTheme=!S.noTheme;save();applyTheme();toast(S.noTheme?"Theme off for this puzzle":"Theme on: "+theme.name+" "+theme.icon)};
 
 /* ---------- new version check ---------- */
 // The deploy pipeline stamps this page and version.json with the same version.
@@ -994,7 +1054,7 @@ function loadPuzzle(d){const p=d.p;
   const I=p.info||{};const facts={};for(const k in (I.facts||{}))facts[norm(k)]=String(I.facts[k]).slice(0,600);
   mp.k=d.k;if(paused)setPause(false);lastFound=null;
   Object.assign(S,{title:String(p.title||"").slice(0,120),info:{summary:String(I.summary||"").slice(0,1500),facts,url:safeUrl(I.url),thumb:safeUrl(I.thumb)},
-    grid,N:p.N,count:+p.count||placed.length,placed,cand:[],sel:placed.map(x=>x.show),found:[],elapsed:0,hints:0,shown:false,done:false});
+    grid,N:p.N,count:+p.count||placed.length,placed,cand:[],sel:placed.map(x=>x.show),found:[],elapsed:0,hints:0,shown:false,done:false,noTheme:false});
   if(Array.isArray(d.found))for(const f of d.found){const q=S.placed.find(x=>x.w===f.w);if(q&&!S.found.includes(q.w)){S.found.push(q.w);if(MP_COL.includes(f.color))q.color=f.color}}
   $("setup").hidden=true;$("winBox").hidden=true;swirl=true;render();startTimer();save();
   toast(`${validName(d.host)?d.host:"The host"} started ${mp.mode==="race"?"a race":"a puzzle"}: ${S.title}`)}

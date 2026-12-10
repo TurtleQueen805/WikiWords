@@ -1,0 +1,40 @@
+# Ancient Egypt: desert sand, lapis blue and gold.
+name: Sands of Egypt
+author: TurtleQueen805
+icon: "🏺"
+description: Desert sand, lapis blue and gold.
+match:
+  titles: [Ancient Egypt, Egyptian pyramids, Great Pyramid of Giza, Great Sphinx of Giza, Tutankhamun, Cleopatra, Nile, Pharaoh, Hieroglyphs, Egyptian hieroglyphs]
+  words: [pharaoh, pyramid, egyptian, hieroglyph, mummy, sphinx]
+mode: light
+colors:
+  background: "#f3e2b8"
+  glow: ["#ffd27a", "#9fc3e8"]
+  dots: "#8a5a1a2a"
+  cells: "#8a5a1a14"
+  letter: "#2e2150"
+  found_letter: "#1c1433"
+  selection: "#1f5fa888"
+  hint: "#b8321f"
+  text: "#2e2150"
+  muted: "#6e5a3a"
+  panel: "#fff8e6b0"
+  accent: "#1f5fa8"
+  words: ["#f2c14e", "#7fb3e6", "#e89a6b", "#9ad18b", "#d7a6e8", "#6fd3c6", "#f29e9e", "#e6d06f"]
+header:
+  background: "#1f5fa8e6"
+  text: "#fff8e6"
+  logo: "#f2c14e"
+footer:
+  background: "#e9d29ecc"
+  text: "#3b2a12"
+  link: "#16437a"
+notifications:
+  background: "#f2c14e"
+  text: "#1c1433"
+  found: ["You uncovered {word}!", "{word}, carved in stone!", "The pharaoh is proud: {word}!", "Treasure found: {word}!"]
+  win: "Every treasure in the tomb is yours!"
+icons:
+  found: "🔆"
+  win: "👑"
+  hint: "🕯️"

@@ -1,0 +1,40 @@
+# Lava Flow: dark rock with glowing lava.
+name: Lava Flow
+author: TurtleQueen805
+icon: "🌋"
+description: Dark volcanic rock with glowing lava.
+match:
+  titles: [Volcano, Lava, Magma, Mount Vesuvius, Mount St. Helens, Mount Fuji, Kīlauea, Krakatoa, Pompeii, Ring of Fire, Yellowstone Caldera]
+  words: [volcano, volcanic, eruption, lava, magma, caldera, geyser]
+mode: dark
+colors:
+  background: "#1a0e0b"
+  glow: ["#b3260f", "#5c1a0a"]
+  dots: "#ff8a3d26"
+  cells: "#ffffff0d"
+  letter: "#fff1e0"
+  found_letter: "#1a0e0b"
+  selection: "#ff8a3d99"
+  hint: "#ffd23f"
+  text: "#fff1e0"
+  muted: "#d9a88a"
+  panel: "#ffffff10"
+  accent: "#ff7a2f"
+  words: ["#ff7a2f", "#ffd23f", "#ff5a5a", "#ffb37a", "#f7e27a", "#ff9ec2", "#9fe0ff", "#c6ff8a"]
+header:
+  background: "#3a120acc"
+  text: "#fff1e0"
+  logo: "#ffb02e"
+footer:
+  background: "#3a120acc"
+  text: "#d9a88a"
+  link: "#ffb02e"
+notifications:
+  background: "#ff7a2f"
+  text: "#1a0e0b"
+  found: ["{word} erupted!", "Hot find: {word}!", "{word} is red hot!", "Kaboom! {word}!"]
+  win: "Total eruption! You found every word."
+icons:
+  found: "🔥"
+  win: "🌋"
+  hint: "🪨"

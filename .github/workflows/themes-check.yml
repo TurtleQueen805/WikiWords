@@ -1,0 +1,33 @@
+# Checks theme files in pull requests. Runs with read-only access and never
+# deploys anything, so it is safe to run on pull requests from anyone.
+name: Check themes
+
+on:
+  pull_request:
+    paths: ["themes/**", "tools/**", "index.html", ".github/workflows/themes-check.yml"]
+  push:
+    branches: [main]
+    paths: ["themes/**", "tools/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/requirements.txt
+      - name: Check every theme file
+        run: python3 tools/themes.py check
+      - name: Only theme files and safe file types in themes/
+        run: |
+          bad=$(find themes -type f ! -name '*.yaml' ! -name 'README.md' -print)
+          if [ -n "$bad" ]; then echo "::error::Only .yaml files belong in themes/: $bad"; exit 1; fi
+      - name: Bundle into the page
+        run: python3 tools/themes.py build index.html -o /tmp/preview.html

@@ -16,7 +16,8 @@ Every word you find unlocks a real fact from the article in the "Did you know?" 
 - Timer (with pause), hints, shuffle, light and dark mode, and a celebration when you finish
 - Turk the Turtle stops by every 5 minutes with a nudge to support Wikipedia and gaming charities (you can turn him off)
 - Your game is saved, so a refresh doesn't lose your progress
-- One self-contained `index.html` with no build step, no tracking and no accounts
+- Topic themes: play a Minecraft, space, dinosaur or volcano article and the colours, header, footer and messages change to match. Anyone can add one (see [Add a theme](#add-a-theme))
+- One self-contained `index.html` with no tracking and no accounts
 
 ## ❤️ This game runs on Wikipedia, so please support it
 
@@ -30,6 +31,76 @@ You can also support charities that use games for good:
 - [AbleGamers](https://ablegamers.org/): helping people with disabilities play games
 - [SpecialEffect](https://www.specialeffect.org.uk/): adapted controllers and eye-gaze gaming for people with physical disabilities
 
+## Add a theme
+
+Themes are small YAML files in the [`themes/`](themes/) folder. When an article's title matches a theme, the game uses that theme's colours, header, footer, notifications and emoji. Anyone can add one with a pull request.
+
+1. Copy an existing file, such as [`themes/deep-space.yaml`](themes/deep-space.yaml), and rename it. Use lowercase words joined by dashes, like `rainforest.yaml`.
+2. Change the name, the topics it matches and the colours.
+3. Open a pull request. A check runs automatically and tells you if anything needs fixing.
+
+You can also check your theme on your own computer:
+
+```sh
+pip install -r tools/requirements.txt
+python3 tools/themes.py check
+python3 tools/themes.py build index.html -o preview.html   # then open preview.html?theme=rainforest
+```
+
+### What goes in a theme
+
+```yaml
+name: Rainforest            # up to 30 characters
+author: your-github-name
+icon: "🦜"                  # one emoji, shown on the theme button
+description: Leafy greens and bright bird colours.
+
+match:
+  titles: [Amazon rainforest, Rainforest]   # exact article titles (any capitals)
+  words: [rainforest, jungle]               # or any of these words in the title
+
+mode: dark                  # dark or light: which way the rest of the page leans
+
+colors:                     # only background and letter are required
+  background: "#0f2a1a"     # page
+  glow: ["#1f6b3a", "#0d4a4a"]   # one or two soft glows over the page
+  dots: "#ffffff22"         # the dot pattern
+  cells: "#ffffff10"        # the spot under each letter
+  letter: "#f0fff4"         # grid letters
+  found_letter: "#0f2a1a"   # letters inside a found word
+  selection: "#ffd16688"    # the line while you drag
+  hint: "#ffd166"           # hint flash and answer outlines
+  text: "#f0fff4"           # panel text
+  muted: "#a8cdb4"          # quieter text
+  panel: "#ffffff12"        # panels and buttons
+  accent: "#5ee08a"         # main button, progress bar
+  words: ["#5ee08a", "#ffd166", "#ff8fab", "#7cc8ff"]   # 3 to 12 found-word colours
+
+header:   { background: "#1f6b3acc", text: "#ffffff", logo: "#ffd166" }
+footer:   { background: "#0d3a22cc", text: "#a8cdb4", link: "#ffd166" }
+
+notifications:              # the pop-up messages
+  background: "#5ee08a"
+  text: "#0f2a1a"
+  found: ["You spotted {word}!", "{word} swings into view!"]   # {word} becomes the word found
+  win: "You explored the whole rainforest!"
+
+icons:                      # emoji used in messages
+  found: "🍃"
+  hint: "🔍"
+  win: "🏆"
+```
+
+Colours are hex codes in quotes: `"#rrggbb"`, or `"#rrggbbaa"` for see-through ones where allowed. Themes change colours, words and emoji only. They can't change the layout or the shape of anything.
+
+### Rules for themes
+
+- **Make it original.** A theme should *suggest* its topic with colours, words and emoji. Don't copy a game's, show's or brand's official logos, art, textures, characters, fonts or catchphrases. "Blocky grass and dirt colours" is great. A copied logo or texture is not.
+- **Keep it kind.** WikiWords is played by kids and families. Messages must be friendly and suitable for all ages.
+- **Keep it readable.** The check makes sure letters and text stand out from the background.
+- **No links or code.** Theme files can only hold the keys above. Text can't contain links or `<` `>`, and nothing in a theme is run or loaded from the internet, so themes are safe for everyone who plays.
+- **One theme per title.** Two themes can't claim the same exact article title. If your topic is already covered, improve that theme instead.
+
 ## Releasing
 
 The site is deployed to GitHub Pages by [`.github/workflows/release.yml`](.github/workflows/release.yml). Pushing a version tag starts it:
@@ -41,7 +112,7 @@ git push origin v1.1.0
 
 No command line? On GitHub, go to **Releases → Draft a new release**, type a new tag such as `v1.1.0`, and publish. That creates the tag and starts the same pipeline.
 
-The workflow publishes the site to Pages, then creates a GitHub Release with notes generated from the commits since the last tag. You can also redeploy by hand from the **Actions** tab (Release → Run workflow).
+Before publishing, the workflow bundles the theme files into the page with `tools/themes.py`. It publishes the site to Pages, then creates a GitHub Release with notes generated from the commits since the last tag. You can also redeploy by hand from the **Actions** tab (Release → Run workflow).
 
 **One-time setup** (repo owner):
 

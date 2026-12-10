@@ -1,0 +1,41 @@
+# Blocky Builder: grass, dirt and stone colours for block-building games.
+# An original look. No official logos, textures, characters or art.
+name: Blocky Builder
+author: TurtleQueen805
+icon: "⛏️"
+description: Grass, dirt and stone colours for block-building games.
+match:
+  titles: [Minecraft, Minecraft Dungeons, Minecraft Legends, Minecraft (franchise)]
+  words: [minecraft]
+mode: dark
+colors:
+  background: "#2a1e14"
+  glow: ["#3d7a2a", "#5a3b22"]
+  dots: "#ffffff1a"
+  cells: "#00000055"
+  letter: "#f3efe0"
+  found_letter: "#1a1a1a"
+  selection: "#7fd35a99"
+  hint: "#ffd84a"
+  text: "#f3efe0"
+  muted: "#c9b694"
+  panel: "#00000059"
+  accent: "#7fd35a"
+  words: ["#7fd35a", "#6fc3ff", "#ffd84a", "#ff8f5a", "#c49bff", "#5ae0c8", "#ff7a9c", "#e0e0e0"]
+header:
+  background: "#3d7a2acc"
+  text: "#ffffff"
+  logo: "#ffd84a"
+footer:
+  background: "#5a3b22cc"
+  text: "#f3efe0"
+  link: "#ffd84a"
+notifications:
+  background: "#7fd35a"
+  text: "#1a1a1a"
+  found: ["Block placed: {word}!", "You dug up {word}!", "{word} mined!", "Crafted {word}!"]
+  win: "You built the whole thing! Every block is in place."
+icons:
+  found: "🧱"
+  win: "🏆"
+  hint: "🔦"

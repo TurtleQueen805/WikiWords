@@ -1,0 +1,40 @@
+# Deep Space: a starfield with glowing nebula colours.
+name: Deep Space
+author: TurtleQueen805
+icon: "🪐"
+description: Letters float among the stars.
+match:
+  titles: [Solar System, Mars, Jupiter, Saturn, Neptune, Uranus, Venus, Mercury (planet), Pluto, Moon, Milky Way, Black hole, International Space Station, NASA, Sun, Universe]
+  words: [planet, galaxy, nebula, spaceflight, astronaut, space station, telescope, comet, asteroid, black hole, supernova, exoplanet]
+mode: dark
+colors:
+  background: "#070b1f"
+  glow: ["#2b2f8f", "#6a1f6f"]
+  dots: "#ffffff38"
+  cells: "#ffffff10"
+  letter: "#eef2ff"
+  found_letter: "#070b1f"
+  selection: "#7cf3ff88"
+  hint: "#ffe066"
+  text: "#eef2ff"
+  muted: "#a6b0de"
+  panel: "#ffffff12"
+  accent: "#7cf3ff"
+  words: ["#7cf3ff", "#ff9de2", "#ffe066", "#a8ff8c", "#c3a6ff", "#ffb36b", "#6bffd2", "#ff7d7d"]
+header:
+  background: "#0d1440cc"
+  text: "#eef2ff"
+  logo: "#7cf3ff"
+footer:
+  background: "#0d1440cc"
+  text: "#a6b0de"
+  link: "#7cf3ff"
+notifications:
+  background: "#7cf3ff"
+  text: "#070b1f"
+  found: ["{word} spotted through the telescope!", "Houston, we found {word}!", "{word} is in orbit!", "Stellar find: {word}!"]
+  win: "Mission complete! You charted the whole galaxy."
+icons:
+  found: "🚀"
+  win: "🌟"
+  hint: "🔭"

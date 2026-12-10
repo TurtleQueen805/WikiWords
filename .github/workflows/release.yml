@@ -16,7 +16,7 @@ on:
   workflow_dispatch:   # lets you redeploy by hand from the Actions tab
 
 env:
-  BUILD_COMMAND: ""
+  BUILD_COMMAND: "python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q -r tools/requirements.txt && /tmp/venv/bin/python tools/themes.py build index.html"
   SITE_DIR: "."
 
 permissions:
@@ -44,6 +44,7 @@ jobs:
           rsync -a \
             --exclude '.git' --exclude '.github' --exclude '_site' \
             --exclude 'node_modules' --exclude 'README.md' --exclude 'LICENSE' \
+            --exclude 'themes' --exclude 'tools' \
             "$SITE_DIR"/ _site/
           test -f _site/index.html || { echo "::error::No index.html in $SITE_DIR"; exit 1; }
 
