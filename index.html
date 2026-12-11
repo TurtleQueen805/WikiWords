@@ -1857,7 +1857,7 @@ class FbConn extends Emitter{
 /* Cloudflare rooms (rooms/ in the repo): one Durable Object per room over a WebSocket.
    This is the main way to play together; Firebase and PeerJS below are older fallbacks. */
 // ▼▼▼ The rooms server address, printed by the "Rooms server" deploy workflow ▼▼▼
-const ROOMS_URL=null;
+const ROOMS_URL="wss://wikiwords-rooms.natashaniswonger.workers.dev";
 // ▲▲▲
 const roomsUrl=()=>window.__ROOMS_URL||ROOMS_URL;
 const CF_OK='{"ok":true}';
