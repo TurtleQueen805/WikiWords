@@ -1,7 +1,7 @@
-// WikiWords rooms server.
-//   GET /room/CODE?role=host   WebSocket for the player who makes the room
-//   GET /room/CODE?role=guest  WebSocket for everyone who joins with the code
-//   GET /test                  a page that checks WebSockets get through your network
+// WikiWords rooms server (private).
+//   /room/CODE?role=host   WebSocket for the player who makes the room
+//   /room/CODE?role=guest  WebSocket for everyone who joins with the code
+// Reached only through the front door Worker in site/.
 //
 // Each room code maps to one Durable Object. It only passes messages between the
 // host and the guests (the host's browser runs the game, as before), so nothing is
@@ -15,30 +15,26 @@ const HOST_MSG_MAX = 400000;     // the host sends whole puzzles
 
 const OK = '{"ok":true}';     // first message on every accepted socket
 // Close codes the page understands
-const CLOSE = { taken: 4409, noRoom: 4404, full: 4403, hostLeft: 4000, tooBig: 4413 };
+const CLOSE = { taken: 4409, noRoom: 4404, full: 4403, hostLeft: 4000, tooBig: 4413, spam: 4429, idle: 4408 };
+// Abuse guards
+const RATE_WINDOW_MS = 10000;
+const GUEST_MSGS_PER_WINDOW = 40;  // a fast player finds a word every second or two
+const HOST_MSGS_PER_WINDOW = 1000; // the host relays to up to 19 guests
+const IDLE_MS = 30 * 60 * 1000;    // close a room after 30 minutes with no game messages
+const MAX_ROOM_MS = 4 * 60 * 60 * 1000; // and after 4 hours whatever happens
 
 export default {
+  // Only the front door Worker (site/) can call this, over a service binding:
+  // this Worker has no public URL or route. The front door has already checked
+  // the origin, the signed ticket and the per-address limits.
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname === "/test") return new Response(TEST_PAGE, { headers: { "content-type": "text/html;charset=utf-8" } });
-    if (url.pathname === "/echo") return echo(req);
     const m = url.pathname.match(/^\/room\/([A-Z]{4})$/);
     if (!m || !CODE.test(m[1])) return new Response("Not found", { status: 404 });
     if (req.headers.get("Upgrade") !== "websocket") return new Response("Expected a WebSocket", { status: 426 });
-    const origin = req.headers.get("Origin") || "";
-    const allowed = (env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
-    if (allowed.length && !allowed.includes(origin)) return new Response("Forbidden", { status: 403 });
     return env.ROOMS.get(env.ROOMS.idFromName(m[1])).fetch(req);
   },
 };
-
-function echo(req) {
-  if (req.headers.get("Upgrade") !== "websocket") return new Response("Expected a WebSocket", { status: 426 });
-  const [client, server] = Object.values(new WebSocketPair());
-  server.accept();
-  server.addEventListener("message", e => server.send(e.data));
-  return new Response(null, { status: 101, webSocket: client });
-}
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
@@ -46,6 +42,28 @@ export class Room extends DurableObject {
     this.max = parseInt(env.MAX_PLAYERS || "20", 10);
     // keepalive pings are answered without waking the room
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+    this.rate = new Map(); // socket -> {start, n}, in memory only
+    this.banned = new WeakSet();
+    this.active = false;
+  }
+  tooFast(ws, max) {
+    const now = Date.now();
+    let r = this.rate.get(ws);
+    if (!r || now - r.start > RATE_WINDOW_MS) { r = { start: now, n: 0 }; this.rate.set(ws, r); }
+    return ++r.n > max;
+  }
+  closeAll(code, why) { for (const w of this.ctx.getWebSockets()) try { w.close(code, why); } catch {} }
+  // Every 30 minutes: close the room if nobody sent a game message (waking up from
+  // hibernation also means nobody did), or if it's older than 4 hours.
+  async alarm() {
+    const born = (await this.ctx.storage.get("born")) || 0;
+    if (!this.active || Date.now() - born > MAX_ROOM_MS || !this.host()) {
+      this.closeAll(CLOSE.idle, "room closed");
+      await this.ctx.storage.deleteAll();
+      return;
+    }
+    this.active = false;
+    await this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
   }
   host() { return this.ctx.getWebSockets("host")[0]; }
   async fetch(req) {
@@ -55,7 +73,12 @@ export class Room extends DurableObject {
     let reject = 0;
     if (role === "host") {
       if (host) reject = CLOSE.taken;
-      else { this.ctx.acceptWebSocket(server, ["host"]); server.serializeAttachment({ role: "host" }); server.send(OK); }
+      else {
+        this.ctx.acceptWebSocket(server, ["host"]); server.serializeAttachment({ role: "host" }); server.send(OK);
+        this.active = true;
+        await this.ctx.storage.put("born", Date.now());
+        await this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
+      }
     } else {
       if (!host) reject = CLOSE.noRoom;
       else if (this.ctx.getWebSockets("guest").length >= this.max - 1) reject = CLOSE.full;
@@ -72,6 +95,13 @@ export class Room extends DurableObject {
   async webSocketMessage(ws, msg) {
     if (typeof msg !== "string") return;
     const a = ws.deserializeAttachment() || {};
+    if (this.banned.has(ws)) return;
+    if (this.tooFast(ws, a.role === "host" ? HOST_MSGS_PER_WINDOW : GUEST_MSGS_PER_WINDOW)) {
+      this.banned.add(ws);
+      try { ws.close(CLOSE.spam, "too many messages"); } catch {}
+      this.gone(ws); return;
+    }
+    this.active = true;
     if (a.role === "host") {
       if (msg.length > HOST_MSG_MAX) return;
       let o; try { o = JSON.parse(msg); } catch { return; }
@@ -88,26 +118,12 @@ export class Room extends DurableObject {
   async webSocketClose(ws) { this.gone(ws); }
   async webSocketError(ws) { this.gone(ws); }
   gone(ws) {
+    this.rate.delete(ws);
     const a = ws.deserializeAttachment() || {};
     if (a.role === "host") {
       for (const g of this.ctx.getWebSockets("guest")) try { g.close(CLOSE.hostLeft, "host left"); } catch {}
+      this.ctx.storage.deleteAll().catch(() => {});
     } else if (a.role === "guest") this.left(a.id);
   }
   left(id) { const h = this.host(); if (h) try { h.send(JSON.stringify({ left: id })); } catch {} }
 }
-
-const TEST_PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WikiWords connection test</title>
-<style>body{font:18px/1.5 system-ui,sans-serif;background:#1b1145;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px;box-sizing:border-box;text-align:center}
-.big{font-size:64px}b{color:#ffd23f}small{color:#b9b0e6}</style></head><body><div>
-<div class="big" id="ico">⏳</div><h1 id="t">Checking your connection…</h1><p id="d"></p>
-<small>This checks that WikiWords rooms can get through this network.</small></div>
-<script>
-const set=(i,t,d)=>{ico.textContent=i;document.getElementById("t").textContent=t;document.getElementById("d").textContent=d||""};
-const t0=performance.now();let done=false;
-const ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/echo");
-ws.onopen=()=>ws.send("hello");
-ws.onmessage=e=>{if(e.data==="hello"){done=true;set("✅","WikiWords rooms work here!","Round trip took "+Math.round(performance.now()-t0)+" ms. You can play together on this network.");ws.close()}};
-ws.onerror=ws.onclose=()=>{if(!done){done=true;set("❌","This network blocks WikiWords rooms","WebSockets to this server didn't get through. Try another network, or ask IT to allow *.workers.dev.")}};
-setTimeout(()=>{if(!done){done=true;set("❌","This network blocks WikiWords rooms","No answer after 10 seconds.");try{ws.close()}catch(e){}}},10000);
-</script></body></html>`;

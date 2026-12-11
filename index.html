@@ -1766,19 +1766,18 @@ if(!MY_VER.startsWith("__")){
   $("laterBtn").onclick=()=>{dismissed=$("update").dataset.v;$("update").hidden=true};
 }
 
-/* ================= play together: private rooms, peer-to-peer over PeerJS ================= */
-// The host's browser keeps the game. Friends join with a 4-letter code. PeerJS's free
-// cloud server only introduces the browsers; game data then goes directly between them.
+/* ================= play together: private rooms on this site's server ================= */
+// The host's browser keeps the game. Friends join with a 4-letter code, and the server
+// (see "connection layer" below) passes messages between the host and the guests.
 // Kid-safe by design: no chat, no public room list, nothing stored anywhere. Names come from
 // the lists below unless the host turns on typed names (for team meetings).
-// The host relays every message, so each guest has one tiny data channel to the host.
+// The host relays every message, so each guest only talks to the host.
 const MP_ADJ=["Happy","Speedy","Sleepy","Brave","Clever","Sunny","Jolly","Mighty","Cosmic","Fuzzy","Zippy","Lucky","Bouncy","Sparkly","Chill","Witty"];
 const MP_ANI=["Turtle","Otter","Panda","Fox","Koala","Penguin","Owl","Llama","Dolphin","Hedgehog","Narwhal","Gecko","Badger","Puffin","Axolotl","Capybara"];
 const MP_EMO=["👋","🎉","😮","😂","🔥","🐢"];
 const MP_COL=["#ff4fa3","#3de0ff","#8cf56b","#ffd23f","#b98cff","#ff8a3d","#4dffc3","#ff6b6b","#7aa2ff","#f9a8ff","#c6ff4d","#ffb84d","#4dd2ff","#ff4dd8","#a0ffa0","#ffe38a","#9d8cff","#ff9e9e","#5effe0","#e0a0ff"];
 const TEAMS={A:{name:"Team Comet",icon:"☄️",color:"#3de0ff"},B:{name:"Team Nova",icon:"✨",color:"#ff4fa3"}};
 const MP_MAX=20,MP_CHIPS=6,MP_PREFIX="wikiwords-room-",MP_LET="BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so codes can't spell words
-const PEER_SRC="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js",PEER_SRI="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu";
 var mp=null; // the room we're in: {role,mode,code,peer,me,players,k,...}
 let mpMode="coop",mpNames="fun",mpName=null,mpReal="";
 try{mpName=localStorage.getItem("wikiwords-nick");mpReal=localStorage.getItem("wikiwords-real")||""}catch(e){}
@@ -1794,79 +1793,23 @@ const isGuest=()=>!!mp&&mp.role==="guest";
 const safeUrl=u=>typeof u==="string"&&/^https:\/\//.test(u)?u:"";
 
 /* ----- connection layer -----
-   Rooms run through Firebase Realtime Database when FIREBASE_CONFIG below is filled in
-   (works on school and work Wi-Fi). Without it they fall back to PeerJS peer-to-peer.
-   Both give the same tiny Peer/connection API, so the game code above doesn't care which. */
-// ▼▼▼ Paste the Firebase web app config here (Firebase console → Project settings → Your apps) ▼▼▼
-const FIREBASE_CONFIG=null;
-// ▲▲▲
-const FB_CDN="https://www.gstatic.com/firebasejs/13.5.0/";
-const fbConfig=()=>window.__FB_CONFIG||FIREBASE_CONFIG;
-let fbLib=null;
-function loadFb(){return fbLib||(fbLib=(async()=>{
-  let A,U,D;try{[A,U,D]=await Promise.all(["firebase-app.js","firebase-auth.js","firebase-database.js"].map(f=>import(FB_CDN+f)))}catch(e){throw new Error("lib")}
-  const app=A.initializeApp(fbConfig(),"wikiwords"),auth=U.getAuth(app),db=D.getDatabase(app);
-  if(window.__FB_EMU){U.connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});D.connectDatabaseEmulator(db,"127.0.0.1",9100)}
-  const cred=await U.signInAnonymously(auth);
-  return {D,db,uid:cred.user.uid}})().catch(e=>{fbLib=null;throw e}))}
+   Rooms go through this site's own server (site/ in the repo, a Cloudflare Worker),
+   which checks a short-lived signed ticket and passes the WebSocket to the private
+   rooms server (rooms/, one Durable Object per room). Both sides use the same tiny
+   Peer/connection API, so the game code above doesn't care how messages travel. */
 class Emitter{constructor(){this._h={}}on(e,f){(this._h[e]||(this._h[e]=[])).push(f);return this}
   removeAllListeners(e){delete this._h[e]}emit(e,...a){for(const f of [...(this._h[e]||[])])try{f(...a)}catch(x){console.error(x)}}}
-// Room layout in the database: rooms/CODE/{meta:{host}, members/{id}, toHost/{msg}, toGuest/{id}/{msg}}.
-// Every message is read once and deleted. The room is deleted when the host leaves or disconnects.
-class FbPeer extends Emitter{
-  constructor(id){super();this.destroyed=false;this.offs=[];this.conns=new Map();
-    loadFb().then(fb=>{if(this.destroyed)return;this.fb=fb;this.me=fb.uid+"_"+Math.random().toString(36).slice(2,8); // one id per tab
-      if(id){this.code=id.slice(MP_PREFIX.length);this._host()}else{this.id=this.me;this.emit("open",this.id)}})
-    .catch(e=>this.emit("error",e&&e.message==="lib"?e:{type:"fb",code:e&&e.code}))}
-  ref(p){return this.fb.D.ref(this.fb.db,"rooms/"+this.code+(p?"/"+p:""))}
-  async _host(){const {D}=this.fb;
-    try{const r=await D.runTransaction(this.ref("meta"),cur=>cur?undefined:{host:this.fb.uid,t:Date.now()},{applyLocally:false});
-      if(!r.committed){this.emit("error",{type:"unavailable-id"});return}}catch(e){this.emit("error",{type:"fb",code:e&&e.code});return}
-    D.onDisconnect(this.ref()).remove();this.id=MP_PREFIX+this.code;
-    this.offs.push(D.onChildAdded(this.ref("toHost"),s=>{const v=s.val();D.remove(s.ref).catch(()=>{});
-      if(!v||typeof v.from!=="string"||typeof v.d!=="string")return;let m;try{m=JSON.parse(v.d)}catch(e){return}
-      let c=this.conns.get(v.from);
-      if(!c){if(!m||m.t!=="hello")return;c=new FbConn(this,v.from,true);this.conns.set(v.from,c);this.emit("connection",c)}
-      c.emit("data",m)}));
-    this.offs.push(D.onChildRemoved(this.ref("members"),s=>{const c=this.conns.get(s.key);if(c)c._closed()}));
-    this.emit("open",this.id)}
-  connect(hostId){this.code=hostId.slice(MP_PREFIX.length);const c=new FbConn(this,hostId,false);c._join();return c}
-  reconnect(){}
-  destroy(){if(this.destroyed)return;this.destroyed=true;this.offs.forEach(f=>f());this.offs=[];
-    for(const c of [...this.conns.values()])c.close();
-    if(this.fb&&this.id&&this.id.startsWith(MP_PREFIX))this.fb.D.remove(this.ref()).catch(()=>{})}
-}
-class FbConn extends Emitter{
-  constructor(p,peerId,hostSide){super();this.p=p;this.peer=peerId;this.host=hostSide;this.open=hostSide;this.done=false;this.offs=[]}
-  send(m){if(!this.open)return;const p=this.p,{D}=p.fb,d=JSON.stringify(m);
-    (this.host?D.push(p.ref("toGuest/"+this.peer),{d}):D.push(p.ref("toHost"),{from:p.me,d})).catch(()=>{})}
-  async _join(){const p=this.p,{D}=p.fb,me=p.me;
-    try{if(!(await D.get(p.ref("meta"))).exists()){p.emit("error",{type:"peer-unavailable"});return}
-      const mref=p.ref("members/"+me);await D.set(mref,true);D.onDisconnect(mref).remove();
-      this.offs.push(D.onChildAdded(p.ref("toGuest/"+me),s=>{const v=s.val();D.remove(s.ref).catch(()=>{});let m;try{m=JSON.parse(v.d)}catch(e){return}this.emit("data",m)}));
-      this.offs.push(D.onValue(mref,s=>{if(!s.exists()&&this.open)this._closed()}));
-      this.offs.push(D.onValue(p.ref("meta"),s=>{if(!s.exists()&&this.open)this._closed()}));
-      this.open=true;this.emit("open")}catch(e){p.emit("error",{type:"fb",code:e&&e.code})}}
-  _closed(){if(this.done)return;this.done=true;this.open=false;this.offs.forEach(f=>f());this.offs=[];this.emit("close")}
-  close(){if(this.done)return;const p=this.p;
-    if(p.fb){if(this.host){p.fb.D.remove(p.ref("members/"+this.peer)).catch(()=>{});p.conns.delete(this.peer)}
-      else{p.fb.D.remove(p.ref("members/"+p.me)).catch(()=>{});p.fb.D.remove(p.ref("toGuest/"+p.me)).catch(()=>{})}}
-    this._closed()}
-}
-
-/* Cloudflare rooms (rooms/ in the repo): one Durable Object per room over a WebSocket.
-   This is the main way to play together; Firebase and PeerJS below are older fallbacks. */
-// ▼▼▼ The rooms server address, printed by the "Rooms server" deploy workflow ▼▼▼
-const ROOMS_URL="wss://wikiwords-rooms.natashaniswonger.workers.dev";
-// ▲▲▲
-const roomsUrl=()=>window.__ROOMS_URL||ROOMS_URL;
+const roomsUrl=()=>window.__ROOMS_URL||(/^https?:$/.test(location.protocol)?(location.protocol==="https:"?"wss://":"ws://")+location.host:"");
+async function roomSocket(code,role){const base=roomsUrl().replace(/\/$/,"");
+  const r=await fetch(base.replace(/^ws/,"http")+"/ticket",{cache:"no-store"});if(!r.ok)throw {type:r.status===429?"busy":"network"};
+  const {t}=await r.json();return new WebSocket(base+"/room/"+code+"?role="+role+"&t="+encodeURIComponent(t))}
 const CF_OK='{"ok":true}';
 class CfPeer extends Emitter{
   constructor(id){super();this.destroyed=false;this.conns=new Map();
     if(id){this.code=id.slice(MP_PREFIX.length);this._host(id)}else{this.id="guest";setTimeout(()=>this.emit("open",this.id),0)}}
-  _ws(code,role){return new WebSocket(roomsUrl().replace(/\/$/,"")+"/room/"+code+"?role="+role)}
   _ping(ws){return setInterval(()=>{if(ws.readyState===1)ws.send("ping")},25000)}
-  _host(id){let ws;try{ws=this.ws=this._ws(this.code,"host")}catch(e){setTimeout(()=>this.emit("error",{type:"network"}),0);return}
+  async _host(id){let ws;try{ws=this.ws=await roomSocket(this.code,"host")}catch(e){this.emit("error",e&&e.type?e:{type:"network"});return}
+    if(this.destroyed){ws.close(1000);return}
     ws.onmessage=e=>{if(e.data==="pong")return;if(e.data===CF_OK){this.id=id;this.pinger=this._ping(ws);this.emit("open",id);return}
       let o;try{o=JSON.parse(e.data)}catch(x){return}
       if(o&&typeof o.left==="string"){const c=this.conns.get(o.left);if(c)c._closed();return}
@@ -1885,7 +1828,7 @@ class CfConn extends Emitter{
   send(m){if(!this.open)return;const d=JSON.stringify(m);
     if(this.host){if(this.p.ws&&this.p.ws.readyState===1)this.p.ws.send(JSON.stringify({to:this.peer,d}))}
     else if(this.ws&&this.ws.readyState===1)this.ws.send(d)}
-  _join(code){let ws;try{ws=this.ws=this.p._ws(code,"guest")}catch(e){setTimeout(()=>this.p.emit("error",{type:"network"}),0);return}
+  async _join(code){let ws;try{ws=this.ws=await roomSocket(code,"guest")}catch(e){this.p.emit("error",e&&e.type?e:{type:"network"});return}
     ws.onmessage=e=>{if(e.data==="pong")return;
       if(!this.open){if(e.data===CF_OK){this.open=true;this.pinger=this.p._ping(ws);this.emit("open")}return}
       let m;try{m=JSON.parse(e.data)}catch(x){return}this.emit("data",m)};
@@ -1899,24 +1842,16 @@ class CfConn extends Emitter{
     this._closed()}
 }
 
-let peerLib=null;
-function loadPeer(){
-  if(roomsUrl())return Promise.resolve(CfPeer);
-  if(fbConfig())return Promise.resolve(FbPeer);
-  if(window.Peer)return Promise.resolve(window.Peer);
-  return peerLib||(peerLib=new Promise((res,rej)=>{const s=document.createElement("script");s.src=PEER_SRC;s.integrity=PEER_SRI;s.crossOrigin="anonymous";
-    s.onload=()=>res(window.Peer);s.onerror=()=>{peerLib=null;rej(new Error("lib"))};document.head.appendChild(s)}));
-}
-function openPeer(Peer,id){return new Promise((res,rej)=>{const p=new Peer(id,Object.assign({debug:0},window.__PEER_OPTS||{}));
+function loadPeer(){return Promise.resolve(CfPeer)}
+function openPeer(Peer,id){return new Promise((res,rej)=>{const p=new Peer(id);
   const t=setTimeout(()=>{p.destroy();rej({type:"timeout"})},12000);
   p.on("open",()=>{clearTimeout(t);p.removeAllListeners("error");res(p)});p.on("error",e=>{clearTimeout(t);p.destroy();rej(e)})})}
 function mpStatus(t,err){$("mpStatus").textContent=t;$("mpStatus").className="status"+(err?" err":"")}
 const mpErr=e=>e&&e.message==="lib"?"Couldn't load the multiplayer part. Check your internet and try again.":
   e&&e.type==="peer-unavailable"?"No room with that code. Check the letters with your friend.":
   e&&e.type==="full"?`That room is full (${MP_MAX} players max).`:
-  e&&e.type==="fb"&&/operation-not-allowed|admin-restricted/.test(e.code||"")?"Multiplayer isn't switched on yet (anonymous sign-in is off in Firebase).":
-  roomsUrl()||fbConfig()?"Couldn't reach the game server. Check your internet and try again.":
-  "Couldn't connect. Some school or work Wi-Fi blocks this, so try another network.";
+  e&&e.type==="busy"?"Lots of rooms being made from your network right now. Wait a minute and try again.":
+  "Couldn't reach the game server. Check your internet, or open /test on this site to check your network.";
 
 /* ----- host ----- */
 async function hostRoom(){

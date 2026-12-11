@@ -49,6 +49,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.pathname.endsWith("version.json")) return;            // always ask the network
+    if (url.pathname === "/ticket" || url.pathname.startsWith("/room/") || url.pathname === "/test") return; // game server, never cached
     if (req.mode === "navigate") { e.respondWith(networkFirst(SHELL, req, 4000)); return; }
     e.respondWith(networkFirst(SHELL, req, 4000)); return;
   }

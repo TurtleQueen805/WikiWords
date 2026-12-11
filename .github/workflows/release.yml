@@ -1,5 +1,7 @@
-# Release pipeline: push a tag like v1.2.0 and this deploys the site to
-# GitHub Pages, then creates a GitHub Release with auto-generated notes.
+# Release pipeline: push a tag like v1.2.0 (or run it by hand) and this deploys
+# the site to Cloudflare (the front door Worker in site/, which serves these
+# files), then creates a GitHub Release with auto-generated notes.
+# Needs the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repo secrets.
 #
 # Reusable for any static-site project: only the two settings under `env`
 # are project-specific.
@@ -21,11 +23,9 @@ env:
 
 permissions:
   contents: write    # create the GitHub Release
-  pages: write       # deploy to Pages
-  id-token: write    # required by deploy-pages
 
 concurrency:
-  group: pages
+  group: site
   cancel-in-progress: false
 
 jobs:
@@ -44,7 +44,7 @@ jobs:
           rsync -a \
             --exclude '.git' --exclude '.github' --exclude '_site' \
             --exclude 'node_modules' --exclude 'README.md' --exclude 'LICENSE' \
-            --exclude 'themes' --exclude 'tools' \
+            --exclude 'themes' --exclude 'tools' --exclude 'rooms' --exclude 'site' \
             "$SITE_DIR"/ _site/
           test -f _site/index.html || { echo "::error::No index.html in $SITE_DIR"; exit 1; }
 
@@ -58,22 +58,41 @@ jobs:
           grep -rl --include='*.html' --include='*.js' '__BUILD_VERSION__' _site | xargs -r sed -i "s/__BUILD_VERSION__/$VERSION/g"
           echo "Version: $VERSION"
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
+          name: site
           path: _site
+          include-hidden-files: true
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     outputs:
       page_url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: _site
       - id: deployment
-        uses: actions/deploy-pages@v4
+        name: Deploy to Cloudflare
+        working-directory: site
+        run: |
+          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "page_url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Live at $url" >> "$GITHUB_STEP_SUMMARY"
+      # The secret that signs room tickets is made once and stays on Cloudflare.
+      - name: Make the ticket secret if it's missing
+        working-directory: site
+        run: |
+          if ! npx --yes wrangler@4 secret list 2>/dev/null | grep -q TICKET_SECRET; then
+            openssl rand -hex 32 | npx --yes wrangler@4 secret put TICKET_SECRET
+          fi
 
   release:
     needs: deploy

@@ -1,9 +1,7 @@
 preview.html
 __pycache__/
 
-# Terraform
-infra/.terraform/
-infra/*.tfstate*
-infra/terraform.tfvars
-infra/backend.tf
-infra/.terraform.lock.hcl
+_site/
+.wrangler/
+node_modules/
+site/.dev.vars
