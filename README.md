@@ -76,7 +76,6 @@ colors:                     # only background and letter are required
   dots: "#ffffff22"         # the dot pattern
   cells: "#ffffff10"        # the spot under each letter
   letter: "#f0fff4"         # grid letters
-  found_letter: "#0f2a1a"   # letters inside a found word
   selection: "#ffd16688"    # the line while you drag
   hint: "#ffd166"           # hint flash and answer outlines
   text: "#f0fff4"           # panel text

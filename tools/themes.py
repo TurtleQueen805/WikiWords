@@ -31,7 +31,7 @@ COLOR_GROUPS = {
         "dots": (False, False),         # the dot pattern on the page
         "cells": (False, False),        # the round spot under each letter
         "letter": (True, True),         # letters in the grid
-        "found_letter": (False, True),  # letters inside a found word
+        "found_letter": (False, True),  # no longer used: found letters are always white with a coloured outline
         "selection": (False, False),    # the line while you drag
         "hint": (False, True),          # hint flash and answer outlines
         "text": (False, True),          # words in the side panels
@@ -281,10 +281,6 @@ def validate(path):
     check("header", "text")
     check("footer", "text")
     check("footer", "link")
-    for w in cout.get("words", []):
-        fl = cout.get("found_letter", "#1b1145")
-        if contrast(w, fl) < 3:
-            errors.append(f"found-word colour {w} is too close to `found_letter` {fl} (contrast {contrast(w, fl):.1f}, needs 3)")
     return out, errors
 
 
