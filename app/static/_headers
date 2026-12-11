@@ -1,0 +1,10 @@
+# Security headers for every file the site serves (Cloudflare Workers static assets read this).
+# The Content Security Policy itself is in the page (vite.config.ts): it needs a hash that changes
+# with each build. frame-ancestors only works as a header, so it lives here.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin

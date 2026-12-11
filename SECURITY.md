@@ -30,14 +30,14 @@ in CI, so both scanners agree.
 
 ## What is scanned
 
-| Scan | What it covers | Where it runs |
-| --- | --- | --- |
-| `pnpm audit` | npm advisories for `app/` and `deploy/` lockfiles | pre-commit, CI preflight |
-| OSV-Scanner | `app/` and `deploy/` lockfiles and `tools/requirements.txt` against osv.dev | CI preflight |
-| CodeQL (security-extended) | JavaScript/TypeScript, Python and the workflows themselves | CI, and weekly |
-| `eslint-plugin-security` | risky code patterns (eval, unsafe regex, injection) | pre-commit, CI preflight |
-| Theme checker | theme files hold only data: no links, markup or code | CI preflight |
-| Dependabot | security updates and weekly version updates | GitHub |
+| Scan                       | What it covers                                                              | Where it runs            |
+| -------------------------- | --------------------------------------------------------------------------- | ------------------------ |
+| `pnpm audit`               | npm advisories for `app/` and `deploy/` lockfiles                           | pre-commit, CI preflight |
+| OSV-Scanner                | `app/` and `deploy/` lockfiles and `tools/requirements.txt` against osv.dev | CI preflight             |
+| CodeQL (security-extended) | JavaScript/TypeScript, Python and the workflows themselves                  | CI, and weekly           |
+| `eslint-plugin-security`   | risky code patterns (eval, unsafe regex, injection)                         | pre-commit, CI preflight |
+| Theme checker              | theme files hold only data: no links, markup or code                        | CI preflight             |
+| Dependabot                 | security updates and weekly version updates                                 | GitHub                   |
 
 ## Supply chain rules
 
@@ -56,6 +56,13 @@ These are checked by `app/scripts/check-pins.js` and the pnpm settings:
 ## Runtime protections
 
 - The site has no accounts and no tracking. Saved games stay on the device.
+- A Content Security Policy (in `app/vite.config.ts`) lets the page load only its own files, call
+  only `en.wikipedia.org` and show pictures only from `upload.wikimedia.org`. Inline scripts are
+  blocked except SvelteKit's start-up script, which is allowed by hash. `app/static/_headers` adds
+  the headers a page can't set for itself (no framing, no MIME sniffing, a strict referrer and no
+  camera, microphone or location).
+- Fonts are bundled with the site (Fontsource packages), so no request goes to Google or any other
+  third party besides Wikipedia.
 - Wikipedia text is shown as text; HTML from search results is stripped with `DOMParser` before use.
 - Themes are data only and are validated before they are bundled.
 - Multiplayer rooms need a short-lived signed ticket, check the request origin and rate-limit by

@@ -20,7 +20,7 @@ export default {
       const t = exp + "." + (await sign(env.TICKET_SECRET, exp + "." + ip));
       return Response.json({ t }, { headers: { "cache-control": "no-store" } });
     }
-    if (url.pathname === "/test") return new Response(TEST_PAGE, { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store" } });
+    if (url.pathname === "/test") return testPage();
     if (url.pathname === "/echo") return echo(req, url);
     const m = url.pathname.match(/^\/room\/([A-Z]{4})$/);
     if (m) {
@@ -59,6 +59,21 @@ async function ticketOk(secret, t, ip) {
   if (!mac || want.length !== mac.length) return false;
   let diff = 0; for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ mac.charCodeAt(i);
   return diff === 0;
+}
+
+// The test page carries its own script and style, allowed by a one-time nonce.
+function testPage() {
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+  const csp = `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+  return new Response(TEST_PAGE.replace("<style>", `<style nonce="${nonce}">`).replace("<script>", `<script nonce="${nonce}">`), {
+    headers: {
+      "content-type": "text/html;charset=utf-8",
+      "cache-control": "no-store",
+      "content-security-policy": csp,
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+    },
+  });
 }
 
 function echo(req, url) {

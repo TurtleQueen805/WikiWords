@@ -36,7 +36,7 @@
       placeItems: "center",
       cursor: { default: "pointer", ":disabled": "default" },
       opacity: { default: null, ":disabled": 0.35 },
-      fontFamily: "Rubik, system-ui, sans-serif",
+      fontFamily: '"Rubik Variable", Rubik, system-ui, sans-serif',
       fontWeight: "800",
       fontSize: "13px",
       lineHeight: "1",

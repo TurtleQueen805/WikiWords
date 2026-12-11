@@ -1,4 +1,7 @@
 <script lang="ts">
+  // Fonts are served from this site (no requests to Google), so they also work offline.
+  import "@fontsource-variable/rubik/wght.css";
+  import "@fontsource/lilita-one/400.css";
   import "../app.css";
   import type { Snippet } from "svelte";
 
