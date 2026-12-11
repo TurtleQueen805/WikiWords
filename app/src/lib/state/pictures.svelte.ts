@@ -88,7 +88,7 @@ async function contextPics(todo: Placed[]) {
     const names = [...new Set(Object.values(want))];
     for (let i = 0; i < names.length; i += 40) {
       const j2 = await wpq(
-        "prop=imageinfo&iiprop=url&iiurlwidth=640&titles=" + encodeURIComponent(names.slice(i, i + 40).join("|")),
+        "prop=imageinfo&iiprop=url&iiurlwidth=500&titles=" + encodeURIComponent(names.slice(i, i + 40).join("|")),
       );
       const q = j2.query || {};
       const map: Record<string, string> = {};
@@ -108,7 +108,7 @@ async function contextPics(todo: Placed[]) {
   await pool(rest, 4, async p => {
     const re = wordRe(p.show);
     const j = await wpq(
-      "prop=pageimages%7Cextracts&piprop=thumbnail&pithumbsize=640&exintro=1&explaintext=1&exlimit=max&exchars=1200&generator=search&gsrlimit=8&gsrsearch=" +
+      "prop=pageimages%7Cextracts&piprop=thumbnail&pithumbsize=500&exintro=1&explaintext=1&exlimit=max&exchars=1200&generator=search&gsrlimit=8&gsrsearch=" +
         encodeURIComponent(T ? `"${p.show}" ${T.replace(/\s*\(.*?\)/g, "")}` : p.show),
     );
     const pages = ((j.query && j.query.pages) || []).sort((a, b) => (a.index || 0) - (b.index || 0));

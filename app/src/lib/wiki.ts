@@ -1,4 +1,6 @@
-/* Wikipedia API calls (en.wikipedia.org, anonymous CORS requests). */
+/* Wikipedia API calls (en.wikipedia.org, anonymous CORS requests).
+   Pictures are asked for at 500px, one of Wikimedia's standard thumbnail sizes: other widths are
+   rate-limited (HTTP 429). See https://www.mediawiki.org/wiki/Common_thumbnail_sizes */
 import type { Article } from "./types";
 
 const API = "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*";
@@ -38,7 +40,7 @@ export async function fetchWikiOnline(q: string): Promise<Article> {
   }
   const u =
     API +
-    "&redirects=1&prop=extracts%7Cpageimages%7Cinfo&inprop=url&piprop=thumbnail&pithumbsize=480&explaintext=1&exsectionformat=plain&generator=search&gsrlimit=1&gsrsearch=" +
+    "&redirects=1&prop=extracts%7Cpageimages%7Cinfo&inprop=url&piprop=thumbnail&pithumbsize=500&explaintext=1&exsectionformat=plain&generator=search&gsrlimit=1&gsrsearch=" +
     encodeURIComponent(q);
   const r = await fetch(u);
   if (!r.ok) throw new Error("net");
@@ -57,7 +59,7 @@ const TEXT_MAX = 20000; // per topic in Downloads: text kept is capped, so downl
 /** One article by exact title, with capped text (for Downloads). */
 export async function fetchArticle(title: string): Promise<Article> {
   const j = await wpq(
-    "prop=extracts%7Cpageimages%7Cinfo&inprop=url&piprop=thumbnail&pithumbsize=480&explaintext=1&exsectionformat=plain&titles=" +
+    "prop=extracts%7Cpageimages%7Cinfo&inprop=url&piprop=thumbnail&pithumbsize=500&explaintext=1&exsectionformat=plain&titles=" +
       encodeURIComponent(title),
   );
   const p = j.query && j.query.pages && j.query.pages[0];
@@ -80,7 +82,7 @@ export async function searchTitles(q: string) {
 export async function pageCard(title: string): Promise<{ img: string; text: string }> {
   try {
     const j = await wpq(
-      "prop=pageimages%7Cextracts&exintro=1&explaintext=1&exsentences=2&piprop=thumbnail&pithumbsize=640&titles=" +
+      "prop=pageimages%7Cextracts&exintro=1&explaintext=1&exsentences=2&piprop=thumbnail&pithumbsize=500&titles=" +
         encodeURIComponent(title),
     );
     const g = j.query && j.query.pages && j.query.pages[0];
