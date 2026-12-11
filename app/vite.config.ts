@@ -71,8 +71,10 @@ export default defineConfig({
       compilerOptions: { runes: true },
       paths: { relative: true },
       // Content Security Policy, written into the page as a <meta> tag with a hash for SvelteKit's
-      // own start-up script. The page may only load its own files, talk to Wikipedia and show
-      // Wikimedia pictures. The headers a <meta> tag can't set are in static/_headers.
+      // own start-up script. Scripts, styles and fonts may only come from this site. Pictures and
+      // data may come from any https address (in practice Wikipedia and Wikimedia; the service
+      // worker and the code only ask for those). The headers a <meta> tag can't set are in
+      // static/_headers.
       csp: {
         mode: "hash",
         directives: {
@@ -80,9 +82,9 @@ export default defineConfig({
           "script-src": ["self"],
           "style-src": ["self"],
           "style-src-attr": ["unsafe-inline"], // Svelte sets style="" on elements
-          "img-src": ["self", "data:", "blob:", "https://upload.wikimedia.org"],
+          "img-src": ["self", "data:", "blob:", "https:"],
           "font-src": ["self"],
-          "connect-src": ["self", "https://en.wikipedia.org", "https://upload.wikimedia.org"],
+          "connect-src": ["self", "https:"],
           "worker-src": ["self"],
           "manifest-src": ["self"],
           "object-src": ["none"],

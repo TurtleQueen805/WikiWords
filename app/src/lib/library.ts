@@ -31,7 +31,7 @@ export const LIB = {
 };
 
 export const LIB_MAX = 30; // unpinned topics kept; the oldest go first
-export const PIC_V = 2; // bump to forget pictures saved by older rules
+export const PIC_V = 3; // bump to forget pictures saved by older rules
 export const KB_TEXT = 16,
   KB_PIC = 40;
 export const libKey = (t: string) =>
