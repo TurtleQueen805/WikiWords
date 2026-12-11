@@ -95,10 +95,11 @@ html,body,.play,.board,.side{touch-action:none}
 .side{display:flex;flex-direction:column;gap:12px;min-height:0}
 .card{background:var(--panel);border:1.5px solid var(--panel-line);border-radius:var(--r);padding:14px;backdrop-filter:blur(6px)}
 .words{flex:1;min-height:0;display:flex;flex-direction:column}
+.sheettab{display:none}
 .words h2{margin:0 0 10px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}
 .wl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start;overflow:auto;min-height:0}
 .wl li{padding:6px 11px;border-radius:10px;background:var(--chipbg);font-weight:800;font-size:clamp(13px,1.3vw,15px);letter-spacing:.3px;transition:all .25s}
-.wl li.done{background:var(--wc);color:#21153f;text-decoration:line-through;text-decoration-thickness:2px}
+.wl li.done{background:var(--wc);color:#fff;text-shadow:0 0 2px rgba(20,10,50,.7),0 1px 2px rgba(20,10,50,.55);text-decoration:line-through;text-decoration-thickness:2px}
 .progress{height:10px;border-radius:99px;background:var(--chipbg);overflow:hidden;margin-top:12px;flex:none}
 .progress div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--lime));border-radius:99px;transition:width .4s}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -184,7 +185,7 @@ body:not(.dark-board) .actions .ico{--accent-ico:#7a4fe0}
 /* special words: shimmering chip in the list */
 .wl li.special{position:relative;background:linear-gradient(110deg,#ff4fa3,#ffd23f,#3de0ff,#b98cff,#ff4fa3);background-size:300% 100%;color:#1b1145;animation:shimmer 3s linear infinite}
 .wl li.special::before{content:"✦ "}
-.wl li.special.done{background:linear-gradient(110deg,#ff4fa3,#ffd23f,#3de0ff,#b98cff,#ff4fa3);background-size:300% 100%;opacity:.75}
+.wl li.special.done{background:linear-gradient(110deg,#ff4fa3,#ffd23f,#3de0ff,#b98cff,#ff4fa3);background-size:300% 100%;opacity:.85;color:#fff}
 @keyframes shimmer{to{background-position:300% 0}}
 
 /* card layer */
@@ -337,9 +338,35 @@ body.offline .stats::before{content:"📴";align-self:center;font-size:16px;marg
   .play,.play.three{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   .side{gap:8px}
   .words{flex:none}
-  .wl{max-height:22dvh;gap:5px}
-  .wl li{padding:4px 9px;font-size:13px}
   .words h2{display:none}
+  /* bottom sheet: the word list, action tiles and credits are one component docked at the bottom.
+     Closed, a row of big word chips peeks above the tiles; pull the tab up (or tap it) to see every word. */
+  :root{--peek:96px}body{--sheet:var(--th-foot,color-mix(in srgb,var(--bg) 94%,transparent))}
+  .play{padding-bottom:calc(var(--peek) + 4px)!important}
+  .foot{background:var(--sheet)!important;border-top:0;border-radius:0}
+  .foot>.words{position:absolute;z-index:2;left:0;right:0;bottom:calc(100% - 1px);margin:0;padding:0 12px 6px;border:1.5px solid var(--panel-line);border-bottom:0;border-radius:22px 22px 0 0;
+    background:var(--sheet);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 -12px 30px rgba(10,6,30,.22);
+    height:var(--peek);max-height:72dvh;overflow:hidden;display:flex;flex-direction:column;transition:height .34s cubic-bezier(.2,.9,.3,1);text-align:left}
+  .foot>.words.dragging{transition:none}
+  body.sheet-open .foot>.words{height:min(62dvh,var(--full,62dvh))}
+  .sheettab{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:100%;height:40px;margin:0;padding:6px 0 0;border:0;background:none;color:var(--text);font:inherit;cursor:grab;touch-action:none}
+  .sheettab .grip{width:40px;height:4px;border-radius:9px;background:var(--mute);opacity:.5}
+  .sheettab .tabrow{display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.3px}
+  .sheettab .tabrow b{font-weight:800}
+  .sheettab .pill{height:24px;padding:0 9px;font-size:13px;gap:4px}
+  .sheettab .chev{width:16px;height:16px;opacity:.7;transition:transform .3s}
+  body.sheet-open .sheettab .chev{transform:rotate(180deg)}
+  .foot>.words .topic{display:none}
+  .foot>.words .wl{max-height:none;flex:1;min-height:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:8px;padding:2px 0 6px;scrollbar-width:none;touch-action:pan-x;align-content:flex-start;align-items:flex-start}
+  .foot>.words .wl::-webkit-scrollbar{display:none}
+  .foot>.words .wl li{flex:none;white-space:nowrap;font-size:17px;padding:9px 15px;border-radius:14px}
+  .foot>.words .wl li.done{order:1}
+  .foot>.words .progress{display:none}
+  body.sheet-open .foot>.words .topic{display:block;font-size:14px;margin:2px 0 10px}
+  body.sheet-open .foot>.words .wl{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;gap:9px}
+  body.sheet-open .foot>.words .wl li{font-size:18px;padding:10px 16px}
+  body.sheet-open .foot>.words .wl li.done{order:0}
+  body.sheet-open .foot>.words .progress{display:block;flex:none;margin:10px 0 4px}
   .progress{margin-top:8px;height:8px}
   .card{padding:10px}
   /* action bar: one row of equal tiles, icon above label */
@@ -502,7 +529,7 @@ body.bigscreen .toast{font-size:22px;padding:14px 26px}
   <div class="bigjoin" id="mpBigJoin"><span>Join at</span><b id="mpBigUrl"></b><span>→ 👥 → code</span><strong id="mpBigCode"></strong></div>
   <div class="stats">
     <button class="pill pausebtn" id="pauseBtn" type="button" aria-pressed="false" title="Pause the timer"><i id="pauseIco"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></i><span id="time">0:00</span></button>
-    <span class="pill" title="Words found"><i class="staric"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/></svg></i><span id="count">0/0</span></span>
+    <span class="pill" id="countPill" title="Words found"><i class="staric"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/></svg></i><span id="count">0/0</span></span>
   </div>
   <button class="btn icon" id="mpBtn" type="button" aria-pressed="false" aria-label="Play together" title="Play together"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.2c2.9.2 5 2.3 5 5.3"/></svg></button>
   <button class="btn themechip" id="themeChip" type="button" hidden aria-pressed="true"><span id="chipIco" aria-hidden="true"></span><span class="chipname" id="chipName"></span></button>
@@ -545,7 +572,8 @@ body.bigscreen .toast{font-size:22px;padding:14px 26px}
       <div class="mpmore" id="mpMore"></div>
       <div class="emos" id="mpEmos"></div>
     </section>
-    <section class="card words" aria-label="Words to find">
+    <section class="card words" id="words" aria-label="Words to find">
+      <button class="sheettab" id="sheetTab" type="button" aria-expanded="false" aria-label="Show all words"><i class="grip"></i><span class="tabrow"><b>Words</b><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <h2><span>Find these</span><span id="left"></span></h2>
       <ul class="wl" id="wl"></ul>
       <div class="progress"><div id="bar"></div></div>
@@ -1149,8 +1177,8 @@ const fx={
     for(const e of ents){const r=e.i/N|0,q=e.i%N;e.hopT=now+Math.hypot(r-c,q-c)*70;e.hopAmp=.6}
     ripples.push({x:V.x+V.size/2,y:V.y+V.size/2,t:now,color:"#ffd23f"});dirty=true}
 };
-/* Found-word letters sit on the word's colour. They turn white with a thin outline in a deep shade of that colour,
-   or, on very pale colours, a deep shade of the colour itself, never flat black. A theme's own found_letter wins if it reads well. */
+/* Found-word letters sit on the word's colour. They always turn white with an outline in a deep shade of that
+   colour, so they read on any theme and never go dark (themes' found_letter is not used for this). */
 const FOUND_ALPHA={bubble:.78,neon:.44,pixel:.82,confetti:.78,wave:.78};
 function rgbOf(c){c=String(c||"").trim();let m=c.match(/^#([0-9a-f]{3,8})$/i);
   if(m){let h=m[1];if(h.length<6)h=[...h.slice(0,3)].map(x=>x+x).join("");const v=parseInt(h.slice(0,6),16);return [v>>16,v>>8&255,v&255]}
@@ -1159,12 +1187,9 @@ const lum=([r,g,b])=>{const f=v=>(v/=255)<=.03928?v/12.92:Math.pow((v+.055)/1.05
 const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const inkCache={};
 function foundInk(col,alpha,t){const k=col+"|"+alpha+"|"+t.base+"|"+t.found;if(inkCache[k])return inkCache[k];
-  const c=rgbOf(col),b=rgbOf(t.base)||[27,17,69];if(!c)return inkCache[k]={fill:t.found};
-  const bg=c.map((v,i)=>v*alpha+b[i]*(1-alpha)),own=rgbOf(t.found);
-  if(own&&contrast(own,bg)>=4.5&&TT&&TT.found!==TH.dark.found)return inkCache[k]={fill:t.found};
-  const deep=bg.map((v,i)=>Math.round(v*.28+[27,17,69][i]*.72)),rgb=a=>`rgb(${a.join(",")})`;
-  if(contrast([255,255,255],bg)>=1.9)return inkCache[k]={fill:"#ffffff",stroke:rgb(bg.map((v,i)=>Math.round(v*.45+[27,17,69][i]*.55)))};
-  return inkCache[k]={fill:rgb(deep)}}
+  const c=rgbOf(col),b=rgbOf(t.base)||[27,17,69];if(!c)return inkCache[k]={fill:"#ffffff",stroke:"#1b1145"};
+  const bg=c.map((v,i)=>v*alpha+b[i]*(1-alpha)),k2=lum(bg)>.5?.3:.45;
+  return inkCache[k]={fill:"#ffffff",stroke:`rgb(${bg.map((v,i)=>Math.round(v*k2+[27,17,69][i]*(1-k2))).join(",")})`}}
 // 3D letters: a short stack of darker copies under each letter, like a chunky extruded toy
 let letters3d=false;try{letters3d=localStorage.getItem("wikiwords-3d")==="on"}catch(e){}
 const shadeCache={};
@@ -1225,7 +1250,8 @@ function frame(now){
     else if(effect==="wave")capsule(line[0],line.at(-1),c*.8,t.sel.replace(/[\d.]+\)$/,".25)"));
     else capsule(line[0],line.at(-1),c*.8,t.sel)}
   // letters
-  const foundCells=new Map(),fa=FOUND_ALPHA[effect]||.78;for(const p of S.placed)if(S.found.includes(p.w)){const ink=foundInk(pc(p),fa,t);p.cells.forEach(x=>foundCells.set(x,ink))}
+  const foundCells=new Map(),fa=FOUND_ALPHA[effect]||.78;const spInk={fill:"#ffffff",stroke:"#2a1260"},spSet=typeof specialWords==="function"?specialWords():new Set();
+  for(const p of S.placed)if(S.found.includes(p.w)){const ink=spSet.has(p.w)?spInk:foundInk(pc(p),fa,t);p.cells.forEach(x=>foundCells.set(x,ink))}
   ctx.textAlign="center";ctx.textBaseline="middle";
   for(const e of ents){if(now<e.delay)continue;
     const fi=foundCells.get(e.i);let s=e.s,dy=0,col=fi?fi.fill:t.ink,stroke=fi&&fi.stroke;
@@ -1361,8 +1387,28 @@ $("zIn").onclick=zoomIn;$("zOut").onclick=zoomOut;$("zFit").onclick=zoomFit;$("z
 // phones: the action tiles move into the footer so the bottom is one docked bar
 {const acts=$("actions"),home=acts.parentNode,next=acts.nextSibling,foot=document.querySelector(".foot"),mq=matchMedia("(max-aspect-ratio:1/1),(max-width:700px)");
   const topic=$("topic"),tHome=topic.parentNode,tNext=topic.nextSibling,words=document.querySelector(".words");
-  const dock=()=>{if(mq.matches){if(acts.parentNode!==foot)foot.prepend(acts);if(topic.parentNode!==words)words.prepend(topic)}
-    else{if(acts.parentNode!==home)home.insertBefore(acts,next);if(topic.parentNode!==tHome)tHome.insertBefore(topic,tNext)}requestAnimationFrame(layoutBoard)};
+  const wHome=words.parentNode,wMark=document.createComment("words");wHome.insertBefore(wMark,words);
+  const cnt=$("countPill"),cHome=cnt.parentNode,cMark=document.createComment("count");cHome.insertBefore(cMark,cnt);
+  const dock=()=>{if(mq.matches){if(acts.parentNode!==foot)foot.prepend(acts);if(words.parentNode!==foot)foot.prepend(words);if(topic.parentNode!==words)$("sheetTab").after(topic);if(cnt.parentNode!==$("sheetTab"))$("sheetTab").querySelector(".tabrow b").after(cnt)}
+    else{if(acts.parentNode!==home)home.insertBefore(acts,next);if(words.parentNode!==wHome)wHome.insertBefore(words,wMark.nextSibling);if(topic.parentNode!==tHome)tHome.insertBefore(topic,tNext);if(cnt.parentNode!==cHome)cHome.insertBefore(cnt,cMark.nextSibling);setSheet(false)}requestAnimationFrame(layoutBoard)};
+  // the sheet: tap the tab to toggle, or drag the tab / the chip row up and down; it snaps open or closed
+  const peek=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--peek"))||84,full=()=>Math.min(innerHeight*.62,innerHeight-120);
+  window.setSheet=open=>{document.body.classList.toggle("sheet-open",open);$("sheetTab").setAttribute("aria-expanded",open);$("sheetTab").setAttribute("aria-label",open?"Hide words":"Show all words");words.style.height="";if(!open)$("wl").scrollTop=0};
+  let sd=null;
+  words.addEventListener("pointerdown",e=>{if(!mq.matches||e.button>0)return;const onTab=e.target.closest("#sheetTab");
+    if(!onTab&&document.body.classList.contains("sheet-open")&&e.target.closest("#wl"))return; // the open list scrolls
+    sd={id:e.pointerId,y:e.clientY,x:e.clientX,h:words.getBoundingClientRect().height,t:performance.now(),moved:false,tab:!!onTab,vy:0,ly:e.clientY,lt:performance.now()};
+    if(onTab){e.preventDefault();try{onTab.setPointerCapture(e.pointerId)}catch(_){}}});
+  words.addEventListener("pointermove",e=>{if(!sd||e.pointerId!==sd.id)return;const dy=e.clientY-sd.y,dx=e.clientX-sd.x;
+    if(!sd.moved){if(Math.abs(dy)<8||(!sd.tab&&Math.abs(dx)>Math.abs(dy)))return;sd.moved=true;words.classList.add("dragging");try{words.setPointerCapture(e.pointerId)}catch(_){}}
+    const now=performance.now();sd.vy=(e.clientY-sd.ly)/Math.max(1,now-sd.lt);sd.ly=e.clientY;sd.lt=now;
+    words.style.height=Math.max(peek(),Math.min(full(),sd.h-dy))+"px"});
+  const sEnd=e=>{if(!sd||e.pointerId!==sd.id)return;const d=sd;sd=null;words.classList.remove("dragging");
+    if(!d.moved){if(d.tab&&e.type==="pointerup")setSheet(!document.body.classList.contains("sheet-open"));return}
+    const h=words.getBoundingClientRect().height,mid=(peek()+full())/2;setSheet(d.vy<-.35?true:d.vy>.35?false:h>mid)};
+  words.addEventListener("pointerup",sEnd);words.addEventListener("pointercancel",sEnd);
+  document.addEventListener("pointerdown",e=>{if(document.body.classList.contains("sheet-open")&&!e.target.closest(".foot"))setSheet(false)},true);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("sheet-open"))setSheet(false)});
   mq.addEventListener?mq.addEventListener("change",dock):mq.addListener(dock);dock()}
 zoomUI();window.WikiWords.view=()=>({B:{...B},V:{...V},Z,ZC:[...ZC]});
 
