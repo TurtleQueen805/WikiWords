@@ -1854,8 +1854,54 @@ class FbConn extends Emitter{
     this._closed()}
 }
 
+/* Cloudflare rooms (rooms/ in the repo): one Durable Object per room over a WebSocket.
+   This is the main way to play together; Firebase and PeerJS below are older fallbacks. */
+// ▼▼▼ The rooms server address, printed by the "Rooms server" deploy workflow ▼▼▼
+const ROOMS_URL=null;
+// ▲▲▲
+const roomsUrl=()=>window.__ROOMS_URL||ROOMS_URL;
+const CF_OK='{"ok":true}';
+class CfPeer extends Emitter{
+  constructor(id){super();this.destroyed=false;this.conns=new Map();
+    if(id){this.code=id.slice(MP_PREFIX.length);this._host(id)}else{this.id="guest";setTimeout(()=>this.emit("open",this.id),0)}}
+  _ws(code,role){return new WebSocket(roomsUrl().replace(/\/$/,"")+"/room/"+code+"?role="+role)}
+  _ping(ws){return setInterval(()=>{if(ws.readyState===1)ws.send("ping")},25000)}
+  _host(id){let ws;try{ws=this.ws=this._ws(this.code,"host")}catch(e){setTimeout(()=>this.emit("error",{type:"network"}),0);return}
+    ws.onmessage=e=>{if(e.data==="pong")return;if(e.data===CF_OK){this.id=id;this.pinger=this._ping(ws);this.emit("open",id);return}
+      let o;try{o=JSON.parse(e.data)}catch(x){return}
+      if(o&&typeof o.left==="string"){const c=this.conns.get(o.left);if(c)c._closed();return}
+      if(!o||typeof o.from!=="string"||typeof o.d!=="string")return;let m;try{m=JSON.parse(o.d)}catch(x){return}
+      let c=this.conns.get(o.from);
+      if(!c){if(!m||m.t!=="hello")return;c=new CfConn(this,o.from,true);this.conns.set(o.from,c);this.emit("connection",c)}
+      c.emit("data",m)};
+    ws.onclose=e=>{clearInterval(this.pinger);if(this.id!==id){this.emit("error",{type:e.code===4409?"unavailable-id":"network"});return}
+      if(!this.destroyed)for(const c of [...this.conns.values()])c._closed()}}
+  connect(hostId){const c=new CfConn(this,hostId,false);c._join(hostId.slice(MP_PREFIX.length));return c}
+  reconnect(){}
+  destroy(){if(this.destroyed)return;this.destroyed=true;clearInterval(this.pinger);for(const c of [...this.conns.values()])c.close();try{this.ws&&this.ws.close(1000)}catch(e){}}
+}
+class CfConn extends Emitter{
+  constructor(p,peerId,hostSide){super();this.p=p;this.peer=peerId;this.host=hostSide;this.open=hostSide;this.done=false}
+  send(m){if(!this.open)return;const d=JSON.stringify(m);
+    if(this.host){if(this.p.ws&&this.p.ws.readyState===1)this.p.ws.send(JSON.stringify({to:this.peer,d}))}
+    else if(this.ws&&this.ws.readyState===1)this.ws.send(d)}
+  _join(code){let ws;try{ws=this.ws=this.p._ws(code,"guest")}catch(e){setTimeout(()=>this.p.emit("error",{type:"network"}),0);return}
+    ws.onmessage=e=>{if(e.data==="pong")return;
+      if(!this.open){if(e.data===CF_OK){this.open=true;this.pinger=this.p._ping(ws);this.emit("open")}return}
+      let m;try{m=JSON.parse(e.data)}catch(x){return}this.emit("data",m)};
+    ws.onclose=e=>{clearInterval(this.pinger);
+      if(!this.open&&!this.done){this.done=true;this.p.emit("error",{type:e.code===4404?"peer-unavailable":e.code===4403?"full":"network"});return}
+      this._closed()}}
+  _closed(){if(this.done)return;this.done=true;this.open=false;clearInterval(this.pinger);this.emit("close")}
+  close(){if(this.done)return;
+    if(this.host){try{this.p.ws.send(JSON.stringify({to:this.peer,kick:1}))}catch(e){}this.p.conns.delete(this.peer)}
+    else try{this.ws.close(1000)}catch(e){}
+    this._closed()}
+}
+
 let peerLib=null;
 function loadPeer(){
+  if(roomsUrl())return Promise.resolve(CfPeer);
   if(fbConfig())return Promise.resolve(FbPeer);
   if(window.Peer)return Promise.resolve(window.Peer);
   return peerLib||(peerLib=new Promise((res,rej)=>{const s=document.createElement("script");s.src=PEER_SRC;s.integrity=PEER_SRI;s.crossOrigin="anonymous";
@@ -1869,7 +1915,7 @@ const mpErr=e=>e&&e.message==="lib"?"Couldn't load the multiplayer part. Check y
   e&&e.type==="peer-unavailable"?"No room with that code. Check the letters with your friend.":
   e&&e.type==="full"?`That room is full (${MP_MAX} players max).`:
   e&&e.type==="fb"&&/operation-not-allowed|admin-restricted/.test(e.code||"")?"Multiplayer isn't switched on yet (anonymous sign-in is off in Firebase).":
-  fbConfig()?"Couldn't reach the game server. Check your internet and try again.":
+  roomsUrl()||fbConfig()?"Couldn't reach the game server. Check your internet and try again.":
   "Couldn't connect. Some school or work Wi-Fi blocks this, so try another network.";
 
 /* ----- host ----- */

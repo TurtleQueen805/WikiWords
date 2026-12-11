@@ -1,0 +1,19 @@
+# WikiWords rooms server: one Durable Object per room, over WebSockets.
+# Deployed by .github/workflows/rooms.yml with `wrangler deploy`.
+name = "wikiwords-rooms"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# Pages that may open a room (comma separated). Others get a 403.
+ALLOWED_ORIGINS = "https://turtlequeen805.github.io,http://localhost:8000,http://127.0.0.1:8000"
+MAX_PLAYERS = "20"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
