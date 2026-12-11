@@ -9,17 +9,29 @@ import { setSheet, ui } from "../../state/ui.svelte";
 export function installKeys() {
   // a holo card is up: Escape or Enter collects it, before anything else sees the key
   const cardKeys = (e: KeyboardEvent) => {
-    if (ui.cardOpen && !card.leaving && (e.key === "Escape" || e.key === "Enter")) { e.preventDefault(); closeCard(); }
+    if (ui.cardOpen && !card.leaving && (e.key === "Escape" || e.key === "Enter")) {
+      e.preventDefault();
+      closeCard();
+    }
   };
   // Downloads sits on top of the New puzzle screen, so Escape closes only Downloads
   const dlKeys = (e: KeyboardEvent) => {
-    if (e.key === "Escape" && ui.dlOpen) { e.stopImmediatePropagation(); ui.dlOpen = false; }
+    if (e.key === "Escape" && ui.dlOpen) {
+      e.stopImmediatePropagation();
+      ui.dlOpen = false;
+    }
   };
   const escape = (e: KeyboardEvent) => {
     if (e.key !== "Escape") return;
     if (ui.sheetOpen) setSheet(false);
-    if (ui.mpOpen) { closeMp(); return; }
-    if (ui.resOpen) { ui.resOpen = false; return; }
+    if (ui.mpOpen) {
+      closeMp();
+      return;
+    }
+    if (ui.resOpen) {
+      ui.resOpen = false;
+      return;
+    }
     if (ui.learnOpen) closeFacts();
     if (ui.winOpen) ui.winOpen = false;
     else if (ui.setupOpen) closeSetup();

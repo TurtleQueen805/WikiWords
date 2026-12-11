@@ -4,7 +4,12 @@ import { bp, c, space } from "../../styles/tokens.stylex";
 
 export const card = stylex.create({
   card: {
-    backgroundColor: c.panel, borderWidth: 1.5, borderStyle: "solid", borderColor: c.line, borderRadius: space.radius,
-    padding: { default: 14, [bp.mobile]: 10 }, backdropFilter: "blur(6px)",
+    backgroundColor: c.panel,
+    borderWidth: 1.5,
+    borderStyle: "solid",
+    borderColor: c.line,
+    borderRadius: space.radius,
+    padding: { default: 14, [bp.mobile]: 10 },
+    backdropFilter: "blur(6px)",
   },
 });

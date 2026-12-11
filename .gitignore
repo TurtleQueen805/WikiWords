@@ -7,3 +7,4 @@ node_modules/
 site/.dev.vars
 app/build/
 app/.svelte-kit/
+osv-scanner.toml

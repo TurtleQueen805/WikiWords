@@ -29,20 +29,32 @@ export const DRAWER_MQ = "(max-width:1099px)";
 
 let toastT: ReturnType<typeof setTimeout> | undefined;
 export function toast(t: string) {
-  ui.toastText = t; ui.toastOn = true;
-  clearTimeout(toastT); toastT = setTimeout(() => (ui.toastOn = false), 1300);
+  ui.toastText = t;
+  ui.toastOn = true;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => (ui.toastOn = false), 1300);
 }
 
-export function setSheet(open: boolean) { ui.sheetOpen = open; ui.sheetTick++; }
+export function setSheet(open: boolean) {
+  ui.sheetOpen = open;
+  ui.sheetTick++;
+}
 
 /** any full-screen dialog (or the holo card) is up */
 export const modalOpen = () => ui.setupOpen || ui.mpOpen || ui.resOpen || ui.winOpen || ui.dlOpen || ui.cardOpen;
 
 /** Keep ui.mobile / ui.drawer / ui.online in step with the window. */
 export function watchWindow() {
-  const m = matchMedia(MOBILE_MQ), d = matchMedia(DRAWER_MQ);
-  const sync = () => { ui.mobile = m.matches; ui.drawer = d.matches; if (!ui.mobile) ui.sheetOpen = false; };
-  sync(); m.addEventListener("change", sync); d.addEventListener("change", sync);
+  const m = matchMedia(MOBILE_MQ),
+    d = matchMedia(DRAWER_MQ);
+  const sync = () => {
+    ui.mobile = m.matches;
+    ui.drawer = d.matches;
+    if (!ui.mobile) ui.sheetOpen = false;
+  };
+  sync();
+  m.addEventListener("change", sync);
+  d.addEventListener("change", sync);
   ui.online = navigator.onLine;
   addEventListener("online", () => (ui.online = true));
   addEventListener("offline", () => (ui.online = false));

@@ -5,7 +5,15 @@
 
   const s = stylex.create({
     box: { display: "flex", flexDirection: "column", gap: 6 },
-    row: { display: "grid", gridTemplateColumns: "auto 1fr auto", alignItems: "center", gap: 8, fontWeight: 800, fontSize: 13, color: c.mute },
+    row: {
+      display: "grid",
+      gridTemplateColumns: "auto 1fr auto",
+      alignItems: "center",
+      gap: 8,
+      fontWeight: 800,
+      fontSize: 13,
+      color: c.mute,
+    },
     mine: { color: c.text },
     big: { fontSize: 17 },
     bar: { height: 10 },

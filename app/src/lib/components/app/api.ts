@@ -11,8 +11,17 @@ import { extract, makeInfo } from "../../words";
 
 export function exposeApi() {
   window.WikiWords = {
-    get state() { return game; },
-    build, markFound, onFound, cfg, extract, makeInfo, fetchWiki, view,
+    get state() {
+      return game;
+    },
+    build,
+    markFound,
+    onFound,
+    cfg,
+    extract,
+    makeInfo,
+    fetchWiki,
+    view,
     isSpecial: (w: string) => isSpecial(norm(w)),
     showCard: (p: Placed) => showCard(p),
   };

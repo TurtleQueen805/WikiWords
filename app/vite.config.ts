@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -12,24 +13,33 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
    validator the pull request check runs), then bundled as `virtual:themes`. A build fails if
    any theme fails the check. `pnpm dev` without Python/PyYAML just runs with no themes. */
 function themes(): Plugin {
-  const id = "virtual:themes", resolved = "\0" + id;
+  const id = "virtual:themes",
+    resolved = "\0" + id;
   let building = false;
   return {
     name: "wikiwords-themes",
-    configResolved(c) { building = c.command === "build"; },
-    resolveId(x) { return x === id ? resolved : undefined; },
+    configResolved(c) {
+      building = c.command === "build";
+    },
+    resolveId(x) {
+      return x === id ? resolved : undefined;
+    },
     load(x) {
       if (x !== resolved) return;
       const py = process.env.THEMES_PYTHON || "python3";
       for (const f of themeFiles()) this.addWatchFile(f);
       try {
-        const json = execFileSync(py, ["tools/themes.py", "json"], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+        const json = execFileSync(py, ["tools/themes.py", "json"], {
+          cwd: ROOT,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+        });
         JSON.parse(json);
         return `export default ${json};`;
       } catch (e) {
         const err = e as { stdout?: string; stderr?: string; message: string };
         const why = [err.stdout, err.stderr].filter(Boolean).join("\n") || err.message;
-        if (building) throw new Error("Themes failed the check (python3 tools/themes.py check):\n" + why);
+        if (building) throw new Error("Themes failed the check (python3 tools/themes.py check):\n" + why, { cause: e });
         this.warn("Running without themes: " + why.split("\n")[0]);
         return "export default [];";
       }
@@ -37,8 +47,14 @@ function themes(): Plugin {
   };
 }
 function themeFiles(): string[] {
-  try { return readdirSync(ROOT + "themes").filter(f => f.endsWith(".yaml")).map(f => ROOT + "themes/" + f); }
-  catch { return []; }
+  try {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed folder in this repo
+    return readdirSync(ROOT + "themes")
+      .filter(f => f.endsWith(".yaml"))
+      .map(f => ROOT + "themes/" + f);
+  } catch {
+    return [];
+  }
 }
 
 // The rooms server isn't part of `vite dev`. Run the two Workers with wrangler (see site/README.md)
@@ -46,6 +62,8 @@ function themeFiles(): string[] {
 const WORKER = process.env.WORKER_URL || "http://localhost:8787";
 
 export default defineConfig({
+  // unit tests (pnpm test): plain logic, no browser
+  test: { include: ["tests/unit/**/*.test.ts"], environment: "node" },
   plugins: [
     sveltekit({
       // a static site: build/ is what the front door Worker (site/) serves

@@ -21,7 +21,23 @@
 
 <div {...stylex.attrs(panel.box)}>
   <Label xstyle={panel.lab}>Host a room</Label>
-  <Segmented id="mpModes" label="Game mode" options={MODES} value={room.mode} onpick={v => (room.mode = v)} dataKey="m" />
-  <Segmented id="mpNames" label="Player names" options={NAMES} value={room.names} onpick={v => (room.names = v)} dataKey="n" />
-  <Button id="mpHost" variant="go" bind:el disabled={room.hosting} onclick={hostRoom} xstyle={panel.btn}>Make a room</Button>
+  <Segmented
+    id="mpModes"
+    label="Game mode"
+    options={MODES}
+    value={room.mode}
+    onpick={v => (room.mode = v)}
+    dataKey="m"
+  />
+  <Segmented
+    id="mpNames"
+    label="Player names"
+    options={NAMES}
+    value={room.names}
+    onpick={v => (room.names = v)}
+    dataKey="n"
+  />
+  <Button id="mpHost" variant="go" bind:el disabled={room.hosting} onclick={hostRoom} xstyle={panel.btn}>
+    Make a room
+  </Button>
 </div>

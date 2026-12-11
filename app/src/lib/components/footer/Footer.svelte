@@ -7,16 +7,37 @@
   const sheet = "var(--th-foot, color-mix(in srgb, var(--bg) 55%, transparent))";
   const s = stylex.create({
     foot: {
-      position: "relative", zIndex: 1, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "4px 14px",
-      paddingTop: 6, paddingInline: 12, paddingBottom: { default: 8, [bp.standalone]: "calc(6px + env(safe-area-inset-bottom))" },
-      fontSize: 12.5, color: c.mute, textAlign: "center", backgroundColor: c.glass,
-      backdropFilter: "blur(12px) saturate(1.2)", WebkitBackdropFilter: "blur(12px) saturate(1.2)",
+      position: "relative",
+      zIndex: 1,
+      display: "flex",
+      flexWrap: "wrap",
+      alignItems: "center",
+      justifyContent: "center",
+      rowGap: "4px",
+      columnGap: "14px",
+      paddingTop: 6,
+      paddingInline: 12,
+      paddingBottom: { default: 8, [bp.standalone]: "calc(6px + env(safe-area-inset-bottom))" },
+      fontSize: 12.5,
+      color: c.mute,
+      textAlign: "center",
+      backgroundColor: c.glass,
+      backdropFilter: "blur(12px) saturate(1.2)",
+      WebkitBackdropFilter: "blur(12px) saturate(1.2)",
     },
     themed: { backgroundColor: c.footBg, color: c.footText },
     docked: {
-      fontSize: 10.5, lineHeight: 1.35, paddingTop: 8, paddingInline: 10, paddingBottom: 6, gap: "1px 8px",
-      backgroundImage: `linear-gradient(${sheet}, ${sheet})`, backgroundColor: c.glass,
-      backdropFilter: "blur(22px) saturate(1.3)", WebkitBackdropFilter: "blur(22px) saturate(1.3)",
+      fontSize: 10.5,
+      lineHeight: 1.35,
+      paddingTop: 8,
+      paddingInline: 10,
+      paddingBottom: 6,
+      rowGap: "1px",
+      columnGap: "8px",
+      backgroundImage: `linear-gradient(${sheet}, ${sheet})`,
+      backgroundColor: c.glass,
+      backdropFilter: "blur(22px) saturate(1.3)",
+      WebkitBackdropFilter: "blur(22px) saturate(1.3)",
     },
     ver: { opacity: 0.6 },
     hidden: { display: "none" },
@@ -37,7 +58,11 @@
   const themed = $derived(!!theme.active);
 </script>
 
-<footer bind:this={el} data-foot {...stylex.attrs(s.foot, themed && s.themed, ui.mobile && s.docked, ui.big && s.hidden)}>
+<footer
+  bind:this={el}
+  data-foot
+  {...stylex.attrs(s.foot, themed && s.themed, ui.mobile && s.docked, ui.big && s.hidden)}
+>
   {#if ui.mobile}<WordsCard /><ActionBar docked />{/if}
   <Credits {themed} />
   {#if !ui.mobile && version.label}<span id="ver" {...stylex.attrs(s.ver)}>{version.label}</span>{/if}

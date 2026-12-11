@@ -4,7 +4,15 @@
   import * as stylex from "@stylexjs/stylex";
   import { bp } from "../../styles/tokens.stylex";
 
-  const s = stylex.create({ side: { display: "flex", flexDirection: "column", gap: { default: 12, [bp.mobile]: 8 }, minHeight: 0, touchAction: "none" } });
+  const s = stylex.create({
+    side: {
+      display: "flex",
+      flexDirection: "column",
+      gap: { default: 12, [bp.mobile]: 8 },
+      minHeight: 0,
+      touchAction: "none",
+    },
+  });
 </script>
 
 <script lang="ts">

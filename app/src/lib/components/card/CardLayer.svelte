@@ -6,28 +6,73 @@
   const fadeIn = stylex.keyframes({ from: { opacity: 0 } });
   const fadeOut = stylex.keyframes({ to: { opacity: 0 } });
   const cardIn = stylex.keyframes({
-    "0%": { transform: "translateX(-120vw) rotate(-18deg) scale(.7)" }, "60%": { transform: "translateX(4vw) rotate(4deg) scale(1.04)" }, "100%": { transform: "none" },
+    "0%": { transform: "translateX(-120vw) rotate(-18deg) scale(.7)" },
+    "60%": { transform: "translateX(4vw) rotate(4deg) scale(1.04)" },
+    "100%": { transform: "none" },
   });
-  const floaty = stylex.keyframes({ "0%, 100%": { transform: "translateY(0) rotate(-1deg)" }, "50%": { transform: "translateY(-12px) rotate(1.2deg)" } });
+  const floaty = stylex.keyframes({
+    "0%, 100%": { transform: "translateY(0) rotate(-1deg)" },
+    "50%": { transform: "translateY(-12px) rotate(1.2deg)" },
+  });
   const cardOut = stylex.keyframes({ to: { transform: "translateX(120vw) rotate(14deg) scale(.6)" } });
   const btnIn = stylex.keyframes({ to: { opacity: 1 } });
   const s = stylex.create({
     layer: {
-      position: "fixed", inset: 0, zIndex: 70, display: "grid", placeItems: "center", animationName: fadeIn, animationDuration: ".25s", animationTimingFunction: "ease-out",
+      position: "fixed",
+      inset: 0,
+      zIndex: 70,
+      display: "grid",
+      placeItems: "center",
+      animationName: fadeIn,
+      animationDuration: ".25s",
+      animationTimingFunction: "ease-out",
       backgroundImage: "radial-gradient(circle at 50% 50%, rgba(20,10,60,.35), rgba(8,4,24,.82))",
     },
-    out: { animationName: fadeOut, animationDuration: ".35s", animationTimingFunction: "ease-in", animationFillMode: "forwards" },
-    speed: { position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" },
-    stage: { position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 18, perspective: 1000 },
-    wrap: {
-      width: "min(300px, 74vw, calc((100dvh - 140px) * .716))", aspectRatio: "63/88",
-      animationName: { default: cardIn, [bp.reduced]: "none" }, animationDuration: "1s", animationTimingFunction: "cubic-bezier(.2,.9,.25,1.12)", animationFillMode: "both",
+    out: {
+      animationName: fadeOut,
+      animationDuration: ".35s",
+      animationTimingFunction: "ease-in",
+      animationFillMode: "forwards",
     },
-    floating: { animationName: { default: floaty, [bp.reduced]: "none" }, animationDuration: "5.5s", animationTimingFunction: "ease-in-out", animationIterationCount: "infinite" },
-    leaving: { animationName: cardOut, animationDuration: ".35s", animationTimingFunction: "ease-in", animationFillMode: "forwards" },
+    speed: { position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" },
+    stage: {
+      position: "relative",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: 18,
+      perspective: 1000,
+    },
+    wrap: {
+      width: "min(300px, 74vw, calc((100dvh - 140px) * .716))",
+      aspectRatio: "63/88",
+      animationName: { default: cardIn, [bp.reduced]: "none" },
+      animationDuration: "1s",
+      animationTimingFunction: "cubic-bezier(.2,.9,.25,1.12)",
+      animationFillMode: "both",
+    },
+    floating: {
+      animationName: { default: floaty, [bp.reduced]: "none" },
+      animationDuration: "5.5s",
+      animationTimingFunction: "ease-in-out",
+      animationIterationCount: "infinite",
+    },
+    leaving: {
+      animationName: cardOut,
+      animationDuration: ".35s",
+      animationTimingFunction: "ease-in",
+      animationFillMode: "forwards",
+    },
     ok: {
-      height: 48, paddingInline: 26, fontSize: 17, opacity: { default: 0, [bp.reduced]: 1 },
-      animationName: btnIn, animationDuration: ".4s", animationTimingFunction: "ease-out", animationDelay: ".9s", animationFillMode: "forwards",
+      height: 48,
+      paddingInline: 26,
+      fontSize: 17,
+      opacity: { default: 0, [bp.reduced]: 1 },
+      animationName: btnIn,
+      animationDuration: ".4s",
+      animationTimingFunction: "ease-out",
+      animationDelay: ".9s",
+      animationFillMode: "forwards",
     },
   });
 </script>
@@ -38,18 +83,34 @@
   import HoloCard from "./HoloCard.svelte";
   import { holoLight, speedLines } from "./motion";
 
-  let layer: HTMLElement, speed: HTMLCanvasElement, tcg = $state<HTMLElement>(), ok = $state<HTMLButtonElement>();
+  let layer: HTMLElement,
+    speed: HTMLCanvasElement,
+    tcg = $state<HTMLElement>(),
+    ok = $state<HTMLButtonElement>();
   let floating = $state(false);
   $effect(() => {
-    void card.seq; floating = false; speedLines(speed);
-    const f = setTimeout(() => (floating = true), 1000), k = setTimeout(() => ok?.focus({ preventScroll: true }), 950);
+    void card.seq;
+    floating = false;
+    speedLines(speed);
+    const f = setTimeout(() => (floating = true), 1000),
+      k = setTimeout(() => ok?.focus({ preventScroll: true }), 950);
     const stop = tcg ? holoLight(layer, tcg) : undefined;
-    return () => { clearTimeout(f); clearTimeout(k); stop?.(); };
+    return () => {
+      clearTimeout(f);
+      clearTimeout(k);
+      stop?.();
+    };
   });
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Escape and Enter collect the card; see keys.ts) -->
-<div id="cardLayer" bind:this={layer} onclick={e => { if (e.target === e.currentTarget) closeCard(); }} {...stylex.attrs(s.layer, card.leaving && s.out)}>
+<div
+  id="cardLayer"
+  bind:this={layer}
+  onclick={e => {
+    if (e.target === e.currentTarget) closeCard();
+  }}
+  {...stylex.attrs(s.layer, card.leaving && s.out)}
+>
   <canvas bind:this={speed} aria-hidden="true" {...stylex.attrs(s.speed)}></canvas>
   <div role="dialog" aria-modal="true" aria-labelledby="tcgName" {...stylex.attrs(s.stage)}>
     <div {...stylex.attrs(s.wrap, floating && s.floating, card.leaving && s.leaving)}>

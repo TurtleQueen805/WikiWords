@@ -17,13 +17,27 @@
 </script>
 
 <Label>Find a topic</Label>
-<SearchForm id="dlQ" bind:value={q} placeholder="Search Wikipedia" label="Search Wikipedia" button="Search" enterkeyhint="search" onsubmit={() => searchDl(q)} />
+<SearchForm
+  id="dlQ"
+  bind:value={q}
+  placeholder="Search Wikipedia"
+  label="Search Wikipedia"
+  button="Search"
+  enterkeyhint="search"
+  onsubmit={() => searchDl(q)}
+/>
 <ul id="dlRes" {...stylex.attrs(list.ul, s.res)}>
   {#if dl.searching === "busy"}<li {...stylex.attrs(list.empty)}>Searching…</li>
   {:else if dl.searching === "error"}<li {...stylex.attrs(list.empty)}>Couldn't reach Wikipedia.</li>
   {:else if dl.results.length}
     {#each dl.results as r (r.title)}
-      <ResultRow title={r.title} snippet={r.snippet || ""} saved={dl.have.has(libKey(r.title))} checked={dl.picked.has(r.title)} onchange={on => togglePick(r.title, on)} />
+      <ResultRow
+        title={r.title}
+        snippet={r.snippet || ""}
+        saved={dl.have.has(libKey(r.title))}
+        checked={dl.picked.has(r.title)}
+        onchange={on => togglePick(r.title, on)}
+      />
     {/each}
   {:else if q && dl.searched}<li {...stylex.attrs(list.empty)}>No results.</li>{/if}
 </ul>

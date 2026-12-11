@@ -24,8 +24,13 @@
   const mine = $derived(mpMe()?.team);
   const close = () => (ui.resOpen = false);
   const sub = $derived(
-    r.winner === "tie" ? "Both teams won the same number of scores." :
-    mine ? (mine === r.winner ? "Your team won the round. Great teamwork!" : "So close! Your team will get them next round.") : "",
+    r.winner === "tie"
+      ? "Both teams won the same number of scores."
+      : mine
+        ? mine === r.winner
+          ? "Your team won the round. Great teamwork!"
+          : "So close! Your team will get them next round."
+        : "",
   );
 </script>
 
@@ -35,13 +40,21 @@
   <ModalText id="resSub">{sub}</ModalText>
   <ResultsTable {r} {mine} />
   <ul {...stylex.attrs(s.defs)}>
-    <li><b {...stylex.attrs(s.b)}>Finds per minute</b> = words the team found ÷ minutes played ÷ players on the team, so a bigger team doesn't win just by being bigger.</li>
-    <li><b {...stylex.attrs(s.b)}>Accuracy</b> = correct selections ÷ all selections. Dragging over letters that aren't a word, or a word your team already found, counts as a miss.</li>
+    <li>
+      <b {...stylex.attrs(s.b)}>Finds per minute</b> = words the team found ÷ minutes played ÷ players on the team, so a bigger
+      team doesn't win just by being bigger.
+    </li>
+    <li>
+      <b {...stylex.attrs(s.b)}>Accuracy</b> = correct selections ÷ all selections. Dragging over letters that aren't a word,
+      or a word your team already found, counts as a miss.
+    </li>
     <li><b {...stylex.attrs(s.b)}>Speed</b> = time to find every word. A team that didn't finish loses this one.</li>
   </ul>
   <ModalText xstyle={s.note}>The team that wins 2 of the 3 scores wins the round.</ModalText>
   <div {...stylex.attrs(s.row)}>
-    {#if room.mp?.role === "host"}<Button id="resAgain" variant="pink" onclick={newRound}>⚔️ New round, new teams</Button>{/if}
+    {#if room.mp?.role === "host"}<Button id="resAgain" variant="pink" onclick={newRound}>
+        ⚔️ New round, new teams
+      </Button>{/if}
     <Button id="resOk" onclick={close}>Close</Button>
   </div>
 </Modal>

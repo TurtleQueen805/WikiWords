@@ -21,5 +21,7 @@
 </script>
 
 <Pill id="countPill" title="Words found" xstyle={[themed && !inTab && hdr.themed, hdr.pillTiny, inTab && s.tab]}>
-  <i {...stylex.attrs(s.i)}><Icon name="star" xstyle={s.ico} /></i><span id="count">{game.found.length}/{game.placed.length}</span>
+  <i {...stylex.attrs(s.i)}><Icon name="star" xstyle={s.ico} /></i><span id="count">
+    {game.found.length}/{game.placed.length}
+  </span>
 </Pill>

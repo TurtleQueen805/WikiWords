@@ -3,7 +3,18 @@
   import * as stylex from "@stylexjs/stylex";
 
   const s = stylex.create({
-    off: { marginTop: -4, marginBottom: 10, marginInline: 0, paddingBlock: 10, paddingInline: 12, borderRadius: 12, backgroundColor: "rgba(61,224,255,.14)", color: "#c9f6ff", fontWeight: 600, fontSize: 14 },
+    off: {
+      marginTop: -4,
+      marginBottom: 10,
+      marginInline: 0,
+      paddingBlock: 10,
+      paddingInline: 12,
+      borderRadius: 12,
+      backgroundColor: "rgba(61,224,255,.14)",
+      color: "#c9f6ff",
+      fontWeight: 600,
+      fontSize: 14,
+    },
   });
 </script>
 
@@ -22,5 +33,7 @@
     {#each SAMPLES as t (t)}<Chip onclick={() => pickSample(t)}>{t}</Chip>{/each}
   </div>
 {:else}
-  <div id="offNote" {...stylex.attrs(s.off)}>📴 You're offline. Pick a topic you've played before or a starter puzzle.</div>
+  <div id="offNote" {...stylex.attrs(s.off)}>
+    📴 You're offline. Pick a topic you've played before or a starter puzzle.
+  </div>
 {/if}

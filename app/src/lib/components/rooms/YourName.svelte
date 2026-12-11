@@ -9,7 +9,16 @@
     real: { display: "flex", flexDirection: "column", gap: 6, marginTop: 10 },
     label: { fontSize: 13, fontWeight: 700, color: c.mute },
     note: { fontWeight: 400 },
-    input: { height: 42, borderRadius: 12, borderWidth: 2, borderStyle: "solid", borderColor: "rgba(255,255,255,.2)", backgroundColor: "rgba(0,0,0,.25)", paddingInline: 12, fontWeight: 600 },
+    input: {
+      height: 42,
+      borderRadius: 12,
+      borderWidth: 2,
+      borderStyle: "solid",
+      borderColor: "rgba(255,255,255,.2)",
+      backgroundColor: "rgba(0,0,0,.25)",
+      paddingInline: 12,
+      fontWeight: 600,
+    },
   });
 </script>
 
@@ -25,7 +34,17 @@
   <Button id="mpReroll" onclick={rerollNick}>🎲 New name</Button>
 </div>
 <div {...stylex.attrs(s.real)}>
-  <label for="mpReal" {...stylex.attrs(s.label)}>Your real name <span {...stylex.attrs(s.note)}>(only shown in rooms that allow typed names)</span></label>
-  <input id="mpReal" maxlength="16" placeholder="e.g. Sam" autocomplete="nickname" spellcheck="false" value={room.real}
-    oninput={e => setReal(e.currentTarget.value)} {...stylex.attrs(s.input)} />
+  <label for="mpReal" {...stylex.attrs(s.label)}>
+    Your real name <span {...stylex.attrs(s.note)}>(only shown in rooms that allow typed names)</span>
+  </label>
+  <input
+    id="mpReal"
+    maxlength="16"
+    placeholder="e.g. Sam"
+    autocomplete="nickname"
+    spellcheck="false"
+    value={room.real}
+    oninput={e => setReal(e.currentTarget.value)}
+    {...stylex.attrs(s.input)}
+  />
 </div>

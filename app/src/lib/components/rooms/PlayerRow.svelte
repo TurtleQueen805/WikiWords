@@ -4,7 +4,16 @@
   import { c } from "../../styles/tokens.stylex";
 
   const s = stylex.create({
-    li: { display: "flex", alignItems: "center", gap: 10, paddingBlock: 8, paddingInline: 12, borderRadius: 12, backgroundColor: "rgba(255,255,255,.07)", fontWeight: 700 },
+    li: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      paddingBlock: 8,
+      paddingInline: 12,
+      borderRadius: 12,
+      backgroundColor: "rgba(255,255,255,.07)",
+      fontWeight: 700,
+    },
     score: { marginLeft: "auto", color: c.mute, fontWeight: 600, fontSize: 13 },
     em: { fontStyle: "normal" },
   });

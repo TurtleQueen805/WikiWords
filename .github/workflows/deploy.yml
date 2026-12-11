@@ -1,0 +1,60 @@
+# Stage 4 of the pipeline (release.yml): deploy the built site and the rooms server to Cloudflare
+# with the pinned Wrangler in deploy/. Rooms go first, because the site's front door Worker
+# connects to them over a service binding.
+name: Deploy
+
+on:
+  workflow_call:
+    outputs:
+      page_url:
+        value: ${{ jobs.deploy.outputs.page_url }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    outputs:
+      page_url: ${{ steps.site.outputs.page_url }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check for the Cloudflare secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repo secrets to deploy."; exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          project: deploy
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: app/build
+      - name: Deploy the rooms server
+        working-directory: rooms
+        run: ../deploy/node_modules/.bin/wrangler deploy
+      - id: site
+        name: Deploy the site
+        working-directory: site
+        run: |
+          ../deploy/node_modules/.bin/wrangler deploy 2>&1 | tee deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "page_url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Live at $url" >> "$GITHUB_STEP_SUMMARY"
+      # The secret that signs room tickets is made once and stays on Cloudflare.
+      - name: Make the ticket secret if it's missing
+        working-directory: site
+        run: |
+          if ! ../deploy/node_modules/.bin/wrangler secret list 2>/dev/null | grep -q TICKET_SECRET; then
+            openssl rand -hex 32 | ../deploy/node_modules/.bin/wrangler secret put TICKET_SECRET
+          fi

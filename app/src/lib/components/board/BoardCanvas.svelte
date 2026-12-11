@@ -2,7 +2,9 @@
 <script lang="ts" module>
   import * as stylex from "@stylexjs/stylex";
 
-  const s = stylex.create({ bg: { position: "fixed", inset: 0, width: "100vw", height: "100dvh", zIndex: 0, display: "block" } });
+  const s = stylex.create({
+    bg: { position: "fixed", inset: 0, width: "100vw", height: "100dvh", zIndex: 0, display: "block" },
+  });
 </script>
 
 <script lang="ts">

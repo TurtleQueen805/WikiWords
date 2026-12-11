@@ -6,8 +6,19 @@
   import type { IconName } from "../ui/icons";
   import { tile } from "./tile";
 
-  type Props = { id: string; icon: IconName; label: string; disabled?: boolean; title?: string; xstyle?: StyleXStyles; onclick: () => void };
+  type Props = {
+    id: string;
+    icon: IconName;
+    label: string;
+    disabled?: boolean;
+    title?: string;
+    xstyle?: StyleXStyles;
+    onclick: () => void;
+  };
   let { id, icon, label, disabled = false, title, xstyle, onclick }: Props = $props();
 </script>
 
-<Button {id} {disabled} {title} {onclick} xstyle={[tile.tile, xstyle]}><Icon name={icon} xstyle={tile.ico} /> {label}</Button>
+<Button {id} {disabled} {title} {onclick} xstyle={[tile.tile, xstyle]}>
+  <Icon name={icon} xstyle={tile.ico} />
+  {label}
+</Button>

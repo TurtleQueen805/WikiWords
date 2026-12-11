@@ -5,8 +5,15 @@
 
   const s = stylex.create({
     chip: {
-      display: "inline-flex", alignItems: "center", gap: 6, paddingBlock: { default: 4, [bp.mobile]: 3 }, paddingInline: { default: 10, [bp.mobile]: 8 },
-      borderRadius: 99, backgroundColor: c.chip, fontWeight: 800, fontSize: { default: 13, [bp.mobile]: 12 },
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 6,
+      paddingBlock: { default: 4, [bp.mobile]: 3 },
+      paddingInline: { default: 10, [bp.mobile]: 8 },
+      borderRadius: 99,
+      backgroundColor: c.chip,
+      fontWeight: 800,
+      fontSize: { default: 13, [bp.mobile]: 12 },
     },
     big: { fontSize: 16, paddingBlock: 6, paddingInline: 12 },
     me: (pc: string) => ({ outline: `2px solid ${pc}` }),

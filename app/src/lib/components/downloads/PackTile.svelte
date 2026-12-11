@@ -5,8 +5,18 @@
 
   const s = stylex.create({
     pack: {
-      display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, paddingBlock: 10, paddingInline: 12, borderRadius: 14,
-      backgroundColor: "rgba(255,255,255,.07)", borderWidth: 2, borderStyle: "solid", borderColor: "rgba(255,255,255,.12)", textAlign: "left",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "flex-start",
+      gap: 2,
+      paddingBlock: 10,
+      paddingInline: 12,
+      borderRadius: 14,
+      backgroundColor: "rgba(255,255,255,.07)",
+      borderWidth: 2,
+      borderStyle: "solid",
+      borderColor: "rgba(255,255,255,.12)",
+      textAlign: "left",
     },
     on: { borderColor: c.accent, backgroundColor: "rgba(255,210,63,.13)" },
     e: { fontSize: 22 },
@@ -27,6 +37,8 @@
 
 <button type="button" aria-pressed={on} {onclick} {...stylex.attrs(s.pack, on && s.on)}>
   <span {...stylex.attrs(s.e)}>{pack.e}</span><b {...stylex.attrs(s.b)}>{pack.name}</b>
-  <small {...stylex.attrs(s.small)}>{pack.t.length} topics · about {fmtMB(pack.t.length * (KB_TEXT + KB_PIC) * 1e3)}</small>
+  <small {...stylex.attrs(s.small)}>
+    {pack.t.length} topics · about {fmtMB(pack.t.length * (KB_TEXT + KB_PIC) * 1e3)}
+  </small>
   {#if got}<small {...stylex.attrs(s.small, s.have)}>✓ {got}/{pack.t.length} saved</small>{/if}
 </button>

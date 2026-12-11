@@ -4,8 +4,15 @@
 
   const s = stylex.create({
     ico: {
-      width: 20, height: 20, flex: "none", fill: "none", stroke: "currentColor",
-      strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", display: "block",
+      width: 20,
+      height: 20,
+      flex: "none",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: 2.2,
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      display: "block",
     },
   });
 </script>

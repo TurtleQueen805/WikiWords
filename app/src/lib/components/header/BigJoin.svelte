@@ -4,10 +4,25 @@
   import { c, font } from "../../styles/tokens.stylex";
 
   const s = stylex.create({
-    row: { display: "flex", flex: 1, alignItems: "center", justifyContent: "center", gap: 10, whiteSpace: "nowrap", overflow: "hidden" },
+    row: {
+      display: "flex",
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 10,
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+    },
     say: { fontSize: 15, color: c.mute, fontWeight: 700 },
     url: { fontSize: "clamp(15px, 1.5vw, 20px)" },
-    code: { fontFamily: font.display, fontWeight: 400, fontSize: "clamp(32px, 3.4vw, 46px)", letterSpacing: 6, color: c.accent, lineHeight: 1 },
+    code: {
+      fontFamily: font.display,
+      fontWeight: 400,
+      fontSize: "clamp(32px, 3.4vw, 46px)",
+      letterSpacing: 6,
+      color: c.accent,
+      lineHeight: 1,
+    },
   });
 </script>
 

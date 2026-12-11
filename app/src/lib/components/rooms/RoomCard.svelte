@@ -4,16 +4,43 @@
   import { bp, c } from "../../styles/tokens.stylex";
 
   const s = stylex.create({
-    card: { paddingBlock: { default: 10, [bp.mobile]: 8 }, paddingInline: { default: 12, [bp.mobile]: 10 }, display: "flex", flexDirection: "column", gap: { default: 8, [bp.mobile]: 6 }, flex: "none" },
+    card: {
+      paddingBlock: { default: 10, [bp.mobile]: 8 },
+      paddingInline: { default: 12, [bp.mobile]: 10 },
+      display: "flex",
+      flexDirection: "column",
+      gap: { default: 8, [bp.mobile]: 6 },
+      flex: "none",
+    },
     big: { flex: 1, minHeight: 0, padding: 16, gap: 12 },
-    open: { fontWeight: 800, fontSize: 13, letterSpacing: 1, textTransform: "uppercase", color: c.mute, padding: 0, textAlign: "left" },
+    open: {
+      fontWeight: 800,
+      fontSize: 13,
+      letterSpacing: 1,
+      textTransform: "uppercase",
+      color: c.mute,
+      padding: 0,
+      textAlign: "left",
+    },
     code: { color: c.text, letterSpacing: 2 },
     chips: {
-      listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 6, maxHeight: { default: "30dvh", [bp.mobile]: 58 },
+      listStyle: "none",
+      margin: 0,
+      padding: 0,
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 6,
+      maxHeight: { default: "30dvh", [bp.mobile]: 58 },
       overflow: { default: "auto", [bp.mobile]: "hidden" },
     },
     chipsBig: { maxHeight: "none", flex: 1, alignContent: "flex-start", gap: 8 },
-    more: { fontSize: 12, color: c.mute, fontWeight: 700, marginTop: -2, display: { default: null, [bp.mobile]: "none" } },
+    more: {
+      fontSize: 12,
+      color: c.mute,
+      fontWeight: 700,
+      marginTop: -2,
+      display: { default: null, [bp.mobile]: "none" },
+    },
   });
 </script>
 
@@ -32,7 +59,8 @@
   // the sidebar shows the top finders (and you); big screen shows everyone
   const shown = $derived.by(() => {
     let list = ui.big || ps.length <= MP_CHIPS ? ps : ps.slice(0, MP_CHIPS - 1);
-    const me = mpMe(); if (me && !list.some(p => p.id === mp.me)) list = list.concat(me);
+    const me = mpMe();
+    if (me && !list.some(p => p.id === mp.me)) list = list.concat(me);
     return list;
   });
 </script>
@@ -47,6 +75,8 @@
     {#each shown as p (p.id)}<PlayerChip {p} me={p.id === mp.me} />{/each}
   </ul>
   {#if mp.mode === "battle"}<TeamBars {mp} />{/if}
-  {#if !ui.big && ps.length > shown.length}<div id="mpMore" {...stylex.attrs(s.more)}>+ {ps.length - shown.length} more players</div>{/if}
+  {#if !ui.big && ps.length > shown.length}<div id="mpMore" {...stylex.attrs(s.more)}>
+      + {ps.length - shown.length} more players
+    </div>{/if}
   <EmojiBar />
 </section>

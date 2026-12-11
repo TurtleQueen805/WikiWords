@@ -5,8 +5,20 @@
 
   const s = stylex.create({
     box: {
-      display: "flex", alignItems: "center", gap: 10, marginTop: 14, marginInline: "auto", maxWidth: 440, textAlign: "left", backgroundColor: "#fff",
-      color: c.ink, borderRadius: 18, paddingTop: 10, paddingRight: 14, paddingBottom: 12, paddingLeft: 6,
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      marginTop: 14,
+      marginInline: "auto",
+      maxWidth: 440,
+      textAlign: "left",
+      backgroundColor: "#fff",
+      color: c.ink,
+      borderRadius: 18,
+      paddingTop: 10,
+      paddingRight: 14,
+      paddingBottom: 12,
+      paddingLeft: 6,
     },
     pic: { flex: "none", width: 96 },
     name: { fontFamily: font.display, fontWeight: 400, color: "#1f9e8f", fontSize: 16 },

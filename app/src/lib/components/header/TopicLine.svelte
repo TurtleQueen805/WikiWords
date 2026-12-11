@@ -23,6 +23,7 @@
 
 <div id="topic" {...stylex.attrs(s.line, place === "header" ? s.header : s.sheet, head && s.themed)}>
   {#if game.title}
-    {cfg(game.count).name} · {game.placed.length} words · <span {...stylex.attrs(s.title, head && s.titleThemed)}>{game.title}</span>
+    {cfg(game.count).name} · {game.placed.length} words ·
+    <span {...stylex.attrs(s.title, head && s.titleThemed)}>{game.title}</span>
   {:else}Loading…{/if}
 </div>

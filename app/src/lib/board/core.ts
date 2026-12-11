@@ -4,11 +4,34 @@
 import { game } from "../state/game.svelte";
 
 export type Ent = {
-  i: number; ch: string; x: number; y: number; s: number; delay: number;
-  hopT: number; hintT: number; hopAmp: number; spinT?: number; flashT?: number; flipT?: number; lift?: number;
+  i: number;
+  ch: string;
+  x: number;
+  y: number;
+  s: number;
+  delay: number;
+  hopT: number;
+  hintT: number;
+  hopAmp: number;
+  spinT?: number;
+  flashT?: number;
+  flipT?: number;
+  lift?: number;
 };
 export type Ripple = { x: number; y: number; t: number; color: string; glow?: boolean };
-export type Part = { x: number; y: number; vx: number; vy: number; t0: number; life: number; color: string; size: number; kind: string; rot: number; vr: number };
+export type Part = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  t0: number;
+  life: number;
+  color: string;
+  size: number;
+  kind: string;
+  rot: number;
+  vr: number;
+};
 type Box = { x: number; y: number; size: number };
 
 export const E = {
@@ -17,7 +40,9 @@ export const E = {
   /** the square the grid lives in, and the board area around it */
   gw: null as HTMLElement | null,
   boardEl: null as HTMLElement | null,
-  W: 0, H: 0, DPR: 1,
+  W: 0,
+  H: 0,
+  DPR: 1,
   dirty: true,
   bgCache: null as HTMLCanvasElement | null,
   dotPat: null as CanvasPattern | null,
@@ -43,5 +68,10 @@ export const E = {
   ptrXY: null as [number, number] | null,
 };
 
-export const setDirty = () => { E.dirty = true; };
-export const cellXY = (i: number): [number, number] => [E.B.x + ((i % game.N) + 0.5) * E.B.cell, E.B.y + (((i / game.N) | 0) + 0.5) * E.B.cell];
+export const setDirty = () => {
+  E.dirty = true;
+};
+export const cellXY = (i: number): [number, number] => [
+  E.B.x + ((i % game.N) + 0.5) * E.B.cell,
+  E.B.y + (((i / game.N) | 0) + 0.5) * E.B.cell,
+];

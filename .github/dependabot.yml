@@ -1,0 +1,27 @@
+# Weekly dependency updates, grouped so they arrive as a few pull requests instead of many.
+# Security updates still open right away. New releases wait a day (cooldown), like pnpm's
+# minimumReleaseAge. Versions stay exact (the lint checks this).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/app", "/deploy"]
+    schedule: { interval: weekly, day: monday }
+    versioning-strategy: increase
+    cooldown: { default-days: 1 }
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]
+    schedule: { interval: weekly, day: monday }
+    cooldown: { default-days: 1 }
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /tools
+    schedule: { interval: weekly, day: monday }
+    cooldown: { default-days: 1 }

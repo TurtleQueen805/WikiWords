@@ -38,8 +38,27 @@
   {#if turk.winQuip}<WinTurk quip={turk.winQuip} />{/if}
   {#if !guest}
     <div {...stylex.attrs(s.row)}>
-      <Button id="againBtn" variant="go" bind:el={again} onclick={() => { close(); build(); }}>🔁 Same topic, new grid</Button>
-      <Button id="winNew" variant="pink" onclick={() => { close(); openSetup(); }}>✨ New topic</Button>
+      <Button
+        id="againBtn"
+        variant="go"
+        bind:el={again}
+        onclick={() => {
+          close();
+          build();
+        }}
+      >
+        🔁 Same topic, new grid
+      </Button>
+      <Button
+        id="winNew"
+        variant="pink"
+        onclick={() => {
+          close();
+          openSetup();
+        }}
+      >
+        ✨ New topic
+      </Button>
     </div>
   {/if}
 </Modal>

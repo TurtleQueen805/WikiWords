@@ -8,6 +8,7 @@
     themed: { color: c.footLink },
     donate: { color: c.gold },
   });
+  const SEP = " · ";
   const CHARITIES = [
     ["Child's Play", "https://childsplaycharity.org/"],
     ["AbleGamers", "https://ablegamers.org/"],
@@ -21,10 +22,20 @@
 </script>
 
 <span>
-  Words and facts from <a href="https://www.wikipedia.org/" target="_blank" rel="noopener" {...a}>Wikipedia</a>, free for everyone.
-  <a href="https://donate.wikimedia.org/" target="_blank" rel="noopener" {...stylex.attrs(s.a, s.donate, themed && s.themed)}>❤ Donate to Wikipedia</a>
+  Words and facts from <a href="https://www.wikipedia.org/" target="_blank" rel="noopener" {...a}>Wikipedia</a>, free
+  for everyone.
+  <a
+    href="https://donate.wikimedia.org/"
+    target="_blank"
+    rel="noopener"
+    {...stylex.attrs(s.a, s.donate, themed && s.themed)}
+  >
+    ❤ Donate to Wikipedia
+  </a>
 </span>
 <span>
   Gaming for good:
-  {#each CHARITIES as [name, href], i (href)}{#if i}{" · "}{/if}<a {href} target="_blank" rel="noopener" {...a}>{name}</a>{/each}
+  {#each CHARITIES as [name, href], i (href)}{#if i}{SEP}{/if}<a {href} target="_blank" rel="noopener" {...a}>
+      {name}
+    </a>{/each}
 </span>

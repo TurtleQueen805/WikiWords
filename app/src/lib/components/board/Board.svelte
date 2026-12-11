@@ -6,8 +6,16 @@
 
   const s = stylex.create({
     board: {
-      containerType: "size", display: "grid", placeItems: "center", minHeight: 0, position: "relative", touchAction: "none",
-      paddingTop: 0, paddingLeft: 0, paddingRight: { default: 52, [bp.mobile]: 0 }, paddingBottom: { default: 0, [bp.mobile]: 48 },
+      containerType: "size",
+      display: "grid",
+      placeItems: "center",
+      minHeight: 0,
+      position: "relative",
+      touchAction: "none",
+      paddingTop: 0,
+      paddingLeft: 0,
+      paddingRight: { default: 52, [bp.mobile]: 0 },
+      paddingBottom: { default: 0, [bp.mobile]: 48 },
     },
     wrap: { position: "relative", width: "100cqmin", height: "100cqmin" },
     grid: { position: "absolute", inset: 0, userSelect: "none", WebkitUserSelect: "none", touchAction: "none" },
@@ -27,7 +35,13 @@
 <div bind:this={board} data-surface {...stylex.attrs(s.board)}>
   <div id="gridwrap" bind:this={wrap} data-surface {...stylex.attrs(s.wrap)}>
     {#if play.cover}<PauseCover />{/if}
-    <div id="grid" data-surface role="application" aria-label="Letter grid. Drag from the first letter of a word to the last." {...stylex.attrs(s.grid)}></div>
+    <div
+      id="grid"
+      data-surface
+      role="application"
+      aria-label="Letter grid. Drag from the first letter of a word to the last."
+      {...stylex.attrs(s.grid)}
+    ></div>
   </div>
   <ZoomBar />
 </div>

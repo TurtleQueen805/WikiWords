@@ -7,8 +7,16 @@
     box: { marginTop: 14 },
     summary: { cursor: "pointer", color: c.mute, fontWeight: 600, fontSize: 14 },
     text: {
-      width: "100%", minHeight: 110, marginTop: 8, borderRadius: 14, borderWidth: 2, borderStyle: "solid", borderColor: "rgba(255,255,255,.2)",
-      backgroundColor: "rgba(0,0,0,.25)", padding: 12, resize: "vertical",
+      width: "100%",
+      minHeight: 110,
+      marginTop: 8,
+      borderRadius: 14,
+      borderWidth: 2,
+      borderStyle: "solid",
+      borderColor: "rgba(255,255,255,.2)",
+      backgroundColor: "rgba(0,0,0,.25)",
+      padding: 12,
+      resize: "vertical",
     },
     go: { marginTop: 8 },
   });
@@ -21,6 +29,7 @@
 
 <details id="pasteBox" bind:open={setup.pasteOpen} {...stylex.attrs(s.box)}>
   <summary {...stylex.attrs(s.summary)}>Paste text instead</summary>
-  <textarea id="paste" placeholder="Paste any article or notes here…" bind:value={setup.paste} {...stylex.attrs(s.text)}></textarea>
+  <textarea id="paste" placeholder="Paste any article or notes here…" bind:value={setup.paste} {...stylex.attrs(s.text)}
+  ></textarea>
   <Button id="pasteGo" onclick={usePaste} xstyle={s.go}>Use this text</Button>
 </details>

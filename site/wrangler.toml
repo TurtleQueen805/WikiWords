@@ -1,14 +1,14 @@
 # WikiWords front door: serves the website and is the only public way in to rooms.
 # Room WebSockets are checked here (same site, signed ticket, per-address limits)
 # and passed to the private rooms Worker over a service binding.
-# Deployed by .github/workflows/release.yml after it builds _site.
+# Deployed by the pipeline (.github/workflows/deploy.yml) with the site built into app/build.
 name = "wikiwords"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
 [assets]
-directory = "../_site"
+directory = "../app/build"
 binding = "ASSETS"
 run_worker_first = ["/room/*", "/ticket", "/test", "/echo"]
 

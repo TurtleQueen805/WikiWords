@@ -4,7 +4,15 @@
   import { c } from "../../styles/tokens.stylex";
 
   const s = stylex.create({
-    lab: { fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: c.mute, fontWeight: 800, marginTop: 18, marginBottom: 8 },
+    lab: {
+      fontSize: 12,
+      letterSpacing: 1.5,
+      textTransform: "uppercase",
+      color: c.mute,
+      fontWeight: 800,
+      marginTop: 18,
+      marginBottom: 8,
+    },
   });
 </script>
 

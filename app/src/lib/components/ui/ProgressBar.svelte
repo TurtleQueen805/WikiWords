@@ -5,7 +5,12 @@
 
   const s = stylex.create({
     track: { height: 10, borderRadius: 99, backgroundColor: c.chip, overflow: "hidden", flex: "none" },
-    bar: { height: "100%", borderRadius: 99, backgroundImage: `linear-gradient(90deg, ${c.cyan}, ${c.lime})`, transition: "width .4s" },
+    bar: {
+      height: "100%",
+      borderRadius: 99,
+      backgroundImage: `linear-gradient(90deg, ${c.cyan}, ${c.lime})`,
+      transition: "width .4s",
+    },
     width: (pct: number) => ({ width: `${pct}%` }),
   });
 </script>

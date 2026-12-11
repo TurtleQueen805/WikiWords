@@ -5,13 +5,28 @@
 
   const s = stylex.create({
     overlay: {
-      position: "fixed", inset: 0, zIndex: 20, display: "grid", placeItems: "center", padding: 16,
-      backgroundColor: "rgba(14,8,40,.72)", backdropFilter: "blur(8px)",
+      position: "fixed",
+      inset: 0,
+      zIndex: 20,
+      display: "grid",
+      placeItems: "center",
+      padding: 16,
+      backgroundColor: "rgba(14,8,40,.72)",
+      backdropFilter: "blur(8px)",
     },
     card: {
-      color: c.text, width: "min(560px, 100%)", maxHeight: "calc(100dvh - 32px)", overflow: "auto", position: "relative",
-      backgroundImage: "linear-gradient(160deg, #3a2490, #251660)", borderWidth: 2, borderStyle: "solid", borderColor: "rgba(255,255,255,.18)",
-      borderRadius: 24, padding: "clamp(18px, 4vw, 28px)", boxShadow: "0 30px 80px rgba(0,0,0,.5)",
+      color: c.text,
+      width: "min(560px, 100%)",
+      maxHeight: "calc(100dvh - 32px)",
+      overflow: "auto",
+      position: "relative",
+      backgroundImage: "linear-gradient(160deg, #3a2490, #251660)",
+      borderWidth: 2,
+      borderStyle: "solid",
+      borderColor: "rgba(255,255,255,.18)",
+      borderRadius: 24,
+      padding: "clamp(18px,4vw,28px)",
+      boxShadow: "0 30px 80px rgba(0,0,0,.5)",
     },
     close: { position: "absolute", top: 12, right: 12 },
   });
@@ -23,7 +38,9 @@
   import Button from "./Button.svelte";
 
   type Props = {
-    id: string; labelledby: string; xstyle?: StyleXStyles;
+    id: string;
+    labelledby: string;
+    xstyle?: StyleXStyles;
     /** shows the ✕ button */
     onclose?: () => void;
     /** clicking the dimmed area */
@@ -35,9 +52,20 @@
   const card = $derived(stylex.attrs(s.card, xstyle));
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Escape closes dialogs; see keys.ts) -->
-<div {id} onclick={e => { if (e.target === e.currentTarget) onbackdrop?.(); }} {...stylex.attrs(s.overlay)}>
-  <div role="dialog" aria-modal="true" aria-labelledby={labelledby} class="modal-tokens {card.class}" style={card.style}>
+<div
+  {id}
+  onclick={e => {
+    if (e.target === e.currentTarget) onbackdrop?.();
+  }}
+  {...stylex.attrs(s.overlay)}
+>
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby={labelledby}
+    class="modal-tokens {card.class}"
+    style={card.style}
+  >
     {#if onclose}<Button icon aria-label="Close" onclick={onclose} xstyle={s.close}>✕</Button>{/if}
     {@render children()}
   </div>

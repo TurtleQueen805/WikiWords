@@ -6,13 +6,21 @@
 
   const s = stylex.create({
     play: {
-      position: "relative", zIndex: 1, display: "grid", minHeight: 0, gap: "clamp(10px, 2vw, 24px)", touchAction: "none",
+      position: "relative",
+      zIndex: 1,
+      display: "grid",
+      minHeight: 0,
+      gap: "clamp(10px, 2vw, 24px)",
+      touchAction: "none",
       gridTemplateColumns: {
         default: "clamp(240px, 22vw, 330px) minmax(0, 1fr) clamp(220px, 20vw, 300px)",
-        [bp.drawer]: "minmax(0, 1fr) clamp(220px, 28vw, 320px)", [bp.mobile]: "minmax(0, 1fr)",
+        [bp.drawer]: "minmax(0, 1fr) clamp(220px, 28vw, 320px)",
+        [bp.mobile]: "minmax(0, 1fr)",
       },
       gridTemplateRows: { default: null, [bp.mobile]: "minmax(0, 1fr) auto" },
-      paddingTop: 0, paddingInline: space.gutter, paddingBottom: { default: space.gutter, [bp.mobile]: "calc(var(--peek) + 4px)" },
+      paddingTop: 0,
+      paddingInline: space.gutter,
+      paddingBottom: { default: space.gutter, [bp.mobile]: "calc(var(--peek) + 4px)" },
     },
     big: { gridTemplateColumns: "minmax(0, 1fr) clamp(300px, 30vw, 460px)" },
   });

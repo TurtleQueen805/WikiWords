@@ -1,117 +1,104 @@
-# Release pipeline: push a tag like v1.2.0 (or run it by hand) and this deploys
-# the site to Cloudflare (the front door Worker in site/, which serves these
-# files), then creates a GitHub Release with auto-generated notes.
-# Needs the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repo secrets.
-#
-# Reusable for any static-site project: only the two settings under `env`
-# are project-specific.
-#   BUILD_COMMAND  shell command that builds the site ("" = no build step)
-#   SITE_DIR       folder to publish after the build ("." = repo root)
-# Examples:  Vite/React -> BUILD_COMMAND: "npm ci && npm run build", SITE_DIR: "dist"
-#            Plain HTML -> BUILD_COMMAND: "",                         SITE_DIR: "."
-
-name: Release
+# The pipeline: Preflight and security scan -> Test -> Build -> Deploy. Each stage needs the one
+# before it to pass.
+#   - Pull requests and pushes to main run the first three stages (nothing is deployed).
+#   - A tag like v1.2.0, or "Run workflow" on the Actions tab, also deploys: the rooms server
+#     first, then the site, then (for tags) a GitHub Release with the live link.
+# Deploying needs the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repo secrets.
+# Every action is pinned to a commit (scripts/check-pins.js checks this); Dependabot moves the pins.
+name: Pipeline
 
 on:
+  pull_request:
   push:
+    branches: [main]
     tags: ["v*"]
-  workflow_dispatch:   # lets you redeploy by hand from the Actions tab
-
-env:
-  BUILD_COMMAND: "python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q -r tools/requirements.txt && /tmp/venv/bin/python tools/themes.py build index.html"
-  SITE_DIR: "."
+  workflow_dispatch: # deploy by hand from the Actions tab
 
 permissions:
-  contents: write    # create the GitHub Release
+  contents: read
 
 concurrency:
-  group: site
-  cancel-in-progress: false
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  preflight:
+    name: Preflight and security scan
+    uses: ./.github/workflows/preflight.yml
+
+  codeql:
+    name: Code scanning (CodeQL)
+    uses: ./.github/workflows/codeql.yml
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+
+  test:
+    name: Test
+    needs: [preflight, codeql]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Unit tests
+        working-directory: app
+        run: pnpm test
 
-      - name: Build
-        if: env.BUILD_COMMAND != ''
-        run: ${{ env.BUILD_COMMAND }}
-
-      - name: Collect site files
-        run: |
-          mkdir -p _site
-          rsync -a \
-            --exclude '.git' --exclude '.github' --exclude '_site' \
-            --exclude 'node_modules' --exclude 'README.md' --exclude 'LICENSE' \
-            --exclude 'themes' --exclude 'tools' --exclude 'rooms' --exclude 'site' \
-            "$SITE_DIR"/ _site/
-          test -f _site/index.html || { echo "::error::No index.html in $SITE_DIR"; exit 1; }
-
-      # Stamps the version (tag name, or short commit for manual runs) so the
-      # live page can tell when a newer deploy exists. Writes version.json and
-      # replaces __BUILD_VERSION__ in any HTML file.
-      - name: Stamp version
+  build:
+    name: Build
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          python: "true"
+      - name: Build the site
+        working-directory: app
+        run: pnpm build
+      # The version (tag name, or short commit) lets an open page notice when a newer deploy is live.
+      - name: Stamp the version
+        working-directory: app/build
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then VERSION="$GITHUB_REF_NAME"; else VERSION="${GITHUB_SHA::7}"; fi
-          printf '{"version":"%s","built":"%s"}\n' "$VERSION" "$(date -u +%FT%TZ)" > _site/version.json
-          grep -rl --include='*.html' --include='*.js' '__BUILD_VERSION__' _site | xargs -r sed -i "s/__BUILD_VERSION__/$VERSION/g"
-          echo "Version: $VERSION"
-
-      - uses: actions/upload-artifact@v4
+          printf '{"version":"%s","built":"%s"}\n' "$VERSION" "$(date -u +%FT%TZ)" > version.json
+          grep -rl --include='*.html' --include='*.js' '__BUILD_VERSION__' . | xargs -r sed -i "s/__BUILD_VERSION__/$VERSION/g"
+          echo "Version: $VERSION" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
-          path: _site
+          path: app/build
           include-hidden-files: true
 
   deploy:
+    name: Deploy
     needs: build
-    runs-on: ubuntu-latest
-    outputs:
-      page_url: ${{ steps.deployment.outputs.page_url }}
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
-        with:
-          name: site
-          path: _site
-      - id: deployment
-        name: Deploy to Cloudflare
-        working-directory: site
-        run: |
-          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
-          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
-          echo "page_url=$url" >> "$GITHUB_OUTPUT"
-          echo "### Live at $url" >> "$GITHUB_STEP_SUMMARY"
-      # The secret that signs room tickets is made once and stays on Cloudflare.
-      - name: Make the ticket secret if it's missing
-        working-directory: site
-        run: |
-          if ! npx --yes wrangler@4 secret list 2>/dev/null | grep -q TICKET_SECRET; then
-            openssl rand -hex 32 | npx --yes wrangler@4 secret put TICKET_SECRET
-          fi
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
 
   release:
+    name: GitHub Release
     needs: deploy
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - name: Create GitHub Release
+      - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
           PAGE_URL: ${{ needs.deploy.outputs.page_url }}
         run: |
-          # If the tag was made from the GitHub "Draft a new release" page,
-          # the release already exists: leave it, just add the live link.
+          # A tag made from the "Draft a new release" page already has its release: leave it.
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release already exists; leaving it as is."
           else
-            gh release create "$GITHUB_REF_NAME" \
-              --repo "$GITHUB_REPOSITORY" \
-              --title "$GITHUB_REF_NAME" \
-              --generate-notes \
-              --notes "Live at $PAGE_URL"
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
+              --generate-notes --notes "Live at $PAGE_URL"
           fi

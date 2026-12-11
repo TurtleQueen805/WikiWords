@@ -5,8 +5,23 @@
 
   const s = stylex.create({
     bar: {
-      position: "sticky", bottom: -28, marginTop: 14, marginInline: -4, marginBottom: 0, padding: 10, borderRadius: 16, backgroundColor: "#2b1a70",
-      borderWidth: 1.5, borderStyle: "solid", borderColor: "rgba(255,255,255,.16)", display: "flex", flexWrap: "wrap", gap: "8px 12px", alignItems: "center", zIndex: 2,
+      position: "sticky",
+      bottom: -28,
+      marginTop: 14,
+      marginInline: -4,
+      marginBottom: 0,
+      padding: 10,
+      borderRadius: 16,
+      backgroundColor: "#2b1a70",
+      borderWidth: 1.5,
+      borderStyle: "solid",
+      borderColor: "rgba(255,255,255,.16)",
+      display: "flex",
+      flexWrap: "wrap",
+      rowGap: "8px",
+      columnGap: "12px",
+      alignItems: "center",
+      zIndex: 2,
     },
     pics: { display: "flex", gap: 6, alignItems: "center", fontSize: 13, fontWeight: 600 },
     box: { width: 18, height: 18, accentColor: c.accent, flex: "none" },
@@ -28,9 +43,13 @@
 </script>
 
 <div id="dlBar" {...stylex.attrs(s.bar)}>
-  <label {...stylex.attrs(s.pics)}><input type="checkbox" id="dlPics" bind:checked={dl.pics} {...stylex.attrs(s.box)} /> Include pictures</label>
+  <label {...stylex.attrs(s.pics)}>
+    <input type="checkbox" id="dlPics" bind:checked={dl.pics} {...stylex.attrs(s.box)} /> Include pictures
+  </label>
   <span id="dlSum" {...stylex.attrs(s.sum)}>{summary()}</span>
-  <Button id="dlGo" variant="pink" disabled={!n || dl.running || !ui.online} onclick={saveAll}>{n ? `Save ${n}` : "Save"}</Button>
+  <Button id="dlGo" variant="pink" disabled={!n || dl.running || !ui.online} onclick={saveAll}>
+    {n ? `Save ${n}` : "Save"}
+  </Button>
   {#if dl.running}
     <div id="dlProg" {...stylex.attrs(s.prog)}>
       <ProgressBar pct={dl.total ? (dl.done / dl.total) * 100 : 0} xstyle={s.track} />

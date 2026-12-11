@@ -18,7 +18,9 @@
   <div id="installRow" {...stylex.attrs(s.row)}>
     {#if install.button}<Button id="installBtn" onclick={promptInstall}>📲 Install WikiWords</Button>{/if}
     {#if install.ios}
-      <span id="iosHint" {...stylex.attrs(s.ios)}>📲 To install on iPhone: tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>.</span>
+      <span id="iosHint" {...stylex.attrs(s.ios)}>
+        📲 To install on iPhone: tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>.
+      </span>
     {/if}
   </div>
 {/if}

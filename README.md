@@ -4,7 +4,7 @@
 
 Every word you find unlocks a real fact from the article in the "Did you know?" panel, so you learn about the topic while you play.
 
-▶ **Play it:** https://turtlequeen805.github.io/WikiWords/
+▶ **Play it:** https://wikiwords.natashaniswonger.workers.dev
 
 ## Features
 
@@ -18,7 +18,7 @@ Every word you find unlocks a real fact from the article in the "Did you know?" 
 - Turk the Turtle stops by every 5 minutes with a nudge to support Wikipedia and gaming charities (you can turn him off)
 - Your game is saved, so a refresh doesn't lose your progress
 - Topic themes: play a Minecraft, space, dinosaur or volcano article and the colours, header, footer and messages change to match. Anyone can add one (see [Add a theme](#add-a-theme))
-- One self-contained `index.html` with no tracking and no accounts
+- No tracking and no accounts
 
 ## Install it and play offline
 
@@ -53,7 +53,7 @@ You can also check your theme on your own computer:
 ```sh
 pip install -r tools/requirements.txt
 python3 tools/themes.py check
-python3 tools/themes.py build index.html -o preview.html   # then open preview.html?theme=rainforest
+cd app && pnpm install && pnpm dev   # then open http://localhost:5173/?theme=rainforest
 ```
 
 ### What goes in a theme
@@ -109,33 +109,42 @@ Colours are hex codes in quotes: `"#rrggbb"`, or `"#rrggbbaa"` for see-through o
 - **No links or code.** Theme files can only hold the keys above. Text can't contain links or `<` `>`, and nothing in a theme is run or loaded from the internet, so themes are safe for everyone who plays.
 - **One theme per title.** Two themes can't claim the same exact article title. If your topic is already covered, improve that theme instead.
 
-## Releasing
+## Built with
 
-The site is deployed to GitHub Pages by [`.github/workflows/release.yml`](.github/workflows/release.yml). Pushing a version tag starts it:
-
-```sh
-git tag v1.1.0
-git push origin v1.1.0
-```
-
-No command line? On GitHub, go to **Releases → Draft a new release**, type a new tag such as `v1.1.0`, and publish. That creates the tag and starts the same pipeline.
-
-Before publishing, the workflow bundles the theme files into the page with `tools/themes.py`. It publishes the site to Pages, then creates a GitHub Release with notes generated from the commits since the last tag. You can also redeploy by hand from the **Actions** tab (Release → Run workflow).
-
-**One-time setup** (repo owner):
-
-1. **Settings → Pages → Build and deployment → Source:** choose **GitHub Actions**.
-2. **Settings → Environments → github-pages → Deployment branches and tags:** add a tag rule `v*`. Otherwise GitHub blocks deployments that come from tags.
-
-The workflow is generic: to reuse it in another static-site project, copy the file and change `BUILD_COMMAND` and `SITE_DIR` at the top (for example `npm ci && npm run build` and `dist`).
+Svelte 5 (runes) and SvelteKit, TypeScript, StyleX and pnpm, served by Cloudflare Workers. The code
+is built from small components composed into bigger ones. See [CONTRIBUTING.md](CONTRIBUTING.md) for
+how it's organised and the checks every change passes, [DESIGN.md](DESIGN.md) for the look and feel,
+and [SECURITY.md](SECURITY.md) for the vulnerability policy.
 
 ## Run it locally
 
-Open `index.html` in a browser, or serve the folder:
+```sh
+corepack enable
+cd app
+pnpm install
+pnpm dev
+```
+
+To run the site with multiplayer rooms too, see [`site/README.md`](site/README.md).
+
+## Releasing
+
+Every pull request and push to `main` runs the [Pipeline](.github/workflows/release.yml):
+**Preflight and security scan → Test → Build → Deploy**. Deploy only runs for a version tag or a
+manual run:
 
 ```sh
-python3 -m http.server 8000
+git tag v2.0.0
+git push origin v2.0.0
 ```
+
+No command line? On GitHub, go to **Releases → Draft a new release**, type a new tag such as
+`v2.0.0`, and publish. You can also deploy by hand from the **Actions** tab (Pipeline → Run
+workflow). The deploy publishes the rooms Worker, then the site Worker, and a tag also creates a
+GitHub Release with notes from the commits since the last tag.
+
+**One-time setup** (repo owner): add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+repository secrets.
 
 ## Credits
 

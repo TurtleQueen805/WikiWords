@@ -5,8 +5,13 @@
 
   const s = stylex.create({
     logo: {
-      fontFamily: font.display, letterSpacing: 0.5, lineHeight: 1, fontSize: { default: "clamp(22px, 3vw, 30px)", [bp.small]: 19, [bp.tiny]: 15.5 },
-      flex: { default: "none", [bp.mobile]: "0 1 auto" }, overflow: { default: null, [bp.mobile]: "hidden" }, whiteSpace: { default: null, [bp.mobile]: "nowrap" },
+      fontFamily: font.display,
+      letterSpacing: 0.5,
+      lineHeight: 1,
+      fontSize: { default: "clamp(22px, 3vw, 30px)", [bp.small]: 19, [bp.tiny]: 15.5 },
+      flex: { default: "none", [bp.mobile]: "0 1 auto" },
+      overflow: { default: null, [bp.mobile]: "hidden" },
+      whiteSpace: { default: null, [bp.mobile]: "nowrap" },
     },
     b: { color: c.gold, fontWeight: 400 },
     themed: { color: c.logo },

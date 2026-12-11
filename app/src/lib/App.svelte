@@ -29,8 +29,16 @@
 
   syncPage();
   onMount(() => {
-    watchWindow(); exposeApi(); initGame(); initTurk(); initOffline(); initRooms();
-    if (!restore()) { practicePuzzle(); welcome(); }
+    watchWindow();
+    exposeApi();
+    initGame();
+    initTurk();
+    initOffline();
+    initRooms();
+    if (!restore()) {
+      practicePuzzle();
+      welcome();
+    }
     return installKeys();
   });
 </script>
