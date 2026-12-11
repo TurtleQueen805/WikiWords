@@ -115,7 +115,7 @@ An `eslint-disable` must say why on the same line.
 
 ## Adding a theme
 
-See [Add a theme](README.md#add-a-theme). Check it with `python3 tools/themes.py check` and preview
+See [Add a theme](themes/README.md#add-a-theme). Check it with `python3 tools/themes.py check` and preview
 with `pnpm dev`, then open `http://localhost:5173/?theme=your-theme`.
 
 ## Pull requests
