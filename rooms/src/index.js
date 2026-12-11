@@ -9,7 +9,7 @@
 // an idle room costs nothing.
 import { DurableObject } from "cloudflare:workers";
 
-const CODE = /^[BCDFGHJKLMNPQRSTVWXZ]{4}$/;
+const CODE = /^[BCDFGHJKLMNPQRSTVWXZ]{6}$/;
 const GUEST_MSG_MAX = 4000;      // guests only send small messages (finds, emoji, hello)
 const HOST_MSG_MAX = 400000;     // the host sends whole puzzles
 
@@ -29,7 +29,7 @@ export default {
   // the origin, the signed ticket and the per-address limits.
   async fetch(req, env) {
     const url = new URL(req.url);
-    const m = url.pathname.match(/^\/room\/([A-Z]{4})$/);
+    const m = url.pathname.match(/^\/room\/([A-Z]{6})$/);
     if (!m || !CODE.test(m[1])) return new Response("Not found", { status: 404 });
     if (req.headers.get("Upgrade") !== "websocket") return new Response("Expected a WebSocket", { status: 426 });
     return env.ROOMS.get(env.ROOMS.idFromName(m[1])).fetch(req);

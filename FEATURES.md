@@ -40,7 +40,8 @@ for how it's built, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Playing together
 
-- Host a room and share its four-letter code. Up to 20 players per room.
+- Host a room and share its six-letter code. Up to 20 players per room.
+- A bouncer: guests wait at the door until the host lets them in (the host can switch to an open door).
 - Modes: **Co-op** (one shared grid), **Race** (first to find all) and **Teams** (two even teams, each
   sharing its finds).
 - Fun animal names or real names.

@@ -34,7 +34,13 @@ export const MP_MAX = 20,
   MP_CHIPS = 6;
 export const MP_LET = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so codes can't spell words
 
+export const CODE_LEN = 6; // 20^6 = 64 million codes, too many to guess
+
 export type Mode = "coop" | "race" | "battle";
+/** who may join: the host approves each guest ("ask"), or anyone with the code ("open") */
+export type Door = "ask" | "open";
+/** a guest waiting at the door for the host to let them in */
+export type Waiting = { peer: string; name: string; conn: Conn; want: { name?: unknown; real?: unknown } };
 export type Player = {
   id: string;
   name: string;
@@ -58,6 +64,8 @@ export type Mp = {
   k: number;
   players: Player[];
   // host only
+  door?: Door;
+  waiting?: Waiting[];
   seq?: number;
   by?: Record<string, string>;
   conns?: Map<string, { conn: Conn; id: string }>;

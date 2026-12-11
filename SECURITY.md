@@ -30,14 +30,14 @@ in CI, so both scanners agree.
 
 ## What is scanned
 
-| Scan | What it covers | Where it runs |
-| --- | --- | --- |
-| `pnpm audit` | npm advisories for `app/` and `deploy/` lockfiles | pre-commit, CI preflight |
-| OSV-Scanner | `app/` and `deploy/` lockfiles and `tools/requirements.txt` against osv.dev | CI preflight |
-| CodeQL (security-extended) | JavaScript/TypeScript, Python and the workflows themselves | CI, and weekly |
-| `eslint-plugin-security` | risky code patterns (eval, unsafe regex, injection) | pre-commit, CI preflight |
-| Theme checker | theme files hold only data: no links, markup or code | CI preflight |
-| Dependabot | security updates and weekly version updates | GitHub |
+| Scan                       | What it covers                                                              | Where it runs            |
+| -------------------------- | --------------------------------------------------------------------------- | ------------------------ |
+| `pnpm audit`               | npm advisories for `app/` and `deploy/` lockfiles                           | pre-commit, CI preflight |
+| OSV-Scanner                | `app/` and `deploy/` lockfiles and `tools/requirements.txt` against osv.dev | CI preflight             |
+| CodeQL (security-extended) | JavaScript/TypeScript, Python and the workflows themselves                  | CI, and weekly           |
+| `eslint-plugin-security`   | risky code patterns (eval, unsafe regex, injection)                         | pre-commit, CI preflight |
+| Theme checker              | theme files hold only data: no links, markup or code                        | CI preflight             |
+| Dependabot                 | security updates and weekly version updates                                 | GitHub                   |
 
 ## Supply chain rules
 
@@ -58,5 +58,8 @@ These are checked by `app/scripts/check-pins.js` and the pnpm settings:
 - The site has no accounts and no tracking. Saved games stay on the device.
 - Wikipedia text is shown as text; HTML from search results is stripped with `DOMParser` before use.
 - Themes are data only and are validated before they are bundled.
+- Room codes are six random letters (64 million possibilities, no vowels so they can't spell words).
+  By default a bouncer holds each guest at the door, seeing nothing of the room, until the host
+  lets them in.
 - Multiplayer rooms need a short-lived signed ticket, check the request origin and rate-limit by
   address (see `site/README.md`).

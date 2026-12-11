@@ -6,7 +6,7 @@ import { build, game, render, resetColors, swirl, win } from "../game.svelte";
 import { toast, ui } from "../ui.svelte";
 import { battleFind } from "./battle.svelte";
 import { bcastPlayers, hostEmo, hostFinish, sendAll } from "./host.svelte";
-import { MP_EMO } from "./model";
+import { CODE_LEN, MP_EMO } from "./model";
 import { cleanReal, rndName } from "./names";
 import { isGuest, mpMe, mpPl, room, status } from "./room.svelte";
 
@@ -181,9 +181,9 @@ export function initRooms() {
     const c = q
       .toUpperCase()
       .replace(/[^A-Z]/g, "")
-      .slice(0, 4);
+      .slice(0, CODE_LEN);
     history.replaceState(null, "", location.pathname);
-    if (c.length === 4)
+    if (c.length === CODE_LEN)
       setTimeout(() => {
         ui.setupOpen = false;
         room.joinCode = c;

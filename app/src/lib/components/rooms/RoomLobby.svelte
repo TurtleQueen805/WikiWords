@@ -29,6 +29,7 @@
   import Label from "../ui/Label.svelte";
   import ModalText from "../ui/ModalText.svelte";
   import ModalTitle from "../ui/ModalTitle.svelte";
+  import DoorList from "./DoorList.svelte";
   import PlayerRow from "./PlayerRow.svelte";
   import { FRESH_LABEL, MODE_ABOUT, sortedPlayers } from "./players";
 
@@ -67,6 +68,7 @@
       {ui.big ? "📺 Leave big screen" : "📺 Big screen view"}
     </Button>
   </div>
+  {#if host && mp.waiting?.length}<DoorList waiting={mp.waiting} />{/if}
   <Label>Players</Label>
   <ul id="mpRPlayers" {...stylex.attrs(s.players)}>
     {#each players as p (p.id)}<PlayerRow {p} me={p.id === mp.me} />{/each}
@@ -82,7 +84,7 @@
   {/if}
   <ModalText id="mpRNote" xstyle={s.note}>
     {host
-      ? `Share the code ${mp.code} or the link. Friends join from the 👥 button. Up to ${MP_MAX} players. Sharing your screen in a meeting? Try the big screen view.`
+      ? `Share the code ${mp.code} or the link. Friends join from the 👥 button${mp.door === "ask" ? ", then you let them in" : ""}. Up to ${MP_MAX} players. Sharing your screen in a meeting? Try the big screen view.`
       : "The host picks the topic. Hang tight for the next puzzle!"}
   </ModalText>
   <div {...stylex.attrs(s.row)}><Button id="mpLeave" onclick={leave}>🚪 Leave room</Button></div>

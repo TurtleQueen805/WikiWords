@@ -7,7 +7,7 @@ import { norm, safeUrl } from "../../util";
 import { game, loadShared, markFound } from "../game.svelte";
 import { toast, ui } from "../ui.svelte";
 import { onTeamDone, showResults } from "./battle.svelte";
-import { MP_COL, MP_MAX, TEAMS } from "./model";
+import { CODE_LEN, MP_COL, MP_MAX, TEAMS } from "./model";
 import { cleanReal } from "./names";
 import { closeMp, mpEnd, onFinish, showEmo } from "./play.svelte";
 import { mpErr, mpMe, mpPl, room, status, validName } from "./room.svelte";
@@ -15,17 +15,18 @@ import { mpErr, mpMe, mpPl, room, status, validName } from "./room.svelte";
 /* ----- guest ----- */
 export async function joinRoom(raw: string) {
   const code = raw.toUpperCase().replace(/[^A-Z]/g, "");
-  if (code.length !== 4) {
-    status("Room codes have 4 letters.", true);
+  if (code.length !== CODE_LEN) {
+    status(`Room codes have ${CODE_LEN} letters.`, true);
     return false;
   }
   status("Joining room " + code + "…");
   room.joining = true;
   try {
     const peer = await openPeer();
+    const conn = peer.connect(MP_PREFIX + code);
     await new Promise<void>((res, rej) => {
-      const conn = peer.connect(MP_PREFIX + code);
-      const t = setTimeout(() => rej({ type: "timeout" }), 12000);
+      let t = setTimeout(() => rej({ type: "timeout" }), 12000);
+      cancelJoin = () => rej({ type: "left" });
       peer.on("error", e => {
         clearTimeout(t);
         rej(e);
@@ -33,9 +34,17 @@ export async function joinRoom(raw: string) {
       conn.on("open", () => conn.send({ t: "hello", name: room.nick, real: cleanReal(room.real), v: 2 }));
       conn.on("data", d => {
         if (!d || typeof d !== "object") return;
-        if (d.t === "full") {
+        if (d.t === "full" || d.t === "denied") {
           clearTimeout(t);
-          rej({ type: "full" });
+          rej({ type: d.t });
+          return;
+        }
+        if (d.t === "wait" && !room.mp) {
+          // the host has a bouncer on: wait at the door (for up to 3 minutes)
+          clearTimeout(t);
+          t = setTimeout(() => rej({ type: "denied" }), 180000);
+          room.atDoor = true;
+          status("Knock knock! Waiting for the host to let you in…");
           return;
         }
         if (d.t === "welcome" && !room.mp) {
@@ -59,20 +68,28 @@ export async function joinRoom(raw: string) {
         if (room.mp && room.mp.conn === conn) guestData(d);
       });
       conn.on("close", () => {
+        clearTimeout(t);
+        rej({ type: "closed" }); // only matters while still joining
         if (room.mp && room.mp.conn === conn) mpEnd("The host ended the room. You can keep playing on your own.");
       });
     }).catch(e => {
+      conn.close(); // so the host sees us leave the door
       peer.destroy();
       throw e;
     });
     status("");
     closeMp();
   } catch (e) {
-    status(mpErr(e), true);
+    if ((e as { type?: string }).type === "left") status("");
+    else status(mpErr(e), true);
   }
-  room.joining = false;
+  cancelJoin = () => {};
+  room.joining = room.atDoor = false;
   return true;
 }
+/** stop waiting at the door */
+export const leaveQueue = () => cancelJoin();
+let cancelJoin = () => {};
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function guestData(d: any) {
   const mp = room.mp!;
