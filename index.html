@@ -201,13 +201,17 @@ body:not(.dark-board) .actions .ico{--accent-ico:#7a4fe0}
   background-blend-mode:color-dodge,screen,normal;background-size:300% 300%,9px 9px,100% 100%;
   background-position:var(--mx) var(--my),calc(var(--mx)*.2) calc(var(--my)*.2),0 0;filter:saturate(1.3) brightness(.95)}
 .tcg-glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.55),rgba(255,255,255,0) 45%);mix-blend-mode:overlay}
-.tcg-inner{position:absolute;inset:4.5%;display:flex;flex-direction:column;gap:3%;color:#1b1145}
+.tcg-inner{position:absolute;inset:4.5%;display:flex;flex-direction:column;gap:2.4%;color:#1b1145}
 .tcg-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2.5% 4%;border-radius:10px;background:linear-gradient(90deg,rgba(255,255,255,.92),rgba(255,247,230,.85));box-shadow:inset 0 0 0 1.5px rgba(122,47,192,.5)}
 .tcg-name{font-family:"Lilita One",Rubik,sans-serif;font-size:clamp(17px,5.4vw,23px);line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tcg-rar{flex:none;font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 7px;border-radius:99px;color:#fff;background:linear-gradient(90deg,#ff4fa3,#b98cff)}
-.tcg-art{position:relative;flex:0 0 46%;border-radius:8px;overflow:hidden;background:#1b1145;box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 4px 10px rgba(0,0,0,.35)}
-.tcg-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kenburns 9s ease-in-out infinite alternate}
-@keyframes kenburns{from{transform:scale(1.06) translate(-1.5%,1%)}to{transform:scale(1.2) translate(2%,-2%)}}
+.tcg-art{position:relative;flex:0 0 40%;border-radius:8px;overflow:hidden;background:#1b1145;box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 4px 10px rgba(0,0,0,.35)}
+.tcg-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%}
+/* photos close to the frame's shape fill it (with a slow drift); others sit whole on a blurred copy of themselves */
+.tcg-art.cover img{object-fit:cover;object-position:50% 35%;animation:kenburns 12s ease-in-out infinite alternate}
+.tcg-art .tcg-fill{position:absolute;inset:-12%;background:center/cover no-repeat;filter:blur(14px) saturate(1.3) brightness(.75);transform:scale(1.1)}
+.tcg-art.cover .tcg-fill,.tcg-fill[hidden]{display:none}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.07) translate(1%,-1%)}}
 .tcg-ph{position:absolute;inset:0;display:grid;place-items:center;font-family:"Lilita One",Rubik,sans-serif;font-size:56px;color:#fff;background:radial-gradient(circle at 30% 30%,#ff4fa3,#7a2fc0 60%,#1b1145)}
 /* the picture's own effect: a light band sweeping across + twinkling sparkles */
 .tcg-sweep{position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 48%,rgba(173,240,255,.4) 52%,transparent 60%);mix-blend-mode:screen;animation:sweep 3.2s ease-in-out infinite}
@@ -215,8 +219,10 @@ body:not(.dark-board) .actions .ico{--accent-ico:#7a4fe0}
 .tcg-spark{position:absolute;inset:0;background:radial-gradient(circle,#fff 0 1px,transparent 2px) 0 0/23px 19px,radial-gradient(circle,#fff 0 1px,transparent 1.8px) 11px 7px/31px 27px;mix-blend-mode:screen;animation:twinkle 1.6s steps(2) infinite;opacity:.5}
 @keyframes twinkle{50%{opacity:.15;background-position:3px 2px,14px 10px}}
 .tcg-type{font-size:11.5px;font-weight:800;letter-spacing:.4px;padding:1.6% 4%;border-radius:8px;background:rgba(27,17,69,.78);color:#ffd23f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tcg-body{flex:1;min-height:0;overflow:auto;padding:3% 4.5%;border-radius:10px;background:rgba(255,250,240,.93);box-shadow:inset 0 0 0 1.5px rgba(122,47,192,.35)}
-.tcg-body p{margin:0;font-size:clamp(12px,3.5vw,13.5px);line-height:1.4}
+.tcg-body{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;padding:3.5% 5.5%;border-radius:10px;background:linear-gradient(180deg,rgba(255,252,246,.97),rgba(255,246,232,.94));box-shadow:inset 0 0 0 1.5px rgba(122,47,192,.3),inset 0 2px 6px rgba(122,47,192,.08)}
+/* prose-style text: comfortable leading, balanced wrapping, sized to fit the box (see fitCardText) */
+.tcg-body p{margin:0;width:100%;font-size:15px;line-height:1.55;font-weight:500;letter-spacing:-.005em;color:#2e2266;text-wrap:pretty;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;font-feature-settings:"kern","liga";-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.tcg-body p::first-letter{font-weight:800;color:#7a2fc0}
 .tcg-foot{display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:.8px;color:#fff;text-transform:uppercase;padding:0 2%;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .tcg-ok{height:48px;padding:0 26px;font-size:17px;opacity:0;animation:btnIn .4s ease-out .9s forwards}
 @keyframes btnIn{to{opacity:1}}
@@ -585,6 +591,7 @@ body.bigscreen .toast{font-size:22px;padding:14px 26px}
     <div class="cntinfo" id="cntInfo"></div>
     <label class="switchrow"><span>🐢 Turk the Turtle stops by every 5 minutes</span><input type="checkbox" id="turkOn" role="switch"><i></i></label>
     <label class="switchrow"><span>✦ Words with a Wikipedia picture drop a holo card</span><input type="checkbox" id="cardsOn" role="switch"><i></i></label>
+    <label class="switchrow"><span>🧊 3D letters on the board</span><input type="checkbox" id="lettersOn3d" role="switch"><i></i></label>
     <details id="pasteBox">
       <summary>Paste text instead</summary>
       <textarea id="paste" placeholder="Paste any article or notes here…"></textarea>
@@ -628,7 +635,7 @@ body.bigscreen .toast{font-size:22px;padding:14px 26px}
         <div class="tcg-foil"></div>
         <div class="tcg-inner">
           <div class="tcg-head"><span class="tcg-name" id="tcgName"></span><span class="tcg-rar">✦ RARE</span></div>
-          <div class="tcg-art" id="tcgArt"><img id="tcgImg" alt=""><div class="tcg-ph" id="tcgPh"></div><div class="tcg-sweep"></div><div class="tcg-spark"></div></div>
+          <div class="tcg-art" id="tcgArt"><div class="tcg-fill" id="tcgFill" hidden></div><img id="tcgImg" alt=""><div class="tcg-ph" id="tcgPh"></div><div class="tcg-sweep"></div><div class="tcg-spark"></div></div>
           <div class="tcg-type" id="tcgType"></div>
           <div class="tcg-body"><p id="tcgText"></p></div>
           <div class="tcg-foot"><span>WikiWords</span><span id="tcgNo"></span></div>
@@ -1117,6 +1124,32 @@ const fx={
     for(const e of ents){const r=e.i/N|0,q=e.i%N;e.hopT=now+Math.hypot(r-c,q-c)*70;e.hopAmp=.6}
     ripples.push({x:V.x+V.size/2,y:V.y+V.size/2,t:now,color:"#ffd23f"});dirty=true}
 };
+/* Found-word letters sit on the word's colour. They turn white with a thin outline in a deep shade of that colour,
+   or, on very pale colours, a deep shade of the colour itself, never flat black. A theme's own found_letter wins if it reads well. */
+const FOUND_ALPHA={bubble:.78,neon:.44,pixel:.82,confetti:.78,wave:.78};
+function rgbOf(c){c=String(c||"").trim();let m=c.match(/^#([0-9a-f]{3,8})$/i);
+  if(m){let h=m[1];if(h.length<6)h=[...h.slice(0,3)].map(x=>x+x).join("");const v=parseInt(h.slice(0,6),16);return [v>>16,v>>8&255,v&255]}
+  m=c.match(/rgba?\(([^)]+)\)/i);if(m){const a=m[1].split(/[ ,\/]+/).map(parseFloat);return a.slice(0,3)}return null}
+const lum=([r,g,b])=>{const f=v=>(v/=255)<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);return .2126*f(r)+.7152*f(g)+.0722*f(b)};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const inkCache={};
+function foundInk(col,alpha,t){const k=col+"|"+alpha+"|"+t.base+"|"+t.found;if(inkCache[k])return inkCache[k];
+  const c=rgbOf(col),b=rgbOf(t.base)||[27,17,69];if(!c)return inkCache[k]={fill:t.found};
+  const bg=c.map((v,i)=>v*alpha+b[i]*(1-alpha)),own=rgbOf(t.found);
+  if(own&&contrast(own,bg)>=4.5&&TT&&TT.found!==TH.dark.found)return inkCache[k]={fill:t.found};
+  const deep=bg.map((v,i)=>Math.round(v*.28+[27,17,69][i]*.72)),rgb=a=>`rgb(${a.join(",")})`;
+  if(contrast([255,255,255],bg)>=1.9)return inkCache[k]={fill:"#ffffff",stroke:rgb(bg.map((v,i)=>Math.round(v*.45+[27,17,69][i]*.55)))};
+  return inkCache[k]={fill:rgb(deep)}}
+// 3D letters: a short stack of darker copies under each letter, like a chunky extruded toy
+let letters3d=false;try{letters3d=localStorage.getItem("wikiwords-3d")==="on"}catch(e){}
+const shadeCache={};
+function shade(col){if(shadeCache[col])return shadeCache[col];const c=rgbOf(col);if(!c)return shadeCache[col]="rgba(0,0,0,.45)";
+  const L=lum(c),k=L>.5?.55:.35,base=L>.5?[60,40,110]:[0,0,0];return shadeCache[col]=`rgb(${c.map((v,i)=>Math.round(v*k+base[i]*(1-k))).join(",")})`}
+function glyph(ch,x,y,size,stroke){const face=ctx.fillStyle;
+  if(letters3d){const d=Math.max(1.5,size*.055),n=Math.max(3,Math.round(d));ctx.save();ctx.shadowColor="transparent";ctx.fillStyle=stroke||shade(face);
+    for(let i=n;i>=1;i--){const o=d*i/n;ctx.fillText(ch,x+o*.55,y+o)}ctx.restore()}
+  if(stroke){ctx.save();ctx.lineJoin="round";ctx.lineWidth=Math.max(1.5,size*.07);ctx.strokeStyle=stroke;ctx.strokeText(ch,x,y);ctx.restore()}
+  ctx.fillText(ch,x,y)}
 function capsule(a,b,w,style,dash){const[x1,y1]=cellXY(a),[x2,y2]=cellXY(b);ctx.save();ctx.lineCap="round";ctx.lineWidth=w;ctx.strokeStyle=style;
   if(dash){ctx.setLineDash(dash);ctx.lineWidth=2.5}ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore()}
 let lastT=performance.now();
@@ -1168,12 +1201,12 @@ function frame(now){
     else if(effect==="wave")capsule(line[0],line.at(-1),c*.8,t.sel.replace(/[\d.]+\)$/,".25)"));
     else capsule(line[0],line.at(-1),c*.8,t.sel)}
   // letters
-  const foundCells=new Set();for(const p of S.placed)if(S.found.includes(p.w))p.cells.forEach(x=>foundCells.add(x));
+  const foundCells=new Map(),fa=FOUND_ALPHA[effect]||.78;for(const p of S.placed)if(S.found.includes(p.w)){const ink=foundInk(pc(p),fa,t);p.cells.forEach(x=>foundCells.set(x,ink))}
   ctx.textAlign="center";ctx.textBaseline="middle";
   for(const e of ents){if(now<e.delay)continue;
-    let s=e.s,dy=0,col=foundCells.has(e.i)?t.found:t.ink;
+    const fi=foundCells.get(e.i);let s=e.s,dy=0,col=fi?fi.fill:t.ink,stroke=fi&&fi.stroke;
     const hp=(now-e.hopT)/550;if(hp>=0&&hp<1){const h=Math.sin(hp*Math.PI);dy=-h*c*e.hopAmp;s*=1+h*.3}
-    const hn=(now-e.hintT)/2600;if(hn>=0&&hn<1){const h=Math.abs(Math.sin(hn*Math.PI*3));s*=1+h*.55;col=t.hint}
+    const hn=(now-e.hintT)/2600;if(hn>=0&&hn<1){const h=Math.abs(Math.sin(hn*Math.PI*3));s*=1+h*.55;col=t.hint;stroke=null}
     let rot=0,sx=1,glow=0;
     const sp=(now-(e.spinT||-1e9))/650;if(sp>=0&&sp<1){rot=(1-Math.pow(1-sp,3))*Math.PI*2;s*=1+Math.sin(sp*Math.PI)*.25}
     const fl=(now-(e.flipT||-1e9))/650;if(fl>=0&&fl<1)sx=Math.cos(fl*Math.PI*2);
@@ -1184,8 +1217,8 @@ function frame(now){
     if(pauseAmt>.01){ctx.globalAlpha=pauseAmt;ctx.fillStyle=t.ink;ctx.beginPath();ctx.arc(e.x,e.y,c*.09,0,7);ctx.fill()}
     ctx.globalAlpha=1-pauseAmt;if(ctx.globalAlpha<.02)continue;
     ctx.fillStyle=col;ctx.font=`800 ${c*.52*s*(1-pauseAmt*.7)}px Rubik,system-ui,sans-serif`;
-    if(rot||sx!==1||glow){ctx.save();ctx.translate(e.x,e.y+dy+c*.03);ctx.rotate(rot);ctx.scale(sx||.01,1);if(glow){ctx.shadowColor=effect==="neon"?"#3de0ff":col;ctx.shadowBlur=c*.6*glow;if(fh>=0&&fh<1)ctx.fillStyle="#fff"}ctx.fillText(e.ch,0,0);ctx.restore()}
-    else ctx.fillText(e.ch,e.x,e.y+dy+c*.03)}
+    if(rot||sx!==1||glow){ctx.save();ctx.translate(e.x,e.y+dy+c*.03);ctx.rotate(rot);ctx.scale(sx||.01,1);if(glow){ctx.shadowColor=effect==="neon"?"#3de0ff":col;ctx.shadowBlur=c*.6*glow;if(fh>=0&&fh<1)ctx.fillStyle="#fff"}glyph(e.ch,0,0,c*s,stroke);ctx.restore()}
+    else glyph(e.ch,e.x,e.y+dy+c*.03,c*s,stroke)}
   ctx.globalAlpha=1;
   if(zoomed){ctx.restore();zoomEdges()}
   // particles (pixel squares and confetti)
@@ -1327,6 +1360,7 @@ $("fxSel").onchange=()=>{effect=$("fxSel").value;try{localStorage.setItem("wikiw
 
 
 /* ================= special words + holo cards ================= */
+$("lettersOn3d").checked=letters3d;$("lettersOn3d").onchange=()=>{letters3d=$("lettersOn3d").checked;try{localStorage.setItem("wikiwords-3d",letters3d?"on":"off")}catch(e){}dirty=true};
 let cardsOn=true;try{cardsOn=localStorage.getItem("wikiwords-cards")!=="off"}catch(e){}
 $("cardsOn").checked=cardsOn;
 $("cardsOn").onchange=()=>{cardsOn=$("cardsOn").checked;try{localStorage.setItem("wikiwords-cards",cardsOn?"on":"off")}catch(e){}renderList();dirty=true;checkPictures()};
@@ -1381,15 +1415,35 @@ let cardOpen=false,afterCard=null,cardPaused=false,lightRaf=0;
 async function showCard(p){if(cardOpen)return;cardOpen=true;
   const L=$("cardLayer"),num=S.placed.indexOf(p)+1;
   $("tcgName").textContent=p.show;$("tcgType").textContent=`Rare find · ${S.title}`;$("tcgNo").textContent=`No. ${String(num).padStart(2,"0")}/${String(S.placed.length).padStart(2,"0")}`;
-  const F=(S.info&&S.info.facts)||{};$("tcgText").textContent=F[p.w]||"Loading a fact…";
-  const img=$("tcgImg");img.removeAttribute("src");img.hidden=true;$("tcgPh").hidden=false;$("tcgPh").textContent=p.show[0].toUpperCase();
-  cardData(p).then(d=>{if(!cardOpen)return;const src=d.img||(S.info&&S.info.thumb)||"";if(src){img.onload=()=>{img.hidden=false;$("tcgPh").hidden=true};img.src=src}
-    if(!F[p.w])$("tcgText").textContent=d.text||`You found ${p.show}, one of the rare words in this puzzle!`});
+  const F=(S.info&&S.info.facts)||{};setCardText(F[p.w]||"Loading a fact…");
+  const img=$("tcgImg"),art=$("tcgArt"),fill=$("tcgFill");img.removeAttribute("src");img.hidden=true;fill.hidden=true;art.classList.remove("cover");$("tcgPh").hidden=false;$("tcgPh").textContent=p.show[0].toUpperCase();
+  cardData(p).then(d=>{if(!cardOpen)return;const src=d.img||(S.info&&S.info.thumb)||"";
+    if(src){img.onload=()=>{const r=art.getBoundingClientRect(),ia=img.naturalWidth/img.naturalHeight,fa=r.width/r.height||1.4;
+        // fill the frame only if that crops less than about a fifth of the photo
+        art.classList.toggle("cover",Math.min(ia,fa)/Math.max(ia,fa)>.8);fill.style.backgroundImage=`url("${src.replace(/"/g,"%22")}")`;fill.hidden=false;
+        img.hidden=false;$("tcgPh").hidden=true};img.src=src}
+    if(!F[p.w])setCardText(d.text||`You found ${p.show}, one of the rare words in this puzzle!`)});
   // solo games pause while the card is up; shared rooms keep running
   cardPaused=false;if(!(typeof mp!=="undefined"&&mp)&&!paused&&!S.done){setPause(true);$("pausedCover").hidden=true;cardPaused=true}
   L.classList.remove("out");$("tcgWrap").classList.remove("floating");L.hidden=false;
   setTimeout(()=>{if(cardOpen)$("tcgWrap").classList.add("floating")},1000);
-  speedLines();startLight();setTimeout(()=>$("tcgOk").focus({preventScroll:true}),950)}
+  fitCardText();speedLines();startLight();setTimeout(()=>$("tcgOk").focus({preventScroll:true}),950)}
+// Card text: shrink a little to fit, then end at a whole sentence (or word) with an ellipsis, so nothing is cut mid-line.
+let cardFull="";
+function setCardText(t){cardFull=String(t||"").replace(/\s+/g," ").trim();$("tcgText").textContent=cardFull;fitCardText()}
+function fitCardText(){const box=document.querySelector(".tcg-body"),el=$("tcgText");if(!box||$("cardLayer").hidden)return;
+  const over=()=>el.scrollHeight>box.clientHeight-parseFloat(getComputedStyle(box).paddingTop)*2+1;
+  el.textContent=cardFull;let fs=15;el.style.fontSize=fs+"px";el.style.lineHeight="1.55";
+  while(over()&&fs>12){fs-=.5;el.style.fontSize=fs+"px";if(fs<=13.5)el.style.lineHeight="1.45"}
+  if(!over())return;
+  const sents=cardFull.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g)||[cardFull];
+  // a shorter text can go back up to a comfier size
+  const grow=()=>{while(fs<15){fs+=.5;el.style.fontSize=fs+"px";el.style.lineHeight=fs<=13.5?"1.45":"1.55";if(over()){fs-=.5;el.style.fontSize=fs+"px";el.style.lineHeight=fs<=13.5?"1.45":"1.55";break}}};
+  for(let n=sents.length-1;n>=1;n--){el.textContent=sents.slice(0,n).join("").trim();if(!over()){grow();return}}
+  const words=cardFull.split(" ");let lo=1,hi=words.length;
+  while(lo<hi){const m=(lo+hi+1)>>1;el.textContent=words.slice(0,m).join(" ")+"…";if(over())hi=m-1;else lo=m}
+  el.textContent=words.slice(0,lo).join(" ").replace(/[,;:\-–—]+$/,"")+"…"}
+addEventListener("resize",()=>{if(cardOpen)fitCardText()});document.fonts&&document.fonts.ready.then(()=>{if(cardOpen)fitCardText()});
 function closeCard(){if(!cardOpen)return;const L=$("cardLayer");L.classList.add("out");cancelAnimationFrame(lightRaf);
   setTimeout(()=>{L.hidden=true;L.classList.remove("out");cardOpen=false;if(cardPaused){cardPaused=false;setPause(false)}
     if(afterCard){const f=afterCard;afterCard=null;setTimeout(f,200)}},reduce?0:350)}
