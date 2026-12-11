@@ -26,7 +26,14 @@
 
 <script lang="ts" generics="T extends string">
   type Option = { value: T; label: string; caption: string };
-  type Props = { id: string; label: string; options: Option[]; value: T; onpick: (v: T) => void; dataKey: "m" | "n" };
+  type Props = {
+    id: string;
+    label: string;
+    options: Option[];
+    value: T;
+    onpick: (v: T) => void;
+    dataKey: "m" | "n" | "d";
+  };
   let { id, label, options, value, onpick, dataKey }: Props = $props();
 </script>
 
@@ -38,6 +45,7 @@
       aria-checked={o.value === value}
       data-m={dataKey === "m" ? o.value : undefined}
       data-n={dataKey === "n" ? o.value : undefined}
+      data-d={dataKey === "d" ? o.value : undefined}
       onclick={() => onpick(o.value)}
       {...stylex.attrs(s.btn, o.value === value && s.on)}
     >

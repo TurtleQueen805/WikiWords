@@ -33,8 +33,8 @@
 <div id="mpStart">
   <ModalTitle id="mpTitle" text="Play " bold="together" />
   <ModalText>
-    Make a private room and share its code. Only people with the code can join. There's no chat, just emoji cheers.
-    Great for family game night or a team meeting.
+    Make a private room and share its code. Only people with the code can knock, and the host lets them in. There's no
+    chat, just emoji cheers. Great for family game night or a team meeting.
   </ModalText>
   <YourName />
   <div {...stylex.attrs(s.grid)}>

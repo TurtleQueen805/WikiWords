@@ -51,7 +51,8 @@ Your game saves as you play, so you can close the page and pick it up later.
 
 ## Play together
 
-Open a room, share the four-letter code, and up to 20 friends can join from their own devices.
+Open a room and share the six-letter code. Friends knock from their own devices and you let them in, up to
+20 players.
 
 - **🤝 Co-op:** everyone works on the same grid.
 - **🏁 Race:** first to find them all wins.

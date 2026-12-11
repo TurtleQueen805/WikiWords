@@ -5,7 +5,7 @@
 //   everything else    the website (static files)
 //
 // The rooms Worker has no public address. The only way in is through here.
-const CODE = /^[BCDFGHJKLMNPQRSTVWXZ]{4}$/;
+const CODE = /^[BCDFGHJKLMNPQRSTVWXZ]{6}$/;
 const TICKET_MS = 2 * 60 * 1000;
 
 export default {
@@ -22,7 +22,7 @@ export default {
     }
     if (url.pathname === "/test") return testPage();
     if (url.pathname === "/echo") return echo(req, url);
-    const m = url.pathname.match(/^\/room\/([A-Z]{4})$/);
+    const m = url.pathname.match(/^\/room\/([A-Z]{6})$/);
     if (m) {
       if (!CODE.test(m[1])) return new Response("Not found", { status: 404 });
       if (req.headers.get("Upgrade") !== "websocket") return new Response("Expected a WebSocket", { status: 426 });

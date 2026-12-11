@@ -65,5 +65,8 @@ These are checked by `app/scripts/check-pins.js` and the pnpm settings:
   third party besides Wikipedia.
 - Wikipedia text is shown as text; HTML from search results is stripped with `DOMParser` before use.
 - Themes are data only and are validated before they are bundled.
+- Room codes are six random letters (64 million possibilities, no vowels so they can't spell words).
+  By default a bouncer holds each guest at the door, seeing nothing of the room, until the host
+  lets them in.
 - Multiplayer rooms need a short-lived signed ticket, check the request origin and rate-limit by
   address (see `site/README.md`).

@@ -7,7 +7,9 @@
    {"ok":true} on accept. The host receives {from,d} and {left}, and sends {to,d} or {to,kick}. */
 
 export const MP_PREFIX = "wikiwords-room-";
-export type PeerError = { type: "busy" | "network" | "unavailable-id" | "peer-unavailable" | "full" | "timeout" };
+export type PeerError = {
+  type: "busy" | "network" | "unavailable-id" | "peer-unavailable" | "full" | "timeout" | "denied" | "closed";
+};
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Fn = (...a: any[]) => void;
 
@@ -167,6 +169,10 @@ export class Conn extends Emitter {
       ws = this.ws = await roomSocket(code, "guest");
     } catch (e) {
       this.p.emit("error", (e as PeerError)?.type ? e : { type: "network" });
+      return;
+    }
+    if (this.done) {
+      ws.close(1000); // gave up while the ticket was on its way
       return;
     }
     ws.onmessage = e => {
