@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="76" viewBox="0 0 320 76" role="img" aria-label="Play now">
+  <defs>
+    <radialGradient id="p1" cx="12%" cy="10%" r="80%"><stop offset="0" stop-color="#ff4fa3" stop-opacity=".55"/><stop offset="1" stop-color="#ff4fa3" stop-opacity="0"/></radialGradient>
+    <radialGradient id="p2" cx="92%" cy="95%" r="70%"><stop offset="0" stop-color="#3de0ff" stop-opacity=".45"/><stop offset="1" stop-color="#3de0ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="pring" x1="0" x2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff4fa3"/></linearGradient>
+  </defs>
+  <rect x="3" y="3" width="314" height="70" rx="35" fill="#1b1145"/>
+  <rect x="3" y="3" width="314" height="70" rx="35" fill="url(#p1)"/>
+  <rect x="3" y="3" width="314" height="70" rx="35" fill="url(#p2)"/>
+  <rect x="3" y="3" width="314" height="70" rx="35" fill="none" stroke="url(#pring)" stroke-width="5"/>
+  <circle cx="40" cy="38" r="23" fill="#ffd23f"/>
+  <path d="M33 26 L53 38 L33 50 Z" fill="#2a1d5c" stroke="#2a1d5c" stroke-width="3" stroke-linejoin="round"/>
+  <text x="76" y="50" font-family="'Lilita One', 'Arial Rounded MT Bold', 'Trebuchet MS', Verdana, sans-serif" font-weight="800" font-size="36" fill="#fff" letter-spacing="1">PLAY <tspan fill="#ffd23f">NOW</tspan></text>
+</svg>
