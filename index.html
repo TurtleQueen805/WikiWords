@@ -30,7 +30,11 @@ body{
   height:100dvh;overflow:hidden;color:var(--text);font:16px/1.4 Rubik,system-ui,sans-serif;
   background:var(--bg);
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+@media (display-mode:standalone),(display-mode:fullscreen){
+  .bar{padding-top:calc(10px + env(safe-area-inset-top))!important}
+  .foot{padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}
 }
 #bg{position:fixed;inset:0;width:100vw;height:100dvh;z-index:0;display:block}
 .bar,.play,.foot{position:relative;z-index:1}
@@ -47,6 +51,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
 /* ---------- top bar ---------- */
 .bar{position:relative;display:flex;align-items:center;gap:10px;padding:10px clamp(10px,2vw,22px)}
+/* header and footer float over the letter canvas as frosted glass, so letters panned underneath stay out of the way */
+.bar,.foot{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2)}
+.bar{border-bottom:1px solid var(--panel-line)}
 .bar .logo{font-size:clamp(22px,3vw,30px);flex:none}
 .topic{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:800;font-size:clamp(14px,1.8vw,18px);color:var(--mute)}
 .topic span{color:var(--text)}
@@ -66,7 +73,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .play{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,26vw,320px);gap:clamp(10px,2vw,24px);padding:0 clamp(10px,2vw,22px) clamp(10px,2vw,22px);min-height:0}
 .board{container-type:size;display:grid;place-items:center;min-height:0}
 .gridwrap{position:relative;width:100cqmin;height:100cqmin}
-#grid{position:absolute;inset:0;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+#grid{position:absolute;inset:0;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body,.play,.board,.side{touch-action:none}
 .board{position:relative;padding-right:52px}
 /* zoom controls: a pill in the board's corner (beside the grid on wide screens, under it on phones) */
 .zoombar{position:absolute;right:0;bottom:4px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border-radius:999px;background:var(--panel);border:1.5px solid var(--panel-line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -77,7 +85,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .zoombar #zLvl{height:24px;font-size:12px;opacity:.85}
 .gridwrap.zoomed #grid{cursor:crosshair}.gridwrap.grab #grid{cursor:grab}.gridwrap.panning #grid{cursor:grabbing}
 @media (max-aspect-ratio:1/1),(max-width:700px){
-  .board{place-items:start center;padding:0 0 48px}
+  .board{place-items:center;padding:0 0 48px}
   .zoombar{flex-direction:row;left:50%;right:auto;bottom:0;transform:translateX(-50%);gap:4px;padding:2px 4px}
   .zoombar button{width:42px;height:40px}
   .zoombar #zLvl{width:46px;height:40px}
@@ -103,10 +111,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .themechip{flex:none;height:44px;padding:0 12px;gap:6px;font-size:14px;max-width:190px}
 .themechip .chipname{overflow:hidden;text-overflow:ellipsis}
 .themechip[aria-pressed=false]{opacity:.65;text-decoration:line-through}
-body.themed .bar{background:var(--th-head,transparent);color:var(--th-head-text,inherit)}
+body.themed .bar{background:var(--th-head,color-mix(in srgb,var(--bg) 72%,transparent));color:var(--th-head-text,inherit)}
 body.themed .bar .logo b{color:var(--th-logo,var(--yellow))!important}
 body.themed .bar .topic,body.themed .bar .topic span{color:var(--th-head-text,inherit)}
-body.themed .foot{background:var(--th-foot,transparent);color:var(--th-foot-text,var(--mute))}
+body.themed .foot{background:var(--th-foot,color-mix(in srgb,var(--bg) 72%,transparent));color:var(--th-foot-text,var(--mute))}
 body.themed .foot a,body.themed .foot .donate{color:var(--th-foot-link,var(--link))!important}
 body.themed .toast{background:var(--th-toast,var(--yellow));color:var(--th-toast-text,#2a1d5c)}
 body.themed .progress div{background:var(--yellow)}
@@ -310,18 +318,21 @@ body.offline .stats::before{content:"📴";align-self:center;font-size:16px;marg
 
 /* portrait / phones: grid on top, words below */
 @media (max-aspect-ratio:1/1),(max-width:700px){
-  .foot{font-size:11px;padding:2px 8px 6px;gap:2px 10px}
+  /* one footer: the action tiles and the credits share a single docked bar */
+  .foot{font-size:10.5px;line-height:1.35;padding:8px 10px 6px;gap:1px 8px;background:var(--th-foot,var(--panel));border-top:1.5px solid var(--panel-line);border-radius:18px 18px 0 0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .foot>.actions{flex:1 1 100%;order:-1;margin-bottom:6px}
+  .foot .ver{display:none}
+  .play{padding-bottom:6px}
   /* facts drawer: swipe left or tap outside to close (mobile layout only) */
   .learn{touch-action:pan-y}.learn.dragging{transition:none}
   .scrim{display:block;position:fixed;inset:0;z-index:14;background:rgba(10,6,30,.45);opacity:0;pointer-events:none;transition:opacity .3s}
   .scrim.on{opacity:1;pointer-events:auto}
   .learn .grab{display:block;position:absolute;right:6px;top:50%;width:5px;height:56px;margin-top:-28px;border-radius:9px;background:var(--panel-line)}
-  /* header: row 1 = logo + buttons, row 2 = timer, found count, topic */
-  .bar{flex-wrap:wrap;gap:8px;row-gap:6px}
-  .bar::after{content:"";order:2;flex-basis:100%;height:0}
-  .bar .logo{margin-right:auto}
-  .bar .stats{order:3}
-  .topic{order:4;flex:1 1 0;font-size:14px}
+  /* header: one row = logo, timer + found count, buttons. The topic line moves into the word card. */
+  .bar{gap:8px;padding-top:8px;padding-bottom:8px}
+  .bar .stats{margin-right:auto;gap:6px}
+  .bar>*{flex:none}.bar .logo{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+  .words>.topic{display:block;flex:none;font-size:12.5px;margin:0 0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bar .newbtn .lbl{display:none}
   .play,.play.three{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   .side{gap:8px}
@@ -339,7 +350,8 @@ body.offline .stats::before{content:"📴";align-self:center;font-size:16px;marg
   .actions .fxrow select{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;font-size:16px}
 }
 @media (min-width:600px) and (max-aspect-ratio:1/1){.bar .newbtn .lbl{display:inline}.bar .newbtn{width:auto;padding:0 16px}}
-@media (max-width:420px){.pill{height:34px;padding:0 9px;font-size:14px;gap:4px}.bar .logo{font-size:21px}.bar .btn.icon,.bar .newbtn{width:40px;height:40px;padding:0}.bar{gap:6px}.pill .staric{display:none}}
+@media (max-width:420px){.pill{height:34px;padding:0 9px;font-size:14px;gap:4px}.bar .logo{font-size:19px}.bar .btn.icon,.bar .newbtn{width:40px;height:40px;padding:0}.bar{gap:6px}.pill .staric{display:none}}
+@media (max-width:380px){.bar .btn.icon,.bar .newbtn{width:36px;height:36px}.bar{gap:5px;padding-left:8px;padding-right:8px}.bar .logo{font-size:15.5px}.bar .pill{padding:0 6px;gap:3px}.bar .stats{gap:5px}}
 
 /* ---------- setup overlay ---------- */
 .overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(14,8,40,.72);backdrop-filter:blur(8px)}
@@ -538,7 +550,7 @@ body.bigscreen .toast{font-size:22px;padding:14px 26px}
       <ul class="wl" id="wl"></ul>
       <div class="progress"><div id="bar"></div></div>
     </section>
-    <div class="actions">
+    <div class="actions" id="actions">
       <button class="btn" id="hintBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.3 1.1 2.2h5c0-.9.3-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg> Hint</button>
       <button class="btn" id="shuffleBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg> Shuffle</button>
       <button class="btn learnbtn" id="learnBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg> Facts</button>
@@ -943,7 +955,7 @@ document.addEventListener("visibilitychange",()=>{tStart=Date.now()-S.elapsed*10
 
 /* ---------- selecting ---------- */
 let anchor=null,line=[],dragging=false;
-function cellFromEvent(e){if(e.clientX<V.x||e.clientY<V.y||e.clientX>=V.x+V.size||e.clientY>=V.y+V.size)return null;
+function cellFromEvent(e){
   const c=Math.floor((e.clientX-B.x)/B.cell),rr=Math.floor((e.clientY-B.y)/B.cell);
   if(c<0||rr<0||c>=S.N||rr>=S.N)return null;return rr*S.N+c}
 function pathTo(s,e){
@@ -977,12 +989,7 @@ const praise=w=>{const n=theme&&theme.notifications;
   if(n&&n.found)return n.found[Math.random()*n.found.length|0].replace(/\{word\}/gi,w)+(theme.icons&&theme.icons.found?" "+theme.icons.found:"");
   return `${PRAISE[Math.random()*PRAISE.length|0]} ${w}`};
 const g=$("grid");
-g.addEventListener("pointerdown",e=>{if(S.done||paused)return;const i=cellFromEvent(e);if(i==null)return;e.preventDefault();
-  if(anchor!=null&&!dragging&&line.length===1&&i!==anchor){line=pathTo(anchor,e);finish();return}
-  anchor=i;line=[i];dragging=true;g.setPointerCapture(e.pointerId);drawHL()});
-g.addEventListener("pointermove",e=>{if(!dragging)return;line=pathTo(anchor,e);drawHL()});
-g.addEventListener("pointerup",()=>{if(!dragging)return;dragging=false;if(line.length>1)finish();else drawHL()});
-g.addEventListener("pointercancel",()=>{dragging=false;anchor=null;line=[];drawHL()});
+// pointer input for the board lives with the map controls below (search "the board is a map")
 function finish(){const hit=tryMatch();anchor=null;if(!hit){const l=line;setTimeout(()=>{if(line===l){line=[];drawHL()}},180)}else line=[];drawHL()}
 
 /* ---------- actions ---------- */
@@ -1078,20 +1085,38 @@ for(const k in TH)Object.assign(TH[k],{found:"#1b1145",hint:"#ff4fa3"});
 let TT=null; // canvas colours of the active theme
 const th=()=>TT||(isDark()?TH.dark:TH.light);
 const SP=24; // page dot spacing
-function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);bgCache=null;layoutBoard()}
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);bgCache=null;dotPat=null;layoutBoard()}
 /* Zoom: V is the on-screen square the board lives in, Z the zoom level, ZC the point of the board (0..1) at the view's centre.
    B is the full board after zoom and pan, so it can be bigger than V; drawing is clipped to V while zoomed. */
 const zMax=()=>Math.min(4,Math.max(2,(S.N||10)/5)); // bigger grids may zoom further
-function clampView(){Z=Math.min(zMax(),Math.max(1,Z));if(Z<1.02)Z=1;const h=.5/Z;ZC=[Math.min(1-h,Math.max(h,ZC[0])),Math.min(1-h,Math.max(h,ZC[1]))]}
+// the view's centre always stays over the board, so it can't be lost off screen
+function clampView(){Z=Math.min(zMax(),Math.max(.5,Z));if(Math.abs(Z-1)<.02)Z=1;ZC=[Math.min(1,Math.max(0,ZC[0])),Math.min(1,Math.max(0,ZC[1]))]}
 function layoutBoard(){const r=$("gridwrap").getBoundingClientRect();V={x:r.left,y:r.top,size:r.width};clampView();const sz=V.size*Z;
   B={x:V.x+V.size/2-ZC[0]*sz,y:V.y+V.size/2-ZC[1]*sz,size:sz,cell:sz/(S.N||10)};dirty=true}
-function themeChanged(){bgCache=null;dirty=true;document.querySelector('meta[name="theme-color"]').content=th().base}
+function themeChanged(){bgCache=null;dotPat=null;dirty=true;document.querySelector('meta[name="theme-color"]').content=th().base}
+let dotPat=null,ptrXY=null;
+function dotLayer(now){const t=th(),ds=SP*Z;
+  if(!dotPat){const c=document.createElement("canvas"),n=Math.round(SP*DPR);c.width=c.height=n;const x=c.getContext("2d");x.fillStyle=t.dot;x.beginPath();x.arc(n/2,n/2,1.3*DPR,0,7);x.fill();dotPat=ctx.createPattern(c,"repeat")}
+  // the dot matrix moves and scales with the board, so panning feels like sliding one big canvas
+  dotPat.setTransform(new DOMMatrix([Z/DPR,0,0,Z/DPR,B.x,B.y]));ctx.fillStyle=dotPat;ctx.fillRect(0,0,W,H);
+  const each=(x0,x1,y0,y1,fn)=>{const kx=Math.ceil((x0-B.x-ds/2)/ds),ky=Math.ceil((y0-B.y-ds/2)/ds);
+    for(let yy=B.y+ds/2+ky*ds;yy<=y1;yy+=ds)for(let xx=B.x+ds/2+kx*ds;xx<=x1;xx+=ds)fn(xx,yy)};
+  const rad=1.3*Math.min(1.6,Math.max(.7,Z));
+  // pointer: nearby dots light up like a torch on the matrix
+  if(ptrXY&&!paused){const R=Math.max(90,ds*4);ctx.fillStyle=t.sel.replace(/,\s*[\d.]+\)$/,",1)");
+    each(ptrXY[0]-R,ptrXY[0]+R,ptrXY[1]-R,ptrXY[1]+R,(x,y)=>{const d=Math.hypot(x-ptrXY[0],y-ptrXY[1]);if(d<R){const a=Math.pow(1-d/R,2);ctx.globalAlpha=a*.55;ctx.beginPath();ctx.arc(x,y,rad*(1+a*1.2),0,7);ctx.fill()}});ctx.globalAlpha=1}
+  // selecting: dots along the drag line pulse in the selection colour
+  if(line.length>1){const[x1,y1]=cellXY(line[0]),[x2,y2]=cellXY(line.at(-1)),L=Math.hypot(x2-x1,y2-y1)||1,w=B.cell*.9,pulse=.6+.4*Math.sin(now/140);
+    ctx.fillStyle=t.sel.replace(/,\s*[\d.]+\)$/,",1)");
+    each(Math.min(x1,x2)-w,Math.max(x1,x2)+w,Math.min(y1,y2)-w,Math.max(y1,y2)+w,(x,y)=>{const u=Math.max(0,Math.min(1,((x-x1)*(x2-x1)+(y-y1)*(y2-y1))/(L*L))),d=Math.hypot(x-(x1+u*(x2-x1)),y-(y1+u*(y2-y1)));
+      if(d<w){const a=(1-d/w)*pulse;ctx.globalAlpha=a*.8;ctx.beginPath();ctx.arc(x,y,rad*(1+a*1.4),0,7);ctx.fill()}});ctx.globalAlpha=1}
+  return each}
 function paintBg(){
   const c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;const x=c.getContext("2d");x.scale(DPR,DPR);const t=th();
   x.fillStyle=t.base;x.fillRect(0,0,W,H);
   const rg=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,col+"00");x.fillStyle=g;x.fillRect(0,0,W,H)};
   rg(W*.15,H*.1,Math.max(W,H)*.5,t.g1);if(t.g2)rg(W*.9,H*.9,Math.max(W,H)*.45,t.g2);
-  x.fillStyle=t.dot;for(let yy=SP/2;yy<H;yy+=SP)for(let xx=SP/2;xx<W;xx+=SP){x.beginPath();x.arc(xx,yy,1.3,0,7);x.fill()}
+  dotPat=null; // dots are drawn per frame, pinned to the board (see dotLayer)
   return c}
 const cellXY=i=>[B.x+(i%S.N+.5)*B.cell,B.y+((i/S.N|0)+.5)*B.cell];
 function spawnLetters(){
@@ -1119,7 +1144,7 @@ const fx={
       else if(effect==="wave"){e.flipT=now+k*70;e.hopT=now+k*70;e.hopAmp=.25}});
     if(effect==="bubble"||effect==="wave")ripples.push({x:m[0],y:m[1],t:now,color:col});
     if(effect==="neon")ripples.push({x:m[0],y:m[1],t:now,color:col,glow:true})},
-  hint(c){const e=ents[c];if(e){e.hintT=performance.now();dirty=true}},
+  hint(c){const e=ents[c];if(e){e.hintT=performance.now();dirty=true;if(!reduce){const[x,y]=cellXY(c);ripples.push({x,y,t:performance.now(),color:th().hint})}}},
   win(){if(reduce)return;const now=performance.now(),N=S.N,c=(N-1)/2;
     for(const e of ents){const r=e.i/N|0,q=e.i%N;e.hopT=now+Math.hypot(r-c,q-c)*70;e.hopAmp=.6}
     ripples.push({x:V.x+V.size/2,y:V.y+V.size/2,t:now,color:"#ffd23f"});dirty=true}
@@ -1170,15 +1195,14 @@ function frame(now){
   if(!busy&&!dirty)return;dirty=false;
   if(!bgCache)bgCache=paintBg();
   ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bgCache,0,0);ctx.setTransform(DPR,0,0,DPR,0,0);
+  const eachDot=dotLayer(now);if(line.length>1)busy=true;
   const t=th(),c=B.cell;
   // ripples: page dots light up in a ring spreading from a found word
   ripples=ripples.filter(r=>now-r.t<1400);
   for(const r of ripples){const R=(now-r.t)/1000*900,fade=1-(now-r.t)/1400;ctx.fillStyle=r.color;
-    const x0=Math.max(SP/2,Math.floor((r.x-R-40)/SP)*SP+SP/2),x1=Math.min(W,r.x+R+40),y0=Math.max(SP/2,Math.floor((r.y-R-40)/SP)*SP+SP/2),y1=Math.min(H,r.y+R+40);
-    for(let yy=y0;yy<y1;yy+=SP)for(let xx=x0;xx<x1;xx+=SP){const d=Math.abs(Math.hypot(xx-r.x,yy-r.y)-R);if(d<36){const a=(1-d/36)*fade;ctx.globalAlpha=a;ctx.beginPath();ctx.arc(xx,yy,(1.3+a*2.6)*(r.glow?1.5:1),0,7);ctx.fill()}}}
+    eachDot(Math.max(0,r.x-R-40),Math.min(W,r.x+R+40),Math.max(0,r.y-R-40),Math.min(H,r.y+R+40),(xx,yy)=>{const d=Math.abs(Math.hypot(xx-r.x,yy-r.y)-R);if(d<36){const a=(1-d/36)*fade;ctx.globalAlpha=a;ctx.beginPath();ctx.arc(xx,yy,(1.3+a*2.6)*(r.glow?1.5:1),0,7);ctx.fill()}})}
   ctx.globalAlpha=1;
   if(!S.N||!ents.length)return;
-  const zoomed=Z>1;if(zoomed){ctx.save();ctx.beginPath();ctx.roundRect?ctx.roundRect(V.x,V.y,V.size,V.size,14):ctx.rect(V.x,V.y,V.size,V.size);ctx.clip()}
   // LED dots under every cell
   ctx.fillStyle=t.led;for(let i=0;i<S.N*S.N;i++){const[x,y]=cellXY(i);ctx.beginPath();ctx.arc(x,y,c*.42,0,7);ctx.fill()}
   // answers, found words, current selection
@@ -1220,7 +1244,6 @@ function frame(now){
     if(rot||sx!==1||glow){ctx.save();ctx.translate(e.x,e.y+dy+c*.03);ctx.rotate(rot);ctx.scale(sx||.01,1);if(glow){ctx.shadowColor=effect==="neon"?"#3de0ff":col;ctx.shadowBlur=c*.6*glow;if(fh>=0&&fh<1)ctx.fillStyle="#fff"}glyph(e.ch,0,0,c*s,stroke);ctx.restore()}
     else glyph(e.ch,e.x,e.y+dy+c*.03,c*s,stroke)}
   ctx.globalAlpha=1;
-  if(zoomed){ctx.restore();zoomEdges()}
   // particles (pixel squares and confetti)
   if(parts.length){parts=parts.filter(q=>now-q.t0<q.life);
     for(const q of parts){const age=(now-q.t0)/1000,lf=(now-q.t0)/q.life;
@@ -1231,89 +1254,117 @@ function frame(now){
       else{ctx.save();ctx.translate(x,y);ctx.rotate(q.rot+q.vr*age);ctx.fillRect(-q.size/2,-q.size/3,q.size,q.size*.66);ctx.restore()}}
     ctx.globalAlpha=1}
 }
-addEventListener("resize",resize);new ResizeObserver(layoutBoard).observe($("gridwrap"));
+addEventListener("resize",resize);{const ro=new ResizeObserver(()=>layoutBoard());ro.observe($("gridwrap"));ro.observe(document.querySelector(".board"));ro.observe(document.querySelector(".bar"));ro.observe(document.querySelector(".foot"))}
 document.fonts&&document.fonts.ready.then(()=>dirty=true);
-g.addEventListener("pointermove",e=>{const i=dragging?-1:cellFromEvent(e);if(i!==hover){hover=i??-1;dirty=true}});
-g.addEventListener("pointerleave",()=>{hover=-1;dirty=true});
+
 resize();requestAnimationFrame(frame);
 
-/* ---------- zoom: pinch / Ctrl+scroll / buttons / keys, remembered per puzzle ---------- */
-const gw=$("gridwrap");
-// thin scroll bars along the bottom and right edges show which part of the board is in view
-function zoomEdges(){const t=th(),w=V.size,v=1/Z,a=ZC[0]-v/2,b=ZC[1]-v/2,pad=6,len=w-pad*2;ctx.save();ctx.lineCap="round";ctx.lineWidth=4;
-  ctx.strokeStyle=t.led.replace(/[\d.]+\)$/,".22)");ctx.beginPath();ctx.moveTo(V.x+pad,V.y+w-4);ctx.lineTo(V.x+w-pad,V.y+w-4);ctx.moveTo(V.x+w-4,V.y+pad);ctx.lineTo(V.x+w-4,V.y+w-pad);ctx.stroke();
-  ctx.strokeStyle=t.hint;ctx.beginPath();ctx.moveTo(V.x+pad+a*len,V.y+w-4);ctx.lineTo(V.x+pad+(a+v)*len,V.y+w-4);ctx.moveTo(V.x+w-4,V.y+pad+b*len);ctx.lineTo(V.x+w-4,V.y+pad+(b+v)*len);ctx.stroke();ctx.restore()}
+/* ---------- the board is a map: the whole background canvas holds the letters, the UI floats on top ----------
+   One finger (or the mouse) on a letter selects; on open canvas it drags the map. Two fingers pinch and pan.
+   Scroll or trackpad pinch zooms toward the pointer, double-click or double-tap open canvas zooms in. Remembered per puzzle. */
+const gw=$("gridwrap"),boardEl=document.querySelector(".board");
+const ZMIN=.5;
 function setView(z,cx,cy){const o=B;Z=z;ZC=[cx,cy];layoutBoard();
   // move letters with the board so nothing lags behind while zooming
   if(o.size){const f=B.size/o.size;for(const e of ents){e.x=B.x+(e.x-o.x)*f;e.y=B.y+(e.y-o.y)*f}}
   zoomUI();saveZoomSoon()}
 // zoom to z keeping the screen point (px,py) still
-function zoomAt(z,px,py){z=Math.min(zMax(),Math.max(1,z));const u=(px-B.x)/B.size,v=(py-B.y)/B.size,sz=V.size*z;
+function zoomAt(z,px,py){z=Math.min(zMax(),Math.max(ZMIN,z));const u=(px-B.x)/B.size,v=(py-B.y)/B.size,sz=V.size*z;
   setView(z,u+(V.x+V.size/2-px)/sz,v+(V.y+V.size/2-py)/sz)}
 const panBy=(dx,dy)=>setView(Z,ZC[0]-dx/B.size,ZC[1]-dy/B.size);
 let zAnim=0;
-function zoomTo(z,px=V.x+V.size/2,py=V.y+V.size/2){z=Math.min(zMax(),Math.max(1,z));cancelAnimationFrame(zAnim);
+function animView(z,cx,cy,ms=260){cancelAnimationFrame(zAnim);if(reduce){setView(z,cx,cy);return}const z0=Z,c0=[...ZC],t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/ms),q=1-Math.pow(1-k,3);setView(z0+(z-z0)*q,c0[0]+(cx-c0[0])*q,c0[1]+(cy-c0[1])*q);if(k<1)zAnim=requestAnimationFrame(step)};zAnim=requestAnimationFrame(step)}
+function zoomTo(z,px=V.x+V.size/2,py=V.y+V.size/2){z=Math.min(zMax(),Math.max(ZMIN,z));cancelAnimationFrame(zAnim);
   if(reduce){zoomAt(z,px,py);return}const z0=Z,t0=performance.now();
-  const step=now=>{const k=Math.min(1,(now-t0)/200),q=1-Math.pow(1-k,3);zoomAt(z0+(z-z0)*q,px,py);if(k<1)zAnim=requestAnimationFrame(step)};zAnim=requestAnimationFrame(step)}
-const zoomIn=()=>{zoomTo(Z*1.5);zoomTip()},zoomOut=()=>zoomTo(Z/1.5<1.1?1:Z/1.5),zoomFit=()=>zoomTo(1);
+  const step=now=>{const k=Math.min(1,(now-t0)/220),q=1-Math.pow(1-k,3);zoomAt(z0+(z-z0)*q,px,py);if(k<1)zAnim=requestAnimationFrame(step)};zAnim=requestAnimationFrame(step)}
+const zoomIn=()=>{zoomTo(Z*1.5);zoomTip()},zoomOut=()=>zoomTo(Math.abs(Z/1.5-1)<.1?1:Z/1.5),zoomFit=()=>animView(1,.5,.5);
+const atHome=()=>Math.abs(Z-1)<.01&&Math.abs(ZC[0]-.5)<.002&&Math.abs(ZC[1]-.5)<.002;
 // remember per puzzle (topic + grid size), so a shuffle or reload keeps your view
 const zKey=()=>S.title?S.title+"|"+S.N:"";let zSaveT=0;
 function saveZoomSoon(){clearTimeout(zSaveT);zSaveT=setTimeout(()=>{const k=zKey();if(!k)return;try{const m=JSON.parse(localStorage.getItem("wikiwords-zoom")||"{}");
-  if(Z>1)m[k]=[+Z.toFixed(3),+ZC[0].toFixed(4),+ZC[1].toFixed(4),Date.now()];else delete m[k];
+  if(!atHome())m[k]=[+Z.toFixed(3),+ZC[0].toFixed(4),+ZC[1].toFixed(4),Date.now()];else delete m[k];
   const ks=Object.keys(m).sort((a,b)=>m[b][3]-m[a][3]);for(const x of ks.slice(30))delete m[x];localStorage.setItem("wikiwords-zoom",JSON.stringify(m))}catch(e){}},300)}
 function loadZoom(){let v=null;try{v=JSON.parse(localStorage.getItem("wikiwords-zoom")||"{}")[zKey()]}catch(e){}cancelAnimationFrame(zAnim);
   if(v){Z=v[0];ZC=[v[1],v[2]]}else{Z=1;ZC=[.5,.5]}setTimeout(zoomUI,0)}
-let zTipShown=false;try{zTipShown=!!localStorage.getItem("wikiwords-ztip")}catch(e){}
-function zoomTip(){if(zTipShown)return;zTipShown=true;try{localStorage.setItem("wikiwords-ztip","1")}catch(e){}
-  setTimeout(()=>toast(matchMedia("(pointer:coarse)").matches?"Tip: pinch to zoom, drag with two fingers to move":"Tip: Ctrl + scroll to zoom, scroll to move"),250)}
+let zTipShown=false;try{zTipShown=!!localStorage.getItem("wikiwords-ztip2")}catch(e){}
+function zoomTip(){if(zTipShown)return;zTipShown=true;try{localStorage.setItem("wikiwords-ztip2","1")}catch(e){}
+  setTimeout(()=>toast(matchMedia("(pointer:coarse)").matches?"Tip: pinch to zoom, drag empty space to move around":"Tip: scroll to zoom, drag empty space to move around"),250)}
 function zoomUI(){const zb=$("zoombar");if(!zb)return;$("zLvl").textContent=(Math.round(Z*10)/10)+"×";
-  $("zOut").disabled=Z<=1;$("zIn").disabled=Z>=zMax()-.01;$("zFit").hidden=Z<=1;zb.classList.toggle("zoomed",Z>1);gw.classList.toggle("zoomed",Z>1)}
-function cancelSelect(){dragging=false;anchor=null;line=[];drawHL()}
-// touch: one finger selects letters, two fingers pinch and pan (and the gesture keeps panning if one finger stays down)
-const ptrs=new Map();let gest=null,mpan=null,spaceDown=false;
+  $("zOut").disabled=Z<=ZMIN+.01;$("zIn").disabled=Z>=zMax()-.01;$("zFit").hidden=atHome();zb.classList.toggle("zoomed",!atHome())}
+function cancelSelect(){dragging=false;anchor=null;line=[];selId=null;drawHL()}
+// open canvas = the page itself and the empty layout boxes around the grid (not panels, buttons or text)
+const SURF=new Set([document.documentElement,document.body,$("bg"),$("grid"),gw,boardEl,document.querySelector(".play"),document.querySelector(".side")].filter(Boolean));
+const blocked=()=>modalOpen()||!$("cardLayer").hidden||$("learn").classList.contains("open")&&matchMedia("(max-width:1099px)").matches;
+const onSurface=e=>SURF.has(e.target)&&!blocked();
+const ptrs=new Map();let mode=null,selId=null,gest=null,spaceDown=false,lastSel=null,lastTap=null,moved=0;
 function gestBase(){const p=[...ptrs.values()];if(!p.length){gest=null;return}
   const mx=p.length>1?(p[0].x+p[1].x)/2:p[0].x,my=p.length>1?(p[0].y+p[1].y)/2:p[0].y,d=p.length>1?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0;
   gest={mx,my,d,z:Z,u:(mx-B.x)/B.size,v:(my-B.y)/B.size}}
-gw.addEventListener("pointerdown",e=>{
-  if(e.pointerType==="mouse"){if(e.button===1||(e.button===0&&spaceDown&&Z>1)){e.preventDefault();e.stopPropagation();mpan={id:e.pointerId,x:e.clientX,y:e.clientY};gw.setPointerCapture(e.pointerId);gw.classList.add("panning")}return}
-  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(ptrs.size>=2||gest){if(ptrs.size===2)cancelSelect();e.preventDefault();e.stopPropagation();gestBase()}},true);
-gw.addEventListener("pointermove",e=>{
-  if(mpan&&e.pointerId===mpan.id){panBy(e.clientX-mpan.x,e.clientY-mpan.y);mpan.x=e.clientX;mpan.y=e.clientY;e.stopPropagation();return}
-  lastSel=e;const q=ptrs.get(e.pointerId);if(!q)return;q.x=e.clientX;q.y=e.clientY;if(!gest)return;e.stopPropagation();
-  const p=[...ptrs.values()];let z=Z,mx=p[0].x,my=p[0].y;
-  if(p.length>1){mx=(p[0].x+p[1].x)/2;my=(p[0].y+p[1].y)/2;if(gest.d>10)z=Math.min(zMax(),Math.max(1,gest.z*Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/gest.d))}
-  const sz=V.size*z;setView(z,gest.u+(V.x+V.size/2-mx)/sz,gest.v+(V.y+V.size/2-my)/sz)},true);
-function ptrEnd(e){if(mpan&&e.pointerId===mpan.id){mpan=null;gw.classList.remove("panning");return}
-  if(!ptrs.delete(e.pointerId))return;if(gest){e.stopPropagation();ptrs.size?gestBase():gest=null}}
-gw.addEventListener("pointerup",ptrEnd,true);gw.addEventListener("pointercancel",ptrEnd,true);
-gw.addEventListener("auxclick",e=>{if(e.button===1)e.preventDefault()});
-// desktop: Ctrl + wheel (and trackpad pinch) zooms toward the cursor; plain scroll pans when zoomed in
-gw.addEventListener("wheel",e=>{const k=e.deltaMode===1?16:e.deltaMode===2?V.size:1;
-  if(e.ctrlKey||e.metaKey){e.preventDefault();cancelAnimationFrame(zAnim);zoomAt(Z*Math.exp(-e.deltaY*k*.01),e.clientX,e.clientY);return}
-  if(Z>1){e.preventDefault();let dx=e.deltaX*k,dy=e.deltaY*k;if(e.shiftKey&&!dx){dx=dy;dy=0}panBy(-dx,-dy)}},{passive:false});
-// Safari on a Mac sends gesture events for trackpad pinch instead of Ctrl + wheel
-let gsZ=1;gw.addEventListener("gesturestart",e=>{e.preventDefault();gsZ=Z});
-gw.addEventListener("gesturechange",e=>{e.preventDefault();if(ptrs.size)return;zoomAt(gsZ*e.scale,e.clientX,e.clientY)});
-gw.addEventListener("gestureend",e=>e.preventDefault());
+function setCursor(){document.body.style.cursor=mode==="map"?"grabbing":spaceDown?"grab":hover>=0?"pointer":"grab"}
+document.addEventListener("pointerdown",e=>{
+  if(mode==="map"||mode==="select"){if(e.pointerType==="mouse"||!ptrs.size)return;
+    // a second finger turns any touch into pinch + pan
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(mode==="select")cancelSelect();mode="map";moved=99;gestBase();e.preventDefault();return}
+  if(!onSurface(e)||(e.pointerType==="mouse"&&e.button!==0&&e.button!==1))return;
+  cancelAnimationFrame(zAnim);e.preventDefault();ptrs.clear();{const r=gw.getBoundingClientRect();if(Math.abs(r.left-V.x)>.5||Math.abs(r.top-V.y)>.5||Math.abs(r.width-V.size)>.5)layoutBoard()}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;
+  const i=e.button===1||spaceDown?null:cellFromEvent(e);
+  if(i!=null&&!S.done&&!paused){
+    if(anchor!=null&&!dragging&&line.length===1&&i!==anchor){line=pathTo(anchor,e);finish();ptrs.clear();return}
+    mode="select";selId=e.pointerId;anchor=i;line=[i];dragging=true;lastSel=e;drawHL()}
+  else{mode="map";gestBase();setCursor()}
+  try{e.target.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener("pointermove",e=>{
+  if(e.pointerType==="mouse"||mode){const on=mode||onSurface(e);const np=on?[e.clientX,e.clientY]:null;if(np||ptrXY){ptrXY=np;dirty=true}}
+  if(!mode){if(e.pointerType==="mouse"){const on=onSurface(e),i=on?cellFromEvent(e):null;if((i??-1)!==hover){hover=i??-1;dirty=true}if(on)setCursor();else document.body.style.cursor=""}return}
+  const q=ptrs.get(e.pointerId);if(!q)return;moved+=Math.hypot(e.clientX-q.x,e.clientY-q.y);q.x=e.clientX;q.y=e.clientY;
+  if(mode==="select"){if(e.pointerId!==selId)return;lastSel=e;line=pathTo(anchor,e);drawHL();return}
+  if(!gest)return;const p=[...ptrs.values()];let z=Z,mx=p[0].x,my=p[0].y;
+  if(p.length>1){mx=(p[0].x+p[1].x)/2;my=(p[0].y+p[1].y)/2;if(gest.d>10)z=Math.min(zMax(),Math.max(ZMIN,gest.z*Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/gest.d))}
+  const sz=V.size*z;setView(z,gest.u+(V.x+V.size/2-mx)/sz,gest.v+(V.y+V.size/2-my)/sz)});
+function ptrEnd(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(e.pointerType!=="mouse"&&!ptrs.size){ptrXY=null;dirty=true}
+  if(mode==="select"&&e.pointerId===selId){mode=null;selId=null;if(e.type==="pointercancel"){cancelSelect();return}dragging=false;if(line.length>1)finish();else drawHL();return}
+  if(mode==="map"){if(ptrs.size){gestBase();return}mode=null;gest=null;setCursor();
+    // double-tap open canvas (touch) zooms in there
+    if(e.pointerType!=="mouse"&&moved<10&&e.type==="pointerup"){const now=performance.now();
+      if(lastTap&&now-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){lastTap=null;zoomTo(Z*1.8,e.clientX,e.clientY);zoomTip()}
+      else lastTap={t:now,x:e.clientX,y:e.clientY}}}}
+document.addEventListener("pointerup",ptrEnd);document.documentElement.addEventListener("pointerleave",()=>{ptrXY=null;hover=-1;dirty=true});document.addEventListener("pointercancel",ptrEnd);
+document.addEventListener("auxclick",e=>{if(e.button===1&&onSurface(e))e.preventDefault()});
+document.addEventListener("dblclick",e=>{if(!onSurface(e)||cellFromEvent(e)!=null)return;e.preventDefault();zoomTo(Z*1.8,e.clientX,e.clientY)});
+// scroll wheel and trackpad pinch zoom toward the pointer, like a map
+document.addEventListener("wheel",e=>{if(!onSurface(e))return;e.preventDefault();cancelAnimationFrame(zAnim);
+  const k=e.deltaMode===1?16:e.deltaMode===2?V.size:1;zoomAt(Z*Math.exp(-e.deltaY*k*(e.ctrlKey?.01:.0018)),e.clientX,e.clientY)},{passive:false});
+// Safari on a Mac sends gesture events for trackpad pinch
+let gsZ=1;document.addEventListener("gesturestart",e=>{e.preventDefault();gsZ=Z});
+document.addEventListener("gesturechange",e=>{e.preventDefault();if(ptrs.size||blocked())return;zoomAt(gsZ*e.scale,e.clientX,e.clientY)});
+document.addEventListener("gestureend",e=>e.preventDefault());
 // keys: + and - zoom, 0 fits, arrows pan, hold space and drag to pan
 const typing=t=>t&&(/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)||t.isContentEditable);
 const modalOpen=()=>!$("setup").hidden||["mpBox","resBox","winBox","dlBox"].some(id=>$(id)&&!$(id).hidden)||(typeof cardOpen!=="undefined"&&cardOpen);
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||typing(e.target)||modalOpen())return;
   if(e.key==="+"||e.key==="="){e.preventDefault();zoomIn()}else if(e.key==="-"||e.key==="_"){e.preventDefault();zoomOut()}else if(e.key==="0"){e.preventDefault();zoomFit()}
-  else if(Z>1&&e.key.startsWith("Arrow")){e.preventDefault();const s=V.size*.25;panBy(e.key==="ArrowLeft"?s:e.key==="ArrowRight"?-s:0,e.key==="ArrowUp"?s:e.key==="ArrowDown"?-s:0)}
-  else if(e.key===" "&&Z>1&&(e.target===document.body||gw.contains(e.target))){e.preventDefault();spaceDown=true;gw.classList.add("grab")}});
-document.addEventListener("keyup",e=>{if(e.key===" "){spaceDown=false;gw.classList.remove("grab")}});
-addEventListener("blur",()=>{spaceDown=false;gw.classList.remove("grab")});
-// while selecting near an edge of a zoomed board, glide the view so long words still fit
-let lastSel=null,edgeT=0;
+  else if(e.key.startsWith("Arrow")){e.preventDefault();const s=V.size*.25;panBy(e.key==="ArrowLeft"?s:e.key==="ArrowRight"?-s:0,e.key==="ArrowUp"?s:e.key==="ArrowDown"?-s:0)}
+  else if(e.key===" "&&(e.target===document.body||SURF.has(e.target))){e.preventDefault();spaceDown=true;setCursor()}});
+document.addEventListener("keyup",e=>{if(e.key===" "){spaceDown=false;setCursor()}});
+addEventListener("blur",()=>{spaceDown=false});
+// while selecting near the edge of the open play area, glide the map so long words still fit
+let edgeT=0;
 (function edgePan(now){requestAnimationFrame(edgePan);const dt=Math.min(.05,(now-(edgeT||now))/1000);edgeT=now;
-  if(!dragging||Z<=1||!lastSel||gest)return;const m=Math.min(60,V.size*.12),x=lastSel.clientX,y=lastSel.clientY;
-  const f=(p,lo,hi)=>p<lo+m?-(1-Math.max(0,p-lo)/m):p>hi-m?1-Math.max(0,hi-p)/m:0;
-  const vx=f(x,V.x,V.x+V.size),vy=f(y,V.y,V.y+V.size);if(!vx&&!vy)return;
-  const sp=V.size*.9*dt;panBy(-vx*sp,-vy*sp);line=pathTo(anchor,lastSel);drawHL()})(performance.now());
+  if(mode!=="select"||!dragging||!lastSel)return;const r=boardEl.getBoundingClientRect(),m=Math.min(56,r.width*.1),x=lastSel.clientX,y=lastSel.clientY;
+  const f=(p,lo,hi)=>p<lo+m?-Math.min(1,1-(p-lo)/m):p>hi-m?Math.min(1,1-(hi-p)/m):0;
+  // only glide if there is more board beyond that edge
+  let vx=f(x,r.left,r.right),vy=f(y,r.top,r.bottom);
+  if(vx<0&&B.x>=r.left)vx=0;if(vx>0&&B.x+B.size<=r.right)vx=0;if(vy<0&&B.y>=r.top)vy=0;if(vy>0&&B.y+B.size<=r.bottom)vy=0;if(!vx&&!vy)return;
+  const sp=Math.max(220,r.width*.8)*dt;panBy(-vx*sp,-vy*sp);line=pathTo(anchor,lastSel);drawHL()})(performance.now());
 $("zIn").onclick=zoomIn;$("zOut").onclick=zoomOut;$("zFit").onclick=zoomFit;$("zLvl").onclick=zoomFit;
-zoomUI();
+// phones: the action tiles move into the footer so the bottom is one docked bar
+{const acts=$("actions"),home=acts.parentNode,next=acts.nextSibling,foot=document.querySelector(".foot"),mq=matchMedia("(max-aspect-ratio:1/1),(max-width:700px)");
+  const topic=$("topic"),tHome=topic.parentNode,tNext=topic.nextSibling,words=document.querySelector(".words");
+  const dock=()=>{if(mq.matches){if(acts.parentNode!==foot)foot.prepend(acts);if(topic.parentNode!==words)words.prepend(topic)}
+    else{if(acts.parentNode!==home)home.insertBefore(acts,next);if(topic.parentNode!==tHome)tHome.insertBefore(topic,tNext)}requestAnimationFrame(layoutBoard)};
+  mq.addEventListener?mq.addEventListener("change",dock):mq.addListener(dock);dock()}
+zoomUI();window.WikiWords.view=()=>({B:{...B},V:{...V},Z,ZC:[...ZC]});
 
 
 /* ---------- Turk the Turtle: friendly nudges every 5 minutes of play ---------- */
