@@ -1,8 +1,13 @@
 # The pipeline: Preflight and security scan -> Test -> Build -> Deploy. Each stage needs the one
 # before it to pass.
-#   - Pull requests and pushes to main run the first three stages (nothing is deployed).
-#   - A tag like v1.2.0, or "Run workflow" on the Actions tab, also deploys: the rooms server
-#     first, then the site, then (for tags) a GitHub Release with the live link.
+#   - Pull requests run the first three stages (nothing is deployed).
+#   - A release also deploys: the rooms server first, then the site, then a GitHub Release with the
+#     live link. A release is any of (version.yml decides):
+#       - a merge to main that bumps "version" in app/package.json to one that has no tag yet;
+#       - "Run workflow" on the Actions tab with a version typed in (from main);
+#       - a v* tag pushed by hand, or made on the "Draft a new release" page.
+#   - "Run workflow" with the version left empty deploys without a release.
+# The tag is made with the release, by this run's token, so it doesn't start a second run.
 # Deploying needs the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repo secrets.
 # Every action is pinned to a commit (scripts/check-pins.js checks this); Dependabot moves the pins.
 name: Pipeline
@@ -12,7 +17,12 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-  workflow_dispatch: # deploy by hand from the Actions tab
+  workflow_dispatch: # the Release button on the Actions tab
+    inputs:
+      version:
+        description: Version to release, like 2.1.0. Leave empty to deploy without a release.
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -22,6 +32,12 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  version:
+    name: Version
+    uses: ./.github/workflows/version.yml
+    with:
+      requested: ${{ inputs.version }}
+
   preflight:
     name: Preflight and security scan
     uses: ./.github/workflows/preflight.yml
@@ -49,7 +65,7 @@ jobs:
 
   build:
     name: Build
-    needs: test
+    needs: [test, version]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -61,11 +77,12 @@ jobs:
       - name: Build the site
         working-directory: app
         run: pnpm build
-      # The version (tag name, or short commit) lets an open page notice when a newer deploy is live.
+      # The version (release tag, or short commit) lets an open page notice when a newer deploy is live.
       - name: Stamp the version
         working-directory: app/build
+        env:
+          VERSION: ${{ needs.version.outputs.stamp }}
         run: |
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then VERSION="$GITHUB_REF_NAME"; else VERSION="${GITHUB_SHA::7}"; fi
           printf '{"version":"%s","built":"%s"}\n' "$VERSION" "$(date -u +%FT%TZ)" > version.json
           grep -rl --include='*.html' --include='*.js' '__BUILD_VERSION__' . | xargs -r sed -i "s/__BUILD_VERSION__/$VERSION/g"
           echo "Version: $VERSION" >> "$GITHUB_STEP_SUMMARY"
@@ -77,15 +94,15 @@ jobs:
 
   deploy:
     name: Deploy
-    needs: build
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    needs: [build, version]
+    if: github.event_name == 'workflow_dispatch' || needs.version.outputs.release == 'true'
     uses: ./.github/workflows/deploy.yml
     secrets: inherit
 
   release:
     name: GitHub Release
-    needs: deploy
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [deploy, version]
+    if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -94,11 +111,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           # A tag made from the "Draft a new release" page already has its release: leave it.
-          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release already exists; leaving it as is."
           else
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
+            # Makes the tag on the deployed commit when it doesn't exist yet (merges and the button).
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" \
               --generate-notes --notes "Live at $PAGE_URL"
           fi

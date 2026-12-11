@@ -1,0 +1,104 @@
+# Part of stage 1 (release.yml): works out whether this run releases, and under which tag.
+#   - A pushed v* tag releases that tag (the "Draft a new release" page or a hand-pushed tag).
+#   - A push to main releases v<version> from app/package.json when that tag doesn't exist yet,
+#     so merges that don't bump the version (Dependabot, docs) don't deploy.
+#   - "Run workflow" with a version releases it from main; left empty, it only deploys.
+#   - A pull request that bumps the version is checked, so a merge can't silently skip a release.
+# Read-only: it looks tags up through the API and never creates one.
+name: Version
+
+on:
+  workflow_call:
+    inputs:
+      requested:
+        description: Version typed into "Run workflow", if any
+        type: string
+        default: ""
+    outputs:
+      release:
+        description: '"true" when this run deploys and publishes a release'
+        value: ${{ jobs.version.outputs.release }}
+      tag:
+        description: The release tag, like v2.1.0
+        value: ${{ jobs.version.outputs.tag }}
+      stamp:
+        description: What the build stamps as its version (the tag, or the short commit)
+        value: ${{ jobs.version.outputs.stamp }}
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.decide.outputs.release }}
+      tag: ${{ steps.decide.outputs.tag }}
+      stamp: ${{ steps.decide.outputs.stamp }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: app/package.json
+          sparse-checkout-cone-mode: false
+      - id: decide
+        name: Decide whether this run releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REQUESTED: ${{ inputs.requested }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          semver='^[0-9]+\.[0-9]+\.[0-9]+$'
+          tag_exists() { gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$1" >/dev/null 2>&1; }
+          pkg=$(jq -r .version app/package.json)
+          release=false; tag=""; stamp="${GITHUB_SHA::7}"
+
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            release=true; tag="$GITHUB_REF_NAME"; stamp="$tag"
+
+          elif [ "$EVENT" = "workflow_dispatch" ] && [ -n "$REQUESTED" ]; then
+            want="${REQUESTED#v}"
+            if ! [[ "$want" =~ $semver ]]; then
+              echo "::error::\"$REQUESTED\" isn't a version. Type one like 2.1.0."; exit 1
+            fi
+            if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+              echo "::error::Releases come from main. Pick main in \"Use workflow from\"."; exit 1
+            fi
+            if tag_exists "v$want"; then
+              echo "::error::v$want is already released. Type a higher version."; exit 1
+            fi
+            release=true; tag="v$want"; stamp="$tag"
+            if [ "$want" != "$pkg" ]; then
+              echo "::notice::app/package.json says $pkg. Set it to $want in the next pull request."
+            fi
+
+          elif [ "$EVENT" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            if ! [[ "$pkg" =~ $semver ]]; then
+              echo "::error::app/package.json version \"$pkg\" isn't like 2.1.0."; exit 1
+            fi
+            if ! tag_exists "v$pkg"; then release=true; tag="v$pkg"; stamp="$tag"; fi
+
+          elif [ "$EVENT" = "pull_request" ]; then
+            base=$(gh api "repos/$GITHUB_REPOSITORY/contents/app/package.json?ref=$BASE_SHA" \
+              -H "Accept: application/vnd.github.raw" | jq -r .version)
+            # 0.0.0 is from before versions were tracked here, so moving off it isn't a bump.
+            if [ "$pkg" != "$base" ] && [ "$base" != "0.0.0" ]; then
+              if ! [[ "$pkg" =~ $semver ]]; then
+                echo "::error::app/package.json version \"$pkg\" isn't like 2.1.0."; exit 1
+              fi
+              if tag_exists "v$pkg"; then
+                echo "::error::v$pkg is already released, so merging wouldn't release. Bump it higher."; exit 1
+              fi
+              echo "### Merging this releases v$pkg" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "stamp=$stamp" >> "$GITHUB_OUTPUT"
+          if [ "$release" = true ]; then
+            echo "### Releasing $tag" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$EVENT" != "pull_request" ]; then
+            echo "No release in this run." >> "$GITHUB_STEP_SUMMARY"
+          fi
