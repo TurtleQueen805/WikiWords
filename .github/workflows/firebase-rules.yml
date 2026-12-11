@@ -1,0 +1,28 @@
+# Deploys the Realtime Database rules (firebase/database.rules.json) to the
+# multiplayer Firebase project. Runs once the repo variables FIREBASE_PROJECT,
+# GCP_WIF_PROVIDER and GCP_DEPLOYER_SA exist (infra/setup.sh prints them).
+name: Firebase rules
+
+on:
+  push:
+    branches: [main]
+    paths: ["firebase/database.rules.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    if: vars.FIREBASE_PROJECT != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+      - name: Deploy database rules
+        working-directory: firebase
+        run: npx --yes firebase-tools@15 deploy --only database --project "${{ vars.FIREBASE_PROJECT }}" --non-interactive

@@ -1793,8 +1793,70 @@ const mpPl=id=>mp&&mp.players.find(p=>p.id===id);
 const isGuest=()=>!!mp&&mp.role==="guest";
 const safeUrl=u=>typeof u==="string"&&/^https:\/\//.test(u)?u:"";
 
+/* ----- connection layer -----
+   Rooms run through Firebase Realtime Database when FIREBASE_CONFIG below is filled in
+   (works on school and work Wi-Fi). Without it they fall back to PeerJS peer-to-peer.
+   Both give the same tiny Peer/connection API, so the game code above doesn't care which. */
+// ▼▼▼ Paste the Firebase web app config here (Firebase console → Project settings → Your apps) ▼▼▼
+const FIREBASE_CONFIG=null;
+// ▲▲▲
+const FB_CDN="https://www.gstatic.com/firebasejs/13.5.0/";
+const fbConfig=()=>window.__FB_CONFIG||FIREBASE_CONFIG;
+let fbLib=null;
+function loadFb(){return fbLib||(fbLib=(async()=>{
+  let A,U,D;try{[A,U,D]=await Promise.all(["firebase-app.js","firebase-auth.js","firebase-database.js"].map(f=>import(FB_CDN+f)))}catch(e){throw new Error("lib")}
+  const app=A.initializeApp(fbConfig(),"wikiwords"),auth=U.getAuth(app),db=D.getDatabase(app);
+  if(window.__FB_EMU){U.connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});D.connectDatabaseEmulator(db,"127.0.0.1",9100)}
+  const cred=await U.signInAnonymously(auth);
+  return {D,db,uid:cred.user.uid}})().catch(e=>{fbLib=null;throw e}))}
+class Emitter{constructor(){this._h={}}on(e,f){(this._h[e]||(this._h[e]=[])).push(f);return this}
+  removeAllListeners(e){delete this._h[e]}emit(e,...a){for(const f of [...(this._h[e]||[])])try{f(...a)}catch(x){console.error(x)}}}
+// Room layout in the database: rooms/CODE/{meta:{host}, members/{id}, toHost/{msg}, toGuest/{id}/{msg}}.
+// Every message is read once and deleted. The room is deleted when the host leaves or disconnects.
+class FbPeer extends Emitter{
+  constructor(id){super();this.destroyed=false;this.offs=[];this.conns=new Map();
+    loadFb().then(fb=>{if(this.destroyed)return;this.fb=fb;this.me=fb.uid+"_"+Math.random().toString(36).slice(2,8); // one id per tab
+      if(id){this.code=id.slice(MP_PREFIX.length);this._host()}else{this.id=this.me;this.emit("open",this.id)}})
+    .catch(e=>this.emit("error",e&&e.message==="lib"?e:{type:"fb",code:e&&e.code}))}
+  ref(p){return this.fb.D.ref(this.fb.db,"rooms/"+this.code+(p?"/"+p:""))}
+  async _host(){const {D}=this.fb;
+    try{const r=await D.runTransaction(this.ref("meta"),cur=>cur?undefined:{host:this.fb.uid,t:Date.now()},{applyLocally:false});
+      if(!r.committed){this.emit("error",{type:"unavailable-id"});return}}catch(e){this.emit("error",{type:"fb",code:e&&e.code});return}
+    D.onDisconnect(this.ref()).remove();this.id=MP_PREFIX+this.code;
+    this.offs.push(D.onChildAdded(this.ref("toHost"),s=>{const v=s.val();D.remove(s.ref).catch(()=>{});
+      if(!v||typeof v.from!=="string"||typeof v.d!=="string")return;let m;try{m=JSON.parse(v.d)}catch(e){return}
+      let c=this.conns.get(v.from);
+      if(!c){if(!m||m.t!=="hello")return;c=new FbConn(this,v.from,true);this.conns.set(v.from,c);this.emit("connection",c)}
+      c.emit("data",m)}));
+    this.offs.push(D.onChildRemoved(this.ref("members"),s=>{const c=this.conns.get(s.key);if(c)c._closed()}));
+    this.emit("open",this.id)}
+  connect(hostId){this.code=hostId.slice(MP_PREFIX.length);const c=new FbConn(this,hostId,false);c._join();return c}
+  reconnect(){}
+  destroy(){if(this.destroyed)return;this.destroyed=true;this.offs.forEach(f=>f());this.offs=[];
+    for(const c of [...this.conns.values()])c.close();
+    if(this.fb&&this.id&&this.id.startsWith(MP_PREFIX))this.fb.D.remove(this.ref()).catch(()=>{})}
+}
+class FbConn extends Emitter{
+  constructor(p,peerId,hostSide){super();this.p=p;this.peer=peerId;this.host=hostSide;this.open=hostSide;this.done=false;this.offs=[]}
+  send(m){if(!this.open)return;const p=this.p,{D}=p.fb,d=JSON.stringify(m);
+    (this.host?D.push(p.ref("toGuest/"+this.peer),{d}):D.push(p.ref("toHost"),{from:p.me,d})).catch(()=>{})}
+  async _join(){const p=this.p,{D}=p.fb,me=p.me;
+    try{if(!(await D.get(p.ref("meta"))).exists()){p.emit("error",{type:"peer-unavailable"});return}
+      const mref=p.ref("members/"+me);await D.set(mref,true);D.onDisconnect(mref).remove();
+      this.offs.push(D.onChildAdded(p.ref("toGuest/"+me),s=>{const v=s.val();D.remove(s.ref).catch(()=>{});let m;try{m=JSON.parse(v.d)}catch(e){return}this.emit("data",m)}));
+      this.offs.push(D.onValue(mref,s=>{if(!s.exists()&&this.open)this._closed()}));
+      this.offs.push(D.onValue(p.ref("meta"),s=>{if(!s.exists()&&this.open)this._closed()}));
+      this.open=true;this.emit("open")}catch(e){p.emit("error",{type:"fb",code:e&&e.code})}}
+  _closed(){if(this.done)return;this.done=true;this.open=false;this.offs.forEach(f=>f());this.offs=[];this.emit("close")}
+  close(){if(this.done)return;const p=this.p;
+    if(p.fb){if(this.host){p.fb.D.remove(p.ref("members/"+this.peer)).catch(()=>{});p.conns.delete(this.peer)}
+      else{p.fb.D.remove(p.ref("members/"+p.me)).catch(()=>{});p.fb.D.remove(p.ref("toGuest/"+p.me)).catch(()=>{})}}
+    this._closed()}
+}
+
 let peerLib=null;
 function loadPeer(){
+  if(fbConfig())return Promise.resolve(FbPeer);
   if(window.Peer)return Promise.resolve(window.Peer);
   return peerLib||(peerLib=new Promise((res,rej)=>{const s=document.createElement("script");s.src=PEER_SRC;s.integrity=PEER_SRI;s.crossOrigin="anonymous";
     s.onload=()=>res(window.Peer);s.onerror=()=>{peerLib=null;rej(new Error("lib"))};document.head.appendChild(s)}));
@@ -1806,6 +1868,8 @@ function mpStatus(t,err){$("mpStatus").textContent=t;$("mpStatus").className="st
 const mpErr=e=>e&&e.message==="lib"?"Couldn't load the multiplayer part. Check your internet and try again.":
   e&&e.type==="peer-unavailable"?"No room with that code. Check the letters with your friend.":
   e&&e.type==="full"?`That room is full (${MP_MAX} players max).`:
+  e&&e.type==="fb"&&/operation-not-allowed|admin-restricted/.test(e.code||"")?"Multiplayer isn't switched on yet (anonymous sign-in is off in Firebase).":
+  fbConfig()?"Couldn't reach the game server. Check your internet and try again.":
   "Couldn't connect. Some school or work Wi-Fi blocks this, so try another network.";
 
 /* ----- host ----- */

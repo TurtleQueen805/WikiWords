@@ -1,0 +1,40 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".validate": "$code.matches(/^[BCDFGHJKLMNPQRSTVWXZ]{4}$/)",
+        ".write": "auth != null && data.child('meta/host').val() === auth.uid && !newData.exists()",
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && ((!data.exists() && newData.child('host').val() === auth.uid) || (data.child('host').val() === auth.uid && !newData.exists()))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['host','t']) && newData.child('t').isNumber())"
+        },
+        "members": {
+          ".read": "auth != null && data.parent().child('meta/host').val() === auth.uid",
+          "$mid": {
+            ".read": "auth != null && $mid.beginsWith(auth.uid + '_')",
+            ".write": "auth != null && root.child('rooms/' + $code + '/meta').exists() && ($mid.beginsWith(auth.uid + '_') || root.child('rooms/' + $code + '/meta/host').val() === auth.uid)",
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "toHost": {
+          ".read": "auth != null && data.parent().child('meta/host').val() === auth.uid",
+          "$msg": {
+            ".write": "auth != null && ((!data.exists() && newData.child('from').isString() && newData.child('from').val().beginsWith(auth.uid + '_') && root.child('rooms/' + $code + '/members/' + newData.child('from').val()).exists()) || (!newData.exists() && root.child('rooms/' + $code + '/meta/host').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['from','d']) && newData.child('d').isString() && newData.child('d').val().length < 2000"
+          }
+        },
+        "toGuest": {
+          "$mid": {
+            ".read": "auth != null && $mid.beginsWith(auth.uid + '_')",
+            ".write": "auth != null && $mid.beginsWith(auth.uid + '_') && !newData.exists()",
+            "$msg": {
+              ".write": "auth != null && (root.child('rooms/' + $code + '/meta/host').val() === auth.uid || ($mid.beginsWith(auth.uid + '_') && !newData.exists()))",
+              ".validate": "newData.hasChildren(['d']) && newData.child('d').isString() && newData.child('d').val().length < 200000"
+            }
+          }
+        }
+      }
+    }
+  }
+}
