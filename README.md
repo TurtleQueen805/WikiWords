@@ -73,6 +73,10 @@ WikiWords is an installable app that works without internet. Every topic you pla
 
 ## Meet Turk
 
+<p align="center">
+  <img src=".github/assets/turk.svg" alt="Turk the Turtle: a smiling green turtle with a light blue shell and a little pink heart" width="240">
+</p>
+
 Turk the Turtle wanders by every 5 minutes with a cheer and a gentle nudge to support Wikipedia and
 gaming charities. He's friendly, but you can turn him off from the New puzzle screen.
 
