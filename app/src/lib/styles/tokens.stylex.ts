@@ -37,8 +37,8 @@ export const c = stylex.defineConsts({
 });
 
 export const font = stylex.defineConsts({
-  display: '"Lilita One", Rubik, sans-serif',
-  body: "Rubik, system-ui, sans-serif",
+  display: '"Lilita One", "Rubik Variable", Rubik, sans-serif',
+  body: '"Rubik Variable", Rubik, system-ui, sans-serif',
 });
 
 export const space = stylex.defineConsts({

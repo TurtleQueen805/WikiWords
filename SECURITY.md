@@ -56,6 +56,13 @@ These are checked by `app/scripts/check-pins.js` and the pnpm settings:
 ## Runtime protections
 
 - The site has no accounts and no tracking. Saved games stay on the device.
+- A Content Security Policy (in `app/vite.config.ts`) lets the page load only its own files, call
+  only `en.wikipedia.org` and show pictures only from `upload.wikimedia.org`. Inline scripts are
+  blocked except SvelteKit's start-up script, which is allowed by hash. `app/static/_headers` adds
+  the headers a page can't set for itself (no framing, no MIME sniffing, a strict referrer and no
+  camera, microphone or location).
+- Fonts are bundled with the site (Fontsource packages), so no request goes to Google or any other
+  third party besides Wikipedia.
 - Wikipedia text is shown as text; HTML from search results is stripped with `DOMParser` before use.
 - Themes are data only and are validated before they are bundled.
 - Room codes are six random letters (64 million possibilities, no vowels so they can't spell words).
