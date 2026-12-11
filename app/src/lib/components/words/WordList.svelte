@@ -41,12 +41,11 @@
   import { ui } from "../../state/ui.svelte";
   import WordChip from "./WordChip.svelte";
 
-  let { el = $bindable() }: { el?: HTMLUListElement } = $props();
   const special = $derived(specialWords());
   const dock = $derived(ui.mobile);
 </script>
 
-<ul id="wl" bind:this={el} {...stylex.attrs(s.wl, dock && s.dock, dock && ui.sheetOpen && s.open, ui.big && s.big)}>
+<ul id="wl" {...stylex.attrs(s.wl, dock && s.dock, dock && ui.sheetOpen && s.open, ui.big && s.big)}>
   {#each game.placed as p (p.w)}
     <WordChip
       show={p.show}

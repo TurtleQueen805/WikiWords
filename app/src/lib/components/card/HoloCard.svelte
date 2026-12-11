@@ -139,19 +139,26 @@
 
   type Props = { name: string; type: string; no: string; text: string; img: string; el?: HTMLElement };
   let { name, type, no, text, img, el = $bindable() }: Props = $props();
-  let body: HTMLElement, p: HTMLElement;
   const full = $derived(
     String(text || "")
       .replace(/\s+/g, " ")
       .trim(),
   );
-  $effect(() => {
-    const fit = () => fitCardText(body, p, full);
+  // fit the fact into the text box now, on resize, and once the card font has loaded
+  function fitText(body: HTMLElement) {
+    const p = body.firstElementChild as HTMLElement;
+    let live = true;
+    const fit = () => {
+      if (live) fitCardText(body, p, full);
+    };
     fit();
     addEventListener("resize", fit);
     document.fonts?.ready.then(fit);
-    return () => removeEventListener("resize", fit);
-  });
+    return () => {
+      live = false;
+      removeEventListener("resize", fit);
+    };
+  }
 </script>
 
 <div bind:this={el} {...stylex.attrs(s.tcg)}>
@@ -162,7 +169,7 @@
     </div>
     <CardArt src={img} letter={name[0]?.toUpperCase() || ""} />
     <div {...stylex.attrs(s.type)}>{type}</div>
-    <div bind:this={body} {...stylex.attrs(s.body)}><p bind:this={p} {...stylex.attrs(s.text)}></p></div>
+    <div {@attach fitText} {...stylex.attrs(s.body)}><p {...stylex.attrs(s.text)}></p></div>
     <div {...stylex.attrs(s.foot)}><span>WikiWords</span><span>{no}</span></div>
   </div>
   <div {...stylex.attrs(s.glare)}></div>

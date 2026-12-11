@@ -53,13 +53,11 @@
   import WordsCard from "../words/WordsCard.svelte";
   import Credits from "./Credits.svelte";
 
-  let el: HTMLElement;
-  $effect(() => watchLayout(el));
   const themed = $derived(!!theme.active);
 </script>
 
 <footer
-  bind:this={el}
+  {@attach watchLayout}
   data-foot
   {...stylex.attrs(s.foot, themed && s.themed, ui.mobile && s.docked, ui.big && s.hidden)}
 >

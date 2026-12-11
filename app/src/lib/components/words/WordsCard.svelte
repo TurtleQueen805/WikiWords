@@ -67,19 +67,18 @@
   import WordList from "./WordList.svelte";
   import { sheetGestures } from "./sheet";
 
-  let el: HTMLElement,
-    list = $state<HTMLUListElement>();
   let dragging = $state(false);
   const f = $derived(game.found.length),
     t = $derived(game.placed.length);
   const dock = $derived(ui.mobile);
 
-  $effect(() => (dock ? sheetGestures(el, d => (dragging = d)) : undefined));
+  const gestures = (el: HTMLElement) => (dock ? sheetGestures(el, d => (dragging = d)) : undefined);
   // open height hugs the words (up to 62% of the screen), so there's no empty slab under short lists
-  $effect(() => {
+  function hug(el: HTMLElement) {
     const open = ui.sheetOpen;
     void ui.sheetTick;
-    if (!dock || !el) return;
+    const list = el.querySelector<HTMLElement>("#wl");
+    if (!dock) return;
     if (!open) {
       el.style.height = "";
       if (list) list.scrollTop = 0;
@@ -95,12 +94,13 @@
     void el.offsetHeight;
     el.style.transition = "";
     el.style.height = Math.max(peek, Math.min(full, need)) + "px";
-  });
+  }
 </script>
 
 <section
   id="words"
-  bind:this={el}
+  {@attach gestures}
+  {@attach hug}
   aria-label="Words to find"
   {...stylex.attrs(card.card, s.words, ui.big && s.big, dock && s.sheet, dragging && s.dragging)}
 >
@@ -110,7 +110,7 @@
   {:else}
     <h2 {...stylex.attrs(s.h2)}><span>Find these</span><span id="left">{t ? `${t - f} left` : ""}</span></h2>
   {/if}
-  <WordList bind:el={list} />
+  <WordList />
   {#if !dock || ui.sheetOpen}
     <ProgressBar
       pct={t ? (f / t) * 100 : 0}

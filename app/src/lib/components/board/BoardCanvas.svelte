@@ -8,10 +8,11 @@
 </script>
 
 <script lang="ts">
+  import { untrack } from "svelte";
   import { startBoard } from "../../board/engine";
 
-  let cv: HTMLCanvasElement;
-  $effect(() => startBoard(cv));
+  // start once: the engine reads game state as it draws, which must not restart it
+  const start = (cv: HTMLCanvasElement) => untrack(() => startBoard(cv));
 </script>
 
-<canvas id="bg" bind:this={cv} data-surface aria-hidden="true" {...stylex.attrs(s.bg)}></canvas>
+<canvas id="bg" {@attach start} data-surface aria-hidden="true" {...stylex.attrs(s.bg)}></canvas>

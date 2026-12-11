@@ -83,15 +83,14 @@
   import HoloCard from "./HoloCard.svelte";
   import { holoLight, speedLines } from "./motion";
 
-  let layer: HTMLElement,
-    speed: HTMLCanvasElement,
-    tcg = $state<HTMLElement>(),
+  let tcg = $state<HTMLElement>(),
     ok = $state<HTMLButtonElement>();
   let floating = $state(false);
-  $effect(() => {
+  // each new card: speed lines, then the card floats, the button takes focus and the holo light follows the pointer
+  function arrive(layer: HTMLElement) {
     void card.seq;
     floating = false;
-    speedLines(speed);
+    speedLines(layer.querySelector("canvas") as HTMLCanvasElement);
     const f = setTimeout(() => (floating = true), 1000),
       k = setTimeout(() => ok?.focus({ preventScroll: true }), 950);
     const stop = tcg ? holoLight(layer, tcg) : undefined;
@@ -100,18 +99,18 @@
       clearTimeout(k);
       stop?.();
     };
-  });
+  }
 </script>
 
 <div
   id="cardLayer"
-  bind:this={layer}
+  {@attach arrive}
   onclick={e => {
     if (e.target === e.currentTarget) closeCard();
   }}
   {...stylex.attrs(s.layer, card.leaving && s.out)}
 >
-  <canvas bind:this={speed} aria-hidden="true" {...stylex.attrs(s.speed)}></canvas>
+  <canvas aria-hidden="true" {...stylex.attrs(s.speed)}></canvas>
   <div role="dialog" aria-modal="true" aria-labelledby="tcgName" {...stylex.attrs(s.stage)}>
     <div {...stylex.attrs(s.wrap, floating && s.floating, card.leaving && s.leaving)}>
       <HoloCard bind:el={tcg} name={card.name} type={card.type} no={card.no} text={card.text} img={card.img} />

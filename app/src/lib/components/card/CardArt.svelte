@@ -91,12 +91,11 @@
 
 <script lang="ts">
   let { src, letter }: { src: string; letter: string } = $props();
-  let art: HTMLElement;
   let loaded = $state(""),
     cover = $state(false);
   function onload(e: Event) {
     const img = e.currentTarget as HTMLImageElement,
-      r = art.getBoundingClientRect(),
+      r = (img.parentElement as HTMLElement).getBoundingClientRect(),
       ia = img.naturalWidth / img.naturalHeight,
       fa = r.width / r.height || 1.4;
     // fill the frame only if that crops less than about a fifth of the photo
@@ -106,7 +105,7 @@
   const ready = $derived(!!src && loaded === src);
 </script>
 
-<div bind:this={art} {...stylex.attrs(s.art)}>
+<div {...stylex.attrs(s.art)}>
   {#if ready && !cover}<div {...stylex.attrs(s.fill, s.fillImg(`url("${src.replace(/"/g, "%22")}")`))}></div>{/if}
   {#if src}<img
       {src}

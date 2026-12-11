@@ -57,8 +57,6 @@
   import TopicLine from "./TopicLine.svelte";
   import { hdr } from "./styles";
 
-  let el: HTMLElement;
-  $effect(() => watchLayout(el));
   const themed = $derived(!!theme.active);
   const modeTitle = $derived(theme.dark ? "Switch to light mode" : "Switch to dark mode");
   const guest = $derived(isGuest());
@@ -72,7 +70,7 @@
   }
 </script>
 
-<header bind:this={el} {...stylex.attrs(s.bar)}>
+<header {@attach watchLayout} {...stylex.attrs(s.bar)}>
   <Logo {themed} />
   {#if !ui.mobile && !ui.big}<TopicLine place="header" {themed} />{/if}
   {#if ui.big && room.mp}<BigJoin code={room.mp.code} />{/if}

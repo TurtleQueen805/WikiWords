@@ -23,17 +23,18 @@
 </script>
 
 <script lang="ts">
+  import { untrack } from "svelte";
   import { attachBoard } from "../../board/engine";
   import { play } from "../../state/game.svelte";
   import PauseCover from "./PauseCover.svelte";
   import ZoomBar from "./ZoomBar.svelte";
 
-  let board: HTMLElement, wrap: HTMLElement;
-  $effect(() => attachBoard(wrap, board));
+  // attach once: the first layout reads the grid size, which must not re-attach the board on every new puzzle
+  const attach = (board: HTMLElement) => untrack(() => attachBoard(board.firstElementChild as HTMLElement, board));
 </script>
 
-<div bind:this={board} data-surface {...stylex.attrs(s.board)}>
-  <div id="gridwrap" bind:this={wrap} data-surface {...stylex.attrs(s.wrap)}>
+<div {@attach attach} data-surface {...stylex.attrs(s.board)}>
+  <div id="gridwrap" data-surface {...stylex.attrs(s.wrap)}>
     {#if play.cover}<PauseCover />{/if}
     <div
       id="grid"

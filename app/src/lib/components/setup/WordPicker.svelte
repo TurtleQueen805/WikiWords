@@ -42,22 +42,21 @@
   import Label from "../ui/Label.svelte";
 
   let { pending }: { pending: Pending } = $props();
-  let wrap: HTMLElement,
-    playBtn = $state<HTMLButtonElement>();
+  let playBtn = $state<HTMLButtonElement>();
   let own = $state("");
   const n = $derived(pending.sel.size);
   // a new word list: bring it into view and get ready to play
-  $effect(() => {
+  function present(wrap: HTMLElement) {
     void pending;
     playBtn?.focus({ preventScroll: true });
     wrap.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  });
+  }
   function add() {
     if (addOwn(own)) own = "";
   }
 </script>
 
-<div id="pickWrap" bind:this={wrap}>
+<div id="pickWrap" {@attach present}>
   <Label>Words in your puzzle <span {...stylex.attrs(s.note)}>(tap to swap)</span></Label>
   <div id="pick" {...stylex.attrs(s.pick)}>
     {#each pending.cand as w (w)}

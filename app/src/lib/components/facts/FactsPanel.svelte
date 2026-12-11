@@ -87,21 +87,16 @@
   import FactsList from "./FactsList.svelte";
   import { swipeToClose } from "./swipe";
 
-  let el: HTMLElement, scrim: HTMLElement;
   let dragging = $state(false);
   const I = $derived(game.info || { summary: "", facts: {}, url: "", thumb: "" });
-  $effect(() => swipeToClose(el, scrim, d => (dragging = d)));
+  // the scrim is the element just before the panel
+  const swipe = (el: HTMLElement) => swipeToClose(el, el.previousElementSibling as HTMLElement, d => (dragging = d));
 </script>
 
-<div
-  bind:this={scrim}
-  onclick={closeFacts}
-  aria-hidden="true"
-  {...stylex.attrs(s.scrim, ui.learnOpen && s.scrimOn)}
-></div>
+<div onclick={closeFacts} aria-hidden="true" {...stylex.attrs(s.scrim, ui.learnOpen && s.scrimOn)}></div>
 <section
   id="learn"
-  bind:this={el}
+  {@attach swipe}
   aria-label="About this topic"
   {...stylex.attrs(card.card, s.learn, ui.learnOpen && s.open, dragging && s.dragging)}
 >
