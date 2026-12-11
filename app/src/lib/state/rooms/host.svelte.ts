@@ -4,8 +4,9 @@ import { type Conn, MP_PREFIX, type Peer, openPeer, type PeerError } from "../..
 import { game, markFound } from "../game.svelte";
 import { toast, ui } from "../ui.svelte";
 import { battleFind, splitTeams } from "./battle.svelte";
-import { MP_COL, MP_EMO, MP_LET, MP_MAX, TEAMS, type Player, type TeamId } from "./model";
-import { cleanReal, funName, rndName } from "./names";
+import { guestName, isWaiting, knock, leaveDoor } from "./bouncer.svelte";
+import { CODE_LEN, MP_COL, MP_EMO, MP_LET, MP_MAX, TEAMS, type Player, type TeamId } from "./model";
+import { cleanReal } from "./names";
 import { onFinish, openMp, showEmo } from "./play.svelte";
 import { mpErr, mpMe, mpPl, room, status } from "./room.svelte";
 
@@ -17,7 +18,7 @@ export async function hostRoom() {
     let peer: Peer | null = null,
       code = "";
     for (let i = 0; i < 5 && !peer; i++) {
-      code = Array.from({ length: 4 }, () => MP_LET[(Math.random() * MP_LET.length) | 0]).join("");
+      code = Array.from({ length: CODE_LEN }, () => MP_LET[(Math.random() * MP_LET.length) | 0]).join("");
       try {
         peer = await openPeer(MP_PREFIX + code);
       } catch (e) {
@@ -29,6 +30,8 @@ export async function hostRoom() {
       role: "host",
       mode: room.mode,
       names: room.names,
+      door: room.door,
+      waiting: [],
       code,
       peer,
       me: "h",
@@ -154,35 +157,14 @@ function hostData(conn: Conn, d: any) {
   if (!mp || !d || typeof d !== "object") return;
   const ent = mp.conns!.get(conn.peer);
   if (d.t === "hello") {
-    if (ent) return;
-    if (mp.players.length >= MP_MAX) {
-      conn.send({ t: "full" });
-      setTimeout(() => conn.close(), 400);
-      return;
-    }
-    let name = (mp.names === "real" && cleanReal(d.real)) || (funName(d.name) ? d.name : rndName());
-    if (mp.players.some(p => p.name === name)) {
-      const base = name.slice(0, 13);
-      let i = 2;
-      if (funName(name))
-        do name = rndName();
-        while (mp.players.some(p => p.name === name));
-      else {
-        while (mp.players.some(p => p.name === base + " " + i)) i++;
-        name = base + " " + i;
-      }
-    }
-    const id = "p" + mp.seq!++,
-      color = MP_COL.find(c => !mp.players.some(p => p.color === c)) || MP_COL[mp.seq! % MP_COL.length];
-    const nA = mp.players.filter(p => p.team === "A").length,
-      nB = mp.players.length - nA,
-      team: TeamId = nA < nB ? "A" : nB < nA ? "B" : Math.random() < 0.5 ? "A" : "B";
-    mp.players.push({ id, name, color, score: 0, fin: null, got: new SvelteSet(), team, hits: 0, miss: 0 });
-    mp.conns!.set(conn.peer, { conn, id });
-    conn.send({ t: "welcome", you: id, mode: mp.mode, names: mp.names, code: mp.code, name });
-    conn.send(puzzleMsg(team));
-    bcastPlayers();
-    toast(`${name} joined 👋`);
+    if (ent || isWaiting(conn.peer)) return;
+    if (mp.players.length >= MP_MAX) return turnAway(conn, "full");
+    if (mp.door !== "ask") return admit(conn, guestName(d));
+    // the bouncer: they wait at the door, seeing nothing, until the host lets them in
+    const w = knock(conn, d);
+    if (!w) return turnAway(conn, "full");
+    toast(`${w.name} wants to join 🚪`);
+    openMp();
     return;
   }
   if (!ent) return;
@@ -193,9 +175,37 @@ function hostData(conn: Conn, d: any) {
   else if (d.t === "fin" && d.k === mp.k) hostFinish(pl, +d.time || 0);
   else if (d.t === "miss" && d.k === mp.k && mp.mode === "battle" && mp.roundOn) pl.miss!++;
 }
+function turnAway(conn: Conn, why: "full" | "denied") {
+  conn.send({ t: why });
+  setTimeout(() => conn.close(), 400);
+}
+/** the host's answer to someone at the door */
+export function answerDoor(peer: string, ok: boolean) {
+  const mp = room.mp;
+  const w = leaveDoor(peer);
+  if (!mp || mp.role !== "host" || !w) return;
+  if (!ok) turnAway(w.conn, "denied");
+  else if (mp.players.length >= MP_MAX) turnAway(w.conn, "full");
+  else admit(w.conn, guestName(w.want));
+}
+function admit(conn: Conn, name: string) {
+  const mp = room.mp!;
+  const id = "p" + mp.seq!++,
+    color = MP_COL.find(c => !mp.players.some(p => p.color === c)) || MP_COL[mp.seq! % MP_COL.length];
+  const nA = mp.players.filter(p => p.team === "A").length,
+    nB = mp.players.length - nA,
+    team: TeamId = nA < nB ? "A" : nB < nA ? "B" : Math.random() < 0.5 ? "A" : "B";
+  mp.players.push({ id, name, color, score: 0, fin: null, got: new SvelteSet(), team, hits: 0, miss: 0 });
+  mp.conns!.set(conn.peer, { conn, id });
+  conn.send({ t: "welcome", you: id, mode: mp.mode, names: mp.names, code: mp.code, name });
+  conn.send(puzzleMsg(team));
+  bcastPlayers();
+  toast(`${name} joined 👋`);
+}
 function dropConn(conn: Conn) {
   const mp = room.mp;
   if (!mp || mp.role !== "host") return;
+  leaveDoor(conn.peer);
   const ent = mp.conns!.get(conn.peer);
   if (!ent) return;
   mp.conns!.delete(conn.peer);

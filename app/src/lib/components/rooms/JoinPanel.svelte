@@ -1,4 +1,4 @@
-<!-- Join a room with its 4-letter code. -->
+<!-- Join a room with its 6-letter code. While the host decides, the button becomes Stop waiting. -->
 <script lang="ts" module>
   import * as stylex from "@stylexjs/stylex";
   import { font } from "../../styles/tokens.stylex";
@@ -14,15 +14,15 @@
       textAlign: "center",
       fontFamily: font.display,
       fontSize: 28,
-      letterSpacing: 8,
+      letterSpacing: 6,
       textTransform: "uppercase",
-      "::placeholder": { color: "#7d73b5", letterSpacing: 6 },
+      "::placeholder": { color: "#7d73b5", letterSpacing: 4 },
     },
   });
 </script>
 
 <script lang="ts">
-  import { joinRoom, room } from "../../state/rooms.svelte";
+  import { CODE_LEN, joinRoom, leaveQueue, room } from "../../state/rooms.svelte";
   import Button from "../ui/Button.svelte";
   import Label from "../ui/Label.svelte";
   import { panel } from "./panel";
@@ -32,7 +32,7 @@
     const v = e.currentTarget.value
       .toUpperCase()
       .replace(/[^A-Z]/g, "")
-      .slice(0, 4);
+      .slice(0, CODE_LEN);
     room.joinCode = v;
     if (v !== e.currentTarget.value) e.currentTarget.value = v;
   }
@@ -49,7 +49,7 @@
   <Label xstyle={panel.lab}>Join a room</Label>
   <input
     id="mpCode"
-    maxlength="4"
+    maxlength={CODE_LEN}
     placeholder="CODE"
     autocomplete="off"
     autocapitalize="characters"
@@ -59,5 +59,9 @@
     oninput={typed}
     {...stylex.attrs(s.code)}
   />
-  <Button id="mpJoin" type="submit" variant="pink" bind:el disabled={room.joining} xstyle={panel.btn}>Join</Button>
+  {#if room.atDoor}
+    <Button id="mpLeaveDoor" onclick={leaveQueue} xstyle={panel.btn}>Stop waiting</Button>
+  {:else}
+    <Button id="mpJoin" type="submit" variant="pink" bind:el disabled={room.joining} xstyle={panel.btn}>Join</Button>
+  {/if}
 </form>
