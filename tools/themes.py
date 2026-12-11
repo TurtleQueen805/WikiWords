@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""WikiWords topic themes: validate the YAML files in themes/ and bundle them into the page.
+"""WikiWords topic themes: validate the YAML files in themes/ and export them for the app.
 
   python3 tools/themes.py check                    # validate every theme (used by the PR check)
-  python3 tools/themes.py build index.html         # bundle themes into index.html, in place (used by the deploy)
-  python3 tools/themes.py build index.html -o preview.html   # write a local preview copy instead
+  python3 tools/themes.py json                     # print every theme as one JSON list
+  python3 tools/themes.py json -o themes.json      # or write it to a file
+
+The app's build (app/vite.config.ts) runs `json` and bundles the result, so only
+themes that pass every check can reach the page.
 
 Theme files are data only. Every value is checked against a fixed list of allowed keys,
 colour formats and words, so a theme can't run code or load anything from outside the site.
@@ -313,36 +316,30 @@ def report(problems):
             print(f"::error file=themes/{name}::{e}" if "GITHUB_ACTIONS" in __import__("os").environ else f"themes/{name}: {e}")
 
 
-MARK = re.compile(r"/\*THEMES\*/.*?/\*END THEMES\*/", re.S)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
-    b = sub.add_parser("build")
-    b.add_argument("html")
-    b.add_argument("-o", "--out")
+    j = sub.add_parser("json")
+    j.add_argument("-o", "--out")
     a = ap.parse_args()
 
     themes, problems = load_all()
     if problems:
         report(problems)
-        print(f"\n{len(problems)} theme file(s) need fixing.")
+        print(f"\n{len(problems)} theme file(s) need fixing.", file=sys.stderr if a.cmd == "json" else sys.stdout)
         sys.exit(1)
     if a.cmd == "check":
         print(f"All {len(themes)} themes look good: " + ", ".join(t["id"] for t in themes))
         return
-    html = Path(a.html).read_text(encoding="utf-8")
-    if len(MARK.findall(html)) != 1:
-        sys.exit(f"{a.html}: expected exactly one /*THEMES*/ ... /*END THEMES*/ marker")
     js = json.dumps(themes, ensure_ascii=False, separators=(",", ":"))
-    # keep the JSON inert inside <script>
-    js = js.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026") \
-           .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-    html = MARK.sub(lambda _: "/*THEMES*/" + js + "/*END THEMES*/", html)
-    Path(a.out or a.html).write_text(html, encoding="utf-8")
-    print(f"Bundled {len(themes)} themes into {a.out or a.html}")
+    if a.out:
+        Path(a.out).write_text(js, encoding="utf-8")
+        print(f"Wrote {len(themes)} themes to {a.out}", file=sys.stderr)
+    else:
+        sys.stdout.write(js)
 
 
 if __name__ == "__main__":

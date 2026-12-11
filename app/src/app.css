@@ -1,0 +1,46 @@
+/* Global layers: the reset and the colour tokens. Everything else is StyleX, next to each component.
+   These layers come before StyleX's own (see vite.config.ts), so component styles always win. */
+@layer reset, tokens;
+
+@layer reset {
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  html, body { touch-action: none; }
+  body {
+    height: 100dvh; overflow: hidden; color: var(--text); font: 16px/1.4 Rubik, system-ui, sans-serif;
+    background: var(--bg);
+    /* header, play area, footer */
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+
+@layer tokens {
+  :root {
+    --bg: #1b1145; --bg2: #2b1a6b; --panel: rgba(255,255,255,.08); --panel-line: rgba(255,255,255,.16);
+    --text: #fff; --mute: #b9b0e6;
+    --pink: #ff4fa3; --yellow: #ffd23f; --cyan: #3de0ff; --lime: #8cf56b;
+    --r: 18px;
+  }
+  /* phones: how much of the words sheet peeks above the footer */
+  @media (max-aspect-ratio: 1/1), (max-width: 700px) { :root { --peek: 96px; } }
+  /* dark board (default) */
+  body.dark-board { --chipbg: rgba(255,255,255,.1); --link: var(--cyan); }
+  /* light board: the toggle switches the whole canvas and UI */
+  body:not(.dark-board) {
+    --bg: #f4efff; --panel: rgba(255,255,255,.66); --panel-line: rgba(74,43,176,.16); --text: #2a1d5c; --mute: #6f63a8;
+    --chipbg: rgba(74,43,176,.08); --link: #0b78a6; --drawer: #f7f3ff;
+    --accent-ico: #7a4fe0; --gold: #b07800; --star: #e0a400;
+  }
+  /* dialogs are always dark */
+  .modal-tokens {
+    --text: #fff; --mute: #b9b0e6; --panel: rgba(255,255,255,.08); --panel-line: rgba(255,255,255,.16); --chipbg: rgba(255,255,255,.1);
+  }
+}

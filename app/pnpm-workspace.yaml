@@ -1,0 +1,15 @@
+# pnpm settings. This folder is one package (the website), not a monorepo.
+
+# Exact versions only: `pnpm add` writes "1.2.3", never "^1.2.3". Dependabot moves the pins,
+# and `pnpm lint` fails on any range (scripts/check-pins.mjs).
+savePrefix: ""
+engineStrict: true
+
+# Supply chain: no dependency may run install scripts unless listed here as true.
+# lefthook's own script is skipped; `pnpm install` sets up the git hooks via "prepare" instead.
+allowBuilds:
+  lefthook: false
+
+# Don't install a version until it has been public for a day, so a hijacked release is
+# usually caught and pulled before it reaches us.
+minimumReleaseAge: 1440

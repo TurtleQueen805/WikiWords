@@ -5,3 +5,5 @@ _site/
 .wrangler/
 node_modules/
 site/.dev.vars
+app/build/
+app/.svelte-kit/
