@@ -18,14 +18,14 @@
       animationIterationCount: "infinite",
     },
     head: {
-      transformOrigin: "240px 200px",
+      transformOrigin: "1240px 1100px",
       animationName: nod,
       animationDuration: "2.4s",
       animationTimingFunction: "ease-in-out",
       animationIterationCount: "infinite",
     },
     eye: {
-      transformOrigin: "322px 144px",
+      transformOrigin: "1543px 688px",
       animationName: blink,
       animationDuration: "4s",
       animationIterationCount: "infinite",
@@ -42,187 +42,141 @@
   const clip = `turk-shell-${uid}`;
 </script>
 
-<svg viewBox="0 0 400 310" aria-hidden="true" {onclick} {...stylex.attrs(s.svg, xstyle)}>
+<svg viewBox="140 470 1660 990" aria-hidden="true" {onclick} {...stylex.attrs(s.svg, xstyle)}>
   <defs>
-    <!-- Clip path to keep shell details cleanly inside the dome -->
     <clipPath id={clip}>
-      <path d="M 68 206 C 64 128, 112 80, 172 80 C 230 80, 268 128, 264 202 C 220 214, 112 216, 68 206 Z" />
+      <path
+        d="M 290 1010 C 310 800, 500 575, 760 572 C 1000 570, 1190 690, 1250 840 L 1262 960 C 1100 1110, 800 1150, 560 1140 C 430 1130, 330 1080, 290 1010 Z"
+      />
     </clipPath>
   </defs>
-
-  <!-- Soft Ground Shadow -->
-  <ellipse cx="182" cy="274" rx="118" ry="12" fill="#1D353A" opacity="0.1" />
-
-  <!-- Far Rear Leg -->
-  <path
-    d="M 124 214 C 120 232, 120 252, 126 262 C 133 268, 152 268, 158 260 C 162 250, 158 230, 152 214 Z"
-    fill="#2EB850"
-    stroke="#1D353A"
-    stroke-width="5"
-    stroke-linejoin="round"
-  />
-
-  <!-- Far Front Leg -->
-  <path
-    d="M 232 214 C 228 232, 230 252, 236 262 C 243 268, 262 268, 268 260 C 272 250, 268 230, 260 214 Z"
-    fill="#2EB850"
-    stroke="#1D353A"
-    stroke-width="5"
-    stroke-linejoin="round"
-  />
-
-  <!-- Cute Tail -->
-  <path
-    d="M 76 206 C 54 206, 40 214, 42 222 C 44 230, 62 228, 84 220 Z"
-    fill="#42D664"
-    stroke="#1D353A"
-    stroke-width="5"
-    stroke-linejoin="round"
-  />
-
-  <!-- Underbelly (Plastron) -->
-  <path
-    d="M 82 210 Q 168 234 252 208 L 244 220 Q 168 240 90 220 Z"
-    fill="#DDF3C8"
-    stroke="#1D353A"
-    stroke-width="5"
-    stroke-linejoin="round"
-  />
-
-  <!-- Neck & Friendly Head -->
-  <g id="head-and-neck" {...stylex.attrs(s.head)}>
+  <g stroke="#1d7a30" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+    <!-- far legs -->
     <path
-      d="M 234 176
-             C 256 168, 266 142, 278 124
-             C 295 102, 336 104, 351 130
-             C 363 152, 358 178, 334 186
-             C 316 192, 298 186, 290 198
-             C 280 214, 262 220, 238 214 Z"
-      fill="#42D664"
-      stroke="#1D353A"
-      stroke-width="5"
-      stroke-linejoin="round"
+      d="M 565 1100 C 550 1260, 545 1310, 552 1342 C 565 1362, 640 1364, 682 1352 C 696 1330, 690 1260, 690 1120 Z"
+      fill="#2fb84b"
     />
-
-    <!-- Subtle Head Highlight -->
+    <path d="M 632 1355 C 632 1322, 670 1322, 670 1355 Z" fill="#a6e69a" stroke-width="8" />
     <path
-      d="M 294 118 C 310 112, 330 115, 340 126"
+      d="M 1270 1130 C 1320 1200, 1360 1250, 1380 1290 C 1405 1310, 1410 1340, 1392 1348 C 1350 1354, 1290 1350, 1252 1344 L 1240 1170 Z"
+      fill="#2fb84b"
+    />
+    <path
+      d="M 1322 1348 C 1322 1315, 1356 1315, 1356 1348 Z M 1362 1346 C 1362 1316, 1394 1316, 1394 1346 Z"
+      fill="#a6e69a"
+      stroke-width="8"
+    />
+    <!-- tail -->
+    <path d="M 350 1090 C 290 1085, 220 1085, 168 1112 C 200 1145, 280 1162, 350 1160 Z" fill="#3dd457" />
+    <!-- body and belly -->
+    <path d="M 320 1000 C 330 1200, 600 1285, 1000 1292 C 1240 1295, 1330 1210, 1280 940 Z" fill="#3dd457" />
+    <path
+      d="M 560 1190 C 720 1265, 1000 1288, 1210 1240 C 1280 1205, 1330 1160, 1340 1110 C 1200 1170, 900 1205, 560 1190 Z"
+      fill="#a3e38d"
+      stroke-width="10"
+    />
+    <path
+      d="M 690 1222 C 705 1240, 708 1255, 705 1262 M 800 1226 C 812 1244, 815 1260, 812 1272 M 910 1226 C 920 1244, 922 1260, 920 1274 M 1015 1220 C 1025 1238, 1027 1252, 1025 1266"
       fill="none"
-      stroke="#85F09E"
-      stroke-width="5"
-      stroke-linecap="round"
-      opacity="0.7"
+      stroke="#5aa957"
+      stroke-width="8"
     />
-
-    <!-- Friendly Eye -->
-    <g {...stylex.attrs(s.eye)}>
-      <ellipse cx="322" cy="144" rx="10" ry="12" fill="#FFFFFF" stroke="#1D353A" stroke-width="3.5" />
-      <circle cx="324" cy="144" r="5.5" fill="#1D353A" />
-      <circle cx="326.5" cy="140.5" r="2.2" fill="#FFFFFF" />
+    <!-- neck and head -->
+    <g {...stylex.attrs(s.head)}>
+      <path
+        d="M 1190 1120 C 1250 1000, 1300 860, 1310 720 C 1300 580, 1410 500, 1540 500 C 1680 500, 1775 590, 1772 712 C 1770 785, 1750 832, 1700 834 C 1620 838, 1520 852, 1470 892 C 1420 932, 1400 1000, 1370 1052 C 1340 1102, 1290 1132, 1230 1142 Z"
+        fill="#3dd457"
+      />
+      <path
+        d="M 1680 836 C 1620 838, 1520 852, 1470 892 C 1420 932, 1400 1000, 1370 1052 C 1340 1102, 1290 1132, 1240 1140 C 1310 1095, 1350 1035, 1385 965 C 1420 905, 1500 868, 1680 836 Z"
+        fill="#2fb84b"
+        stroke="none"
+      />
+      <path
+        d="M 1190 1120 C 1250 1000, 1300 860, 1310 720 C 1300 580, 1410 500, 1540 500 C 1680 500, 1775 590, 1772 712 C 1770 785, 1750 832, 1700 834 C 1620 838, 1520 852, 1470 892 C 1420 932, 1400 1000, 1370 1052 C 1340 1102, 1290 1132, 1230 1142 Z"
+        fill="none"
+      />
+      <path d="M 1420 560 C 1460 528, 1520 518, 1580 524" fill="none" stroke="#7ae98a" stroke-width="14" />
+      <path d="M 1495 606 Q 1520 582 1552 588" fill="none" stroke-width="9" />
+      <g {...stylex.attrs(s.eye)}>
+        <ellipse cx="1543" cy="688" rx="50" ry="58" fill="#ffffff" stroke-width="10" />
+        <circle cx="1553" cy="698" r="40" fill="#1e7a34" stroke="none" />
+        <circle cx="1546" cy="676" r="13" fill="#ffffff" stroke="none" />
+      </g>
+      <ellipse cx="1495" cy="768" rx="36" ry="20" fill="#f4a1a6" stroke="none" />
+      <ellipse cx="1720" cy="718" rx="6" ry="10" transform="rotate(-30 1720 718)" fill="#1d7a30" stroke="none" />
+      <path
+        d="M 1552 782 C 1565 815, 1610 818, 1650 810 C 1680 806, 1705 800, 1722 790"
+        fill="none"
+        stroke-width="10"
+      />
     </g>
-
-    <!-- Cute Cheek Blush -->
-    <ellipse cx="310" cy="164" rx="7" ry="4" fill="#FF85A1" opacity="0.45" />
-
-    <!-- Nostril & Cheerful Smile -->
-    <circle cx="348" cy="146" r="2" fill="#1D353A" />
-    <path d="M 326 170 Q 340 175 352 162" fill="none" stroke="#1D353A" stroke-width="4" stroke-linecap="round" />
+    <!-- near legs -->
+    <path
+      d="M 352 1050 C 335 1150, 312 1300, 320 1382 C 332 1420, 400 1420, 470 1418 C 530 1416, 556 1400, 550 1370 C 545 1320, 540 1200, 570 1070 Z"
+      fill="#3dd457"
+    />
+    <path
+      d="M 428 1417 C 428 1378, 472 1378, 472 1417 Z M 484 1416 C 484 1380, 526 1380, 526 1416 Z"
+      fill="#a6e69a"
+      stroke-width="8"
+    />
+    <path
+      d="M 1060 1040 C 1035 1160, 1030 1330, 1040 1400 C 1052 1432, 1150 1440, 1240 1432 C 1275 1425, 1276 1395, 1260 1370 C 1240 1300, 1235 1150, 1250 1000 Z"
+      fill="#3dd457"
+    />
+    <path
+      d="M 1160 1434 C 1160 1394, 1204 1394, 1204 1434 Z M 1214 1430 C 1214 1394, 1254 1394, 1254 1430 Z"
+      fill="#a6e69a"
+      stroke-width="8"
+    />
+    <path d="M 1180 1100 C 1205 1150, 1215 1220, 1212 1300" fill="none" stroke="#2fb84b" stroke-width="10" />
   </g>
-
-  <!-- Near Rear Leg -->
-  <g id="rear-leg">
+  <!-- shell -->
+  <g stroke="#2a7fb0" stroke-linejoin="round" stroke-linecap="round">
     <path
-      d="M 100 212 C 95 234, 96 256, 102 268 C 110 275, 134 275, 140 266 C 145 256, 142 232, 136 212 Z"
-      fill="#42D664"
-      stroke="#1D353A"
-      stroke-width="5"
-      stroke-linejoin="round"
+      d="M 290 1010 C 310 800, 500 575, 760 572 C 1000 570, 1190 690, 1250 840 L 1262 960 C 1100 1110, 800 1150, 560 1140 C 430 1130, 330 1080, 290 1010 Z"
+      fill="#78cff6"
+      stroke="none"
     />
-    <!-- Subtle Toe Lines -->
-    <path
-      d="M 122 271 Q 123 264 125 270 M 131 269 Q 132 263 134 268"
-      fill="none"
-      stroke="#1D353A"
-      stroke-width="3"
-      stroke-linecap="round"
-    />
-  </g>
-
-  <!-- Near Front Leg -->
-  <g id="front-leg">
-    <path
-      d="M 208 212 C 204 234, 204 256, 210 268 C 218 275, 242 275, 248 266 C 252 256, 248 232, 240 212 Z"
-      fill="#42D664"
-      stroke="#1D353A"
-      stroke-width="5"
-      stroke-linejoin="round"
-    />
-    <!-- Subtle Toe Lines -->
-    <path
-      d="M 230 271 Q 231 264 233 270 M 239 269 Q 240 263 242 268"
-      fill="none"
-      stroke="#1D353A"
-      stroke-width="3"
-      stroke-linecap="round"
-    />
-  </g>
-
-  <!-- Light Blue Shell -->
-  <g id="shell">
-    <!-- Base Shell Dome -->
-    <path
-      d="M 68 206 C 64 128, 112 80, 172 80 C 230 80, 268 128, 264 202 C 220 214, 112 216, 68 206 Z"
-      fill="#7DD3FC"
-    />
-
-    <!-- Clipped Shell Highlights & Scute Pattern -->
     <g clip-path="url(#{clip})">
-      <!-- Top Soft Highlight -->
-      <path d="M 90 124 C 118 88, 186 80, 230 108 C 200 98, 134 102, 90 124 Z" fill="#CFEFFF" />
-
-      <!-- Lower Subtle Shadow -->
-      <path d="M 64 186 Q 168 204 268 184 L 270 216 L 62 216 Z" fill="#5AC2F5" opacity="0.45" />
-
-      <!-- Clean Scute Lines -->
-      <g fill="none" stroke="#46B3E8" stroke-width="3.5" stroke-linecap="round">
-        <path d="M 78 148 Q 168 128 256 146" />
-        <path d="M 136 88 Q 128 112 134 136" />
-        <path d="M 206 88 Q 214 112 208 136" />
-        <path d="M 134 136 Q 126 168 128 202" />
-        <path d="M 208 136 Q 216 168 214 202" />
+      <path
+        d="M 360 820 C 440 660, 600 592, 760 592 C 900 592, 1010 632, 1080 690 C 920 620, 600 630, 360 820 Z"
+        fill="#a8e2fb"
+        stroke="none"
+      />
+      <path
+        d="M 280 960 C 500 1060, 900 1060, 1250 860 L 1260 1100 L 280 1100 Z"
+        fill="#5fb8e6"
+        stroke="none"
+        opacity="0.5"
+      />
+      <g fill="none" stroke-width="10">
+        <path d="M 555 600 L 590 705 L 740 715 L 870 680 L 935 590" />
+        <path d="M 590 705 L 505 860 L 610 945 L 740 880 L 740 715" />
+        <path d="M 740 880 L 870 925 L 970 810 L 870 680" />
+        <path d="M 970 810 L 1085 822 L 1150 900" />
+        <path d="M 1085 822 L 1110 720 L 1170 690" />
+        <path d="M 330 840 L 410 895 L 505 860" />
+        <path d="M 410 895 L 380 1040" />
+        <path d="M 610 945 L 600 1100" />
+        <path d="M 870 925 L 905 1100" />
       </g>
     </g>
-
-    <!-- Shell Dome Outline -->
-    <path
-      d="M 68 206 C 64 128, 112 80, 172 80 C 230 80, 268 128, 264 202"
-      fill="none"
-      stroke="#1D353A"
-      stroke-width="5"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-
-    <!-- Small Hot Pink Heart on Back of Shell Near Rear Leg -->
-    <g transform="translate(100, 178) rotate(-14)">
+    <path d="M 290 1010 C 310 800, 500 575, 760 572 C 1000 570, 1190 690, 1250 840" fill="none" stroke-width="12" />
+    <g transform="translate(487 990) rotate(-8)">
       <path
-        d="M 0 9 C -4 5, -13 0, -13 -6 C -13 -11, -7 -14, -2 -10 C -1 -9, 0 -8, 0 -7 C 0 -8, 1 -9, 2 -10 C 7 -14, 13 -11, 13 -6 C 13 0, 4 5, 0 9 Z"
-        fill="#FF1E8A"
-        stroke="#1D353A"
-        stroke-width="2.5"
-        stroke-linejoin="round"
+        d="M 0 45 C -20 30, -62 6, -62 -22 C -62 -48, -30 -58, -8 -38 L 0 -30 L 8 -38 C 30 -58, 62 -48, 62 -22 C 62 6, 20 30, 0 45 Z"
+        fill="#ff148c"
+        stroke="#c40e6c"
+        stroke-width="8"
       />
-      <!-- Tiny Gloss Highlight on Heart -->
-      <ellipse cx="-6" cy="-7" rx="2.2" ry="1.3" transform="rotate(-25 -6 -7)" fill="#FF9ED0" />
     </g>
-
-    <!-- Shell Rim -->
     <path
-      d="M 62 204 C 58 197, 64 193, 74 195 C 126 205, 208 205, 258 195 C 268 193, 272 200, 266 206 C 214 220, 114 220, 62 204 Z"
-      fill="#56B9F2"
-      stroke="#1D353A"
-      stroke-width="5"
-      stroke-linejoin="round"
+      d="M 290 990 C 245 1000, 230 1050, 262 1085 C 320 1150, 480 1200, 700 1208 C 950 1215, 1140 1150, 1230 1060 C 1300 990, 1320 900, 1290 845 C 1275 820, 1250 822, 1245 850 C 1225 960, 1100 1070, 900 1100 C 700 1125, 450 1100, 320 1010 C 310 1000, 300 990, 290 990 Z"
+      fill="#6ac3f0"
+      stroke-width="12"
     />
+    <path d="M 285 1035 C 300 1065, 330 1085, 370 1100" fill="none" stroke="#b5e6fc" stroke-width="12" />
   </g>
 </svg>
