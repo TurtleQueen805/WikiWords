@@ -2,14 +2,14 @@
      A side column on wide screens; a drawer on smaller ones (swipe left or tap outside to close on phones). -->
 <script lang="ts" module>
   import * as stylex from "@stylexjs/stylex";
-  import { bp, c } from "../../styles/tokens.stylex";
+  import { bp, c, space } from "../../styles/tokens.stylex";
 
   const s = stylex.create({
     learn: {
       display: "flex", flexDirection: "column", minHeight: 0, overflow: "hidden", padding: 0,
       position: { default: null, [bp.drawer]: "fixed" }, zIndex: { default: null, [bp.drawer]: 15 }, top: { default: null, [bp.drawer]: 0 },
       bottom: { default: null, [bp.drawer]: 0 }, left: { default: null, [bp.drawer]: 0 }, width: { default: null, [bp.drawer]: "min(380px, 90vw)" },
-      borderRadius: { default: null, [bp.drawer]: "0 18px 18px 0" }, backgroundColor: { default: null, [bp.drawer]: c.drawer },
+      borderRadius: { default: space.radius, [bp.drawer]: "0 18px 18px 0" }, backgroundColor: { default: c.panel, [bp.drawer]: c.drawer },
       transform: { default: null, [bp.drawer]: "translateX(-105%)" }, transition: { default: null, [bp.drawer]: "transform .3s, visibility .3s" },
       visibility: { default: null, [bp.drawer]: "hidden" }, touchAction: { default: null, [bp.mobile]: "pan-y" },
     },

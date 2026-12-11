@@ -10,7 +10,10 @@
 </script>
 
 <script lang="ts">
-  let { id, text, bold }: { id?: string; text: string; bold: string } = $props();
+  import type { StyleXStyles } from "@stylexjs/stylex";
+
+  type Props = { id?: string; text: string; bold: string; boldId?: string; boldStyle?: StyleXStyles };
+  let { id, text, bold, boldId, boldStyle }: Props = $props();
 </script>
 
-<h2 {id} {...stylex.attrs(s.h2)}>{text}<b {...stylex.attrs(s.b)}>{bold}</b></h2>
+<h2 {id} {...stylex.attrs(s.h2)}>{text}<b id={boldId} {...stylex.attrs(s.b, boldStyle)}>{bold}</b></h2>

@@ -17,6 +17,8 @@ export const dl = $state({
   filter: "",
   results: [] as { title: string; snippet?: string }[],
   searching: "" as "" | "busy" | "error",
+  /** a search has come back (so an empty list means "No results") */
+  searched: false,
   running: false, cancel: false,
   done: 0, fail: 0, total: 0,
   todo: [] as string[],
@@ -48,7 +50,7 @@ export function togglePick(t: string, on: boolean) { if (on) dl.picked.add(t); e
 
 export async function searchDl(q: string) {
   q = q.trim(); if (!q) return; dl.searching = "busy";
-  try { dl.results = await searchTitles(q); dl.searching = ""; } catch { dl.searching = "error"; }
+  try { dl.results = await searchTitles(q); dl.searching = ""; dl.searched = true; } catch { dl.searching = "error"; }
 }
 
 /** batch save: 3 at a time, with progress and a stop button */

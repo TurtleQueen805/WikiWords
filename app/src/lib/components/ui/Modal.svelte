@@ -31,11 +31,13 @@
     children: Snippet;
   };
   let { id, labelledby, xstyle, onclose, onbackdrop, children }: Props = $props();
+  // dialogs switch to the dark palette through the modal-tokens class (app.css)
+  const card = $derived(stylex.attrs(s.card, xstyle));
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Escape closes dialogs; see keys.ts) -->
 <div {id} onclick={e => { if (e.target === e.currentTarget) onbackdrop?.(); }} {...stylex.attrs(s.overlay)}>
-  <div role="dialog" aria-modal="true" aria-labelledby={labelledby} class="modal-tokens" {...stylex.attrs(s.card, xstyle)}>
+  <div role="dialog" aria-modal="true" aria-labelledby={labelledby} class="modal-tokens {card.class}" style={card.style}>
     {#if onclose}<Button icon aria-label="Close" onclick={onclose} xstyle={s.close}>✕</Button>{/if}
     {@render children()}
   </div>

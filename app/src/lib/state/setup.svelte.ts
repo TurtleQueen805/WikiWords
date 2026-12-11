@@ -33,7 +33,7 @@ export function closeSetup() { if (!game.placed.length) return; ui.setupOpen = f
 export function welcome() { openSetup(); status("A practice puzzle is ready behind this. Close to play it, or pick a topic."); }
 
 /** Wikipedia, saving what we get; offline, the saved copy or a starter puzzle */
-async function fetchWiki(q: string): Promise<Article> {
+export async function fetchWiki(q: string): Promise<Article> {
   try { const a = await fetchWikiOnline(q); saveTopic(a).then(refreshSaved); return a; }
   catch (e) {
     if ((e as Error).message === "none") throw e;

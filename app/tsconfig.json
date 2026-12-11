@@ -6,6 +6,12 @@
     "sourceMap": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "*"],
-  "exclude": ["src/service-worker"]
+  "include": [
+    "src",
+    "*"
+  ],
+  "exclude": [
+    "src/service-worker",
+    "build"
+  ]
 }

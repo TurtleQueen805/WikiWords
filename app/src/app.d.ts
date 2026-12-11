@@ -7,8 +7,4 @@ declare global {
     WikiWords?: Record<string, unknown>;
   }
 }
-declare module "virtual:themes" {
-  const themes: import("#lib/types.ts").Theme[];
-  export default themes;
-}
 export {};

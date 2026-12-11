@@ -15,8 +15,8 @@
     offline: { alignSelf: "center", fontSize: 16, marginRight: 2 },
     lime: { backgroundColor: c.lime, color: "#21153f", borderColor: c.lime },
     newBtn: {
-      flex: "none", width: { default: null, [bp.tabletPortrait]: "auto", [bp.small]: 40, [bp.tiny]: 36 },
-      height: { default: null, [bp.small]: 40, [bp.tiny]: 36 }, paddingInline: { default: null, [bp.tabletPortrait]: 16, [bp.small]: 0 },
+      flex: "none", width: { default: "auto", [bp.small]: 40, [bp.tiny]: 36 },
+      height: { default: 44, [bp.small]: 40, [bp.tiny]: 36 }, paddingInline: { default: 16, [bp.small]: 0 },
     },
     lbl: { display: { default: null, [bp.mobile]: "none", [bp.tabletPortrait]: "inline", [bp.small]: "none" } },
     none: { flex: "none" },

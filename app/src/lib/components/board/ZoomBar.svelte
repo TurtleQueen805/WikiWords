@@ -16,7 +16,7 @@
       cursor: { default: "pointer", ":disabled": "default" }, opacity: { default: null, ":disabled": 0.35 },
       font: "800 13px/1 Rubik, system-ui, sans-serif", padding: 0, touchAction: "manipulation",
     },
-    lvl: { height: { default: 24, [bp.mobile]: 40 }, width: { default: null, [bp.mobile]: 46 }, fontSize: 12, opacity: 0.85 },
+    lvl: { height: { default: 24, [bp.mobile]: 40 }, width: { default: 38, [bp.mobile]: 46 }, fontSize: 12, opacity: 0.85 },
   });
 </script>
 
