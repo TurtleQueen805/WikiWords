@@ -341,11 +341,12 @@ body.offline .stats::before{content:"📴";align-self:center;font-size:16px;marg
   .words h2{display:none}
   /* bottom sheet: the word list, action tiles and credits are one component docked at the bottom.
      Closed, a row of big word chips peeks above the tiles; pull the tab up (or tap it) to see every word. */
-  :root{--peek:96px}body{--sheet:var(--th-foot,color-mix(in srgb,var(--bg) 94%,transparent))}
+  :root{--peek:96px}body{--sheet:var(--th-foot,color-mix(in srgb,var(--bg) 55%,transparent));--sheet-base:color-mix(in srgb,var(--bg) 72%,transparent)}
   .play{padding-bottom:calc(var(--peek) + 4px)!important}
-  .foot{background:var(--sheet)!important;border-top:0;border-radius:0}
+  .foot{background:linear-gradient(var(--sheet),var(--sheet)),var(--sheet-base)!important;backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);border-top:0;border-radius:0}
   .foot>.words{position:absolute;z-index:2;left:0;right:0;bottom:calc(100% - 1px);margin:0;padding:0 12px 6px;border:1.5px solid var(--panel-line);border-bottom:0;border-radius:22px 22px 0 0;
-    background:var(--sheet);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 -12px 30px rgba(10,6,30,.22);
+    /* frosted glass: mostly solid, with the board blurred behind it */
+    background:linear-gradient(var(--sheet),var(--sheet)),var(--sheet-base);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 -12px 30px rgba(10,6,30,.3);
     height:var(--peek);max-height:72dvh;overflow:hidden;display:flex;flex-direction:column;transition:height .34s cubic-bezier(.2,.9,.3,1);text-align:left}
   .foot>.words.dragging{transition:none}
   body.sheet-open .foot>.words{height:min(62dvh,var(--full,62dvh))}
@@ -1393,7 +1394,11 @@ $("zIn").onclick=zoomIn;$("zOut").onclick=zoomOut;$("zFit").onclick=zoomFit;$("z
     else{if(acts.parentNode!==home)home.insertBefore(acts,next);if(words.parentNode!==wHome)wHome.insertBefore(words,wMark.nextSibling);if(topic.parentNode!==tHome)tHome.insertBefore(topic,tNext);if(cnt.parentNode!==cHome)cHome.insertBefore(cnt,cMark.nextSibling);setSheet(false)}requestAnimationFrame(layoutBoard)};
   // the sheet: tap the tab to toggle, or drag the tab / the chip row up and down; it snaps open or closed
   const peek=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--peek"))||84,full=()=>Math.min(innerHeight*.62,innerHeight-120);
-  window.setSheet=open=>{document.body.classList.toggle("sheet-open",open);$("sheetTab").setAttribute("aria-expanded",open);$("sheetTab").setAttribute("aria-label",open?"Hide words":"Show all words");words.style.height="";if(!open)$("wl").scrollTop=0};
+  // open height hugs the words (up to 62% of the screen), so there's no empty slab under short lists
+  window.setSheet=open=>{const from=words.getBoundingClientRect().height;document.body.classList.toggle("sheet-open",open);$("sheetTab").setAttribute("aria-expanded",open);$("sheetTab").setAttribute("aria-label",open?"Hide words":"Show all words");
+    if(!open){words.style.height="";$("wl").scrollTop=0;return}
+    if(!mq.matches)return;words.classList.add("dragging");words.style.height="auto";const wl=$("wl");const need=words.scrollHeight+Math.max(0,wl.scrollHeight-wl.clientHeight)+8;
+    words.style.height=from+"px";words.offsetHeight;words.classList.remove("dragging");words.style.height=Math.max(peek(),Math.min(full(),need))+"px"};
   let sd=null;
   words.addEventListener("pointerdown",e=>{if(!mq.matches||e.button>0)return;const onTab=e.target.closest("#sheetTab");
     if(!onTab&&document.body.classList.contains("sheet-open")&&e.target.closest("#wl"))return; // the open list scrolls
