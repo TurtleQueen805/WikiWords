@@ -114,6 +114,7 @@ sw.addEventListener("fetch", e => {
 // lets the page save pictures for a topic on purpose ("Keep offline"). Only our own pages may ask,
 // and only for Wikimedia pictures, so the worker can't be used to fetch anything else.
 sw.addEventListener("message", e => {
+  if (e.origin !== location.origin) return;
   const from = e.source;
   if (!(from instanceof WindowClient) || new URL(from.url).origin !== location.origin) return;
   const d = e.data || {};
