@@ -25,7 +25,8 @@
     overflow: hidden;
     color: var(--text);
     font:
-      16px/1.4 Rubik,
+      16px/1.4 "Rubik Variable",
+      Rubik,
       system-ui,
       sans-serif;
     background: var(--bg);

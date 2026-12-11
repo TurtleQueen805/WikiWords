@@ -9,14 +9,18 @@ import { assets, immutable } from "$app/manifest";
 const sw = self as unknown as ServiceWorkerGlobalScope;
 const VERSION = "__BUILD_VERSION__";
 const SHELL = "ww-shell-" + VERSION;
-const RUNTIME = "ww-runtime"; // fonts and other static files
 const IMAGES = "ww-images"; // Wikipedia pictures
 const API = "ww-api"; // Wikipedia API answers
-const LIMITS: Record<string, number> = { [IMAGES]: 250, [API]: 300, [RUNTIME]: 60 };
+const LIMITS: Record<string, number> = { [IMAGES]: 250, [API]: 300 };
 // the page, the built app and everything in static/ (paths are relative to where the site lives)
 const scope = sw.registration.scope;
 const at = (p: string) => new URL(p.replace(/^\//, ""), scope).href;
-const SHELL_FILES = [scope, ...immutable.map(f => at(f.path)), ...assets.map(f => at(f.path))];
+// (_headers is Cloudflare's header settings file, not something the site serves)
+const SHELL_FILES = [
+  scope,
+  ...immutable.map(f => at(f.path)),
+  ...assets.filter(f => f.path !== "_headers").map(f => at(f.path)),
+];
 
 sw.addEventListener("install", e => {
   e.waitUntil(
@@ -103,10 +107,6 @@ sw.addEventListener("fetch", e => {
   }
   if (isWikipedia(url.hostname) && url.pathname.endsWith("/api.php")) {
     e.respondWith(networkFirst(API, req, 6000));
-    return;
-  }
-  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
-    e.respondWith(cacheFirst(RUNTIME, req));
     return;
   }
 });

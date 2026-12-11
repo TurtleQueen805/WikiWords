@@ -153,7 +153,7 @@ function drawLetters(t: BoardColors, now: number, special: Set<string>) {
     c.globalAlpha = 1 - E.pauseAmt;
     if (c.globalAlpha < 0.02) continue;
     c.fillStyle = col;
-    c.font = `800 ${s * 0.52 * sc * (1 - E.pauseAmt * 0.7)}px Rubik,system-ui,sans-serif`;
+    c.font = `800 ${s * 0.52 * sc * (1 - E.pauseAmt * 0.7)}px "Rubik Variable",Rubik,system-ui,sans-serif`;
     if (rot || sx !== 1 || glow) {
       c.save();
       c.translate(e.x, e.y + dy + s * 0.03);

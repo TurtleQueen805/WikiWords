@@ -70,6 +70,26 @@ export default defineConfig({
       adapter: adapter({ pages: "build", assets: "build", strict: true }),
       compilerOptions: { runes: true },
       paths: { relative: true },
+      // Content Security Policy, written into the page as a <meta> tag with a hash for SvelteKit's
+      // own start-up script. The page may only load its own files, talk to Wikipedia and show
+      // Wikimedia pictures. The headers a <meta> tag can't set are in static/_headers.
+      csp: {
+        mode: "hash",
+        directives: {
+          "default-src": ["self"],
+          "script-src": ["self"],
+          "style-src": ["self"],
+          "style-src-attr": ["unsafe-inline"], // Svelte sets style="" on elements
+          "img-src": ["self", "data:", "blob:", "https://upload.wikimedia.org"],
+          "font-src": ["self"],
+          "connect-src": ["self", "https://en.wikipedia.org", "https://upload.wikimedia.org"],
+          "worker-src": ["self"],
+          "manifest-src": ["self"],
+          "object-src": ["none"],
+          "base-uri": ["self"],
+          "form-action": ["self"],
+        },
+      },
       // registered by the app itself (src/lib/state/offline.svelte.ts), like before
       serviceWorker: { register: false },
     }),
@@ -80,6 +100,9 @@ export default defineConfig({
     },
     themes(),
   ],
+  // Keep fonts as files: the security policy (csp above) only allows fonts from this site, and
+  // Vite would otherwise inline the small ones as data: URLs.
+  build: { assetsInlineLimit: file => (/\.woff2?$/.test(file) ? false : undefined) },
   server: {
     proxy: {
       "/ticket": WORKER,
