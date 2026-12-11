@@ -1,0 +1,11 @@
+# pnpm settings for the deploy tools (only Wrangler). Same supply-chain rules as app/.
+savePrefix: ""
+engineStrict: true
+
+# Wrangler's helpers (esbuild, workerd) download their native binaries in an install script.
+allowBuilds:
+  esbuild: true
+  workerd: true
+  sharp: false
+
+minimumReleaseAge: 1440

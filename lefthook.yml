@@ -1,0 +1,12 @@
+# Git hooks (installed by `pnpm install` in app/). Every check-in must pass the same checks CI runs
+# first: formatting, ESLint, types, the 300-line limit, pins and the vulnerability scan.
+pre-commit:
+  commands:
+    lint:
+      root: app/
+      run: pnpm lint
+pre-push:
+  commands:
+    test:
+      root: app/
+      run: pnpm test

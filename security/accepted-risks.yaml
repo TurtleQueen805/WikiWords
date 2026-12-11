@@ -1,0 +1,17 @@
+# Known vulnerabilities the owner has decided to live with for now.
+#
+# The scan (`pnpm lint` and the Preflight stage in CI) fails on every finding that isn't listed
+# here. Only the owner adds entries: each one says why it's acceptable, what we'll do about it,
+# and when we look again (at most 90 days out). After `revisit_by` the scan fails again until the
+# finding is fixed or the owner renews it. See SECURITY.md.
+#
+# accepted:
+#   - id: GHSA-xxxx-xxxx-xxxx        # advisory id (GHSA, CVE or OSV id)
+#     package: some-package
+#     reason: Only used at build time; the vulnerable function is never called.
+#     plan: Upgrade when 2.x ships a fix; tracked in issue #123.
+#     accepted_by: TurtleQueen805
+#     accepted_on: 2026-12-11
+#     revisit_by: 2027-01-11
+owner: TurtleQueen805
+accepted: []

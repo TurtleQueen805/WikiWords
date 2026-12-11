@@ -1,7 +1,7 @@
 # WikiWords rooms server: one Durable Object per room, over WebSockets.
 # Private: no workers.dev address and no routes. The front door Worker (site/)
 # is the only way in, through its service binding.
-# Deployed by .github/workflows/rooms.yml with `wrangler deploy`.
+# Deployed by the pipeline (.github/workflows/deploy.yml) with `wrangler deploy`, before the site.
 name = "wikiwords-rooms"
 main = "src/index.js"
 compatibility_date = "2026-12-01"

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""WikiWords topic themes: validate the YAML files in themes/ and bundle them into the page.
+"""WikiWords topic themes: validate the YAML files in themes/ and export them for the app.
 
   python3 tools/themes.py check                    # validate every theme (used by the PR check)
-  python3 tools/themes.py build index.html         # bundle themes into index.html, in place (used by the deploy)
-  python3 tools/themes.py build index.html -o preview.html   # write a local preview copy instead
+  python3 tools/themes.py json                     # print every theme as one JSON list
+  python3 tools/themes.py json -o themes.json      # or write it to a file
+
+The app's build (app/vite.config.ts) runs `json` and bundles the result, so only
+themes that pass every check can reach the page.
 
 Theme files are data only. Every value is checked against a fixed list of allowed keys,
 colour formats and words, so a theme can't run code or load anything from outside the site.
@@ -14,103 +17,23 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
-THEMES_DIR = ROOT / "themes"
-MAX_BYTES = 8 * 1024
-ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-HEX_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
-OPAQUE_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
-
-MODES = ["dark", "light"]
-
-# Each colour group: key -> (required, must be opaque). Opaque = #rrggbb, otherwise #rrggbbaa is fine too.
-COLOR_GROUPS = {
-    "colors": {
-        "background": (True, True),     # page colour
-        "glow": (False, True),          # list of 1-2 soft glows over the background
-        "dots": (False, False),         # the dot pattern on the page
-        "cells": (False, False),        # the round spot under each letter
-        "letter": (True, True),         # letters in the grid
-        "found_letter": (False, True),  # no longer used: found letters are always white with a coloured outline
-        "selection": (False, False),    # the line while you drag
-        "hint": (False, True),          # hint flash and answer outlines
-        "text": (False, True),          # words in the side panels
-        "muted": (False, True),         # quieter text
-        "panel": (False, False),        # panel and button fill
-        "accent": (False, True),        # main button, progress bar, focus ring
-        "words": (False, True),         # list of 3-12 highlight colours for found words
-    },
-    "header": {"background": (False, False), "text": (False, True), "logo": (False, True)},
-    "footer": {"background": (False, False), "text": (False, True), "link": (False, True)},
-    "notifications": {"background": (False, True), "text": (False, True)},
-}
-TOP_KEYS = {"name", "author", "icon", "description", "match", "mode", "colors", "header", "footer", "notifications", "icons"}
-MATCH_KEYS = {"titles", "words"}
-ICON_KEYS = {"found", "win", "hint"}
-TEXT_KEYS = {"found", "win"}  # notifications.found (list of cheers), notifications.win
-
-
-class NoAliasLoader(yaml.SafeLoader):
-    """Safe YAML loader that also refuses anchors/aliases (no 'billion laughs')."""
-
-    def compose_node(self, parent, index):
-        if self.check_event(yaml.AliasEvent):
-            raise yaml.YAMLError("YAML aliases (*name) are not allowed in theme files")
-        event = self.peek_event()
-        if getattr(event, "anchor", None):
-            raise yaml.YAMLError("YAML anchors (&name) are not allowed in theme files")
-        return super().compose_node(parent, index)
-
-
-def plain_text(v, field, max_len, errors, required=False):
-    if v is None:
-        if required:
-            errors.append(f"`{field}` is required")
-        return None
-    if not isinstance(v, str):
-        errors.append(f"`{field}` must be text")
-        return None
-    v = v.strip()
-    if not v:
-        if required:
-            errors.append(f"`{field}` can't be empty")
-        return None
-    if len(v) > max_len:
-        errors.append(f"`{field}` is longer than {max_len} characters")
-    if re.search(r"[\x00-\x1f\x7f<>]", v):
-        errors.append(f"`{field}` can't contain < > or control characters")
-    if re.search(r"(https?:|www\.|//)", v, re.I):
-        errors.append(f"`{field}` can't contain links")
-    return v
-
-
-def rgb(h):
-    h = h[1:]
-    if len(h) in (3,):
-        h = "".join(c * 2 for c in h)
-    return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
-
-
-def blend(top, under):
-    """A #rrggbbaa colour painted over an opaque one, as #rrggbb."""
-    if len(top) == 7:
-        return top
-    a = int(top[7:9], 16) / 255
-    t, u = rgb(top[:7]), rgb(under)
-    return "#" + "".join(f"{round((a * x + (1 - a) * y) * 255):02x}" for x, y in zip(t, u))
-
-
-def luminance(h):
-    def ch(c):
-        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-    r, g, b = (ch(c) for c in rgb(h))
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-def contrast(a, b):
-    la, lb = sorted((luminance(a), luminance(b)), reverse=True)
-    return (la + 0.05) / (lb + 0.05)
-
+from theme_schema import (
+    THEMES_DIR,
+    MAX_BYTES,
+    ID_RE,
+    HEX_RE,
+    OPAQUE_RE,
+    MODES,
+    COLOR_GROUPS,
+    TOP_KEYS,
+    MATCH_KEYS,
+    ICON_KEYS,
+    TEXT_KEYS,
+    NoAliasLoader,
+    plain_text,
+    blend,
+    contrast,
+)
 
 def validate(path):
     """Return (theme_dict, errors)."""
@@ -313,36 +236,30 @@ def report(problems):
             print(f"::error file=themes/{name}::{e}" if "GITHUB_ACTIONS" in __import__("os").environ else f"themes/{name}: {e}")
 
 
-MARK = re.compile(r"/\*THEMES\*/.*?/\*END THEMES\*/", re.S)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
-    b = sub.add_parser("build")
-    b.add_argument("html")
-    b.add_argument("-o", "--out")
+    j = sub.add_parser("json")
+    j.add_argument("-o", "--out")
     a = ap.parse_args()
 
     themes, problems = load_all()
     if problems:
         report(problems)
-        print(f"\n{len(problems)} theme file(s) need fixing.")
+        print(f"\n{len(problems)} theme file(s) need fixing.", file=sys.stderr if a.cmd == "json" else sys.stdout)
         sys.exit(1)
     if a.cmd == "check":
         print(f"All {len(themes)} themes look good: " + ", ".join(t["id"] for t in themes))
         return
-    html = Path(a.html).read_text(encoding="utf-8")
-    if len(MARK.findall(html)) != 1:
-        sys.exit(f"{a.html}: expected exactly one /*THEMES*/ ... /*END THEMES*/ marker")
     js = json.dumps(themes, ensure_ascii=False, separators=(",", ":"))
-    # keep the JSON inert inside <script>
-    js = js.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026") \
-           .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-    html = MARK.sub(lambda _: "/*THEMES*/" + js + "/*END THEMES*/", html)
-    Path(a.out or a.html).write_text(html, encoding="utf-8")
-    print(f"Bundled {len(themes)} themes into {a.out or a.html}")
+    if a.out:
+        Path(a.out).write_text(js, encoding="utf-8")
+        print(f"Wrote {len(themes)} themes to {a.out}", file=sys.stderr)
+    else:
+        sys.stdout.write(js)
 
 
 if __name__ == "__main__":

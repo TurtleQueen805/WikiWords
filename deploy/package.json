@@ -1,0 +1,10 @@
+{
+  "name": "wikiwords-deploy",
+  "private": true,
+  "description": "Pinned Cloudflare Wrangler for deploying site/ and rooms/ (see .github/workflows/release.yml).",
+  "packageManager": "pnpm@12.29.0",
+  "engines": { "node": ">=22.12.0" },
+  "devDependencies": {
+    "wrangler": "4.172.1"
+  }
+}
