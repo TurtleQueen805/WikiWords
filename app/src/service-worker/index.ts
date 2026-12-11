@@ -73,6 +73,20 @@ async function networkFirst(name: string, req: Request, timeoutMs: number) {
   }
 }
 
+/** wikipedia.org or one of its language subdomains, not a lookalike such as evilwikipedia.org */
+const isWikipedia = (host: string) => host === "wikipedia.org" || host.endsWith(".wikipedia.org");
+
+/** an https picture on Wikimedia's upload server (all article pictures live there) */
+function isPicture(u: unknown): u is string {
+  if (typeof u !== "string") return false;
+  try {
+    const url = new URL(u);
+    return url.protocol === "https:" && url.hostname === "upload.wikimedia.org";
+  } catch {
+    return false;
+  }
+}
+
 sw.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
@@ -87,7 +101,7 @@ sw.addEventListener("fetch", e => {
     e.respondWith(cacheFirst(IMAGES, req));
     return;
   }
-  if (url.hostname.endsWith("wikipedia.org") && url.pathname.endsWith("/api.php")) {
+  if (isWikipedia(url.hostname) && url.pathname.endsWith("/api.php")) {
     e.respondWith(networkFirst(API, req, 6000));
     return;
   }
@@ -97,13 +111,16 @@ sw.addEventListener("fetch", e => {
   }
 });
 
-// lets the page save pictures for a topic on purpose ("Keep offline")
+// lets the page save pictures for a topic on purpose ("Keep offline"). Only our own pages may ask,
+// and only for Wikimedia pictures, so the worker can't be used to fetch anything else.
 sw.addEventListener("message", e => {
+  const from = e.source;
+  if (!(from instanceof WindowClient) || new URL(from.url).origin !== location.origin) return;
   const d = e.data || {};
   if (d.type === "precache" && Array.isArray(d.urls)) {
     e.waitUntil(
       (async () => {
-        for (const u of d.urls.slice(0, 60) as string[]) {
+        for (const u of (d.urls as unknown[]).slice(0, 60).filter(isPicture)) {
           try {
             if (!(await caches.match(u))) {
               const r = await fetch(u, { mode: "cors" });

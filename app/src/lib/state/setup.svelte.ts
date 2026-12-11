@@ -48,6 +48,19 @@ export function welcome() {
   status("A practice puzzle is ready behind this. Close to play it, or pick a topic.");
 }
 
+/** the title part of a pasted Wikipedia link ("https://en.wikipedia.org/wiki/Apollo_11" → "Apollo 11");
+ *  anything else comes back as typed. Parsed as a URL so only a real wikipedia.org host counts. */
+function articleTitle(q: string): string {
+  try {
+    const u = new URL(/^https?:\/\//i.test(q) ? q : `https://${q}`);
+    const wiki = u.hostname === "wikipedia.org" || u.hostname.endsWith(".wikipedia.org");
+    if (wiki && u.pathname.startsWith("/wiki/")) return decodeURIComponent(u.pathname.slice(6)).replace(/_/g, " ");
+  } catch {
+    /* not a link */
+  }
+  return q.replace(/_/g, " ");
+}
+
 /** Wikipedia, saving what we get; offline, the saved copy or a starter puzzle */
 export async function fetchWiki(q: string): Promise<Article> {
   try {
@@ -56,7 +69,7 @@ export async function fetchWiki(q: string): Promise<Article> {
     return a;
   } catch (e) {
     if ((e as Error).message === "none") throw e;
-    const r = await findSaved(q.replace(/^.*wikipedia\.org\/wiki\//i, "").replace(/_/g, " "));
+    const r = await findSaved(articleTitle(q));
     if (r) {
       toast("📴 Using your saved copy");
       return { title: r.title, text: r.text, url: r.url, thumb: r.thumb };
