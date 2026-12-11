@@ -3,7 +3,10 @@
 </p>
 
 <p align="center">
-  <a href="https://wikiwords.natashaniswonger.workers.dev"><img alt="Play now" src="https://img.shields.io/badge/%E2%96%B6%20play-now-ffd23f?style=for-the-badge&labelColor=1b1145"></a>
+  <a href="https://wikiwords.natashaniswonger.workers.dev"><img src=".github/assets/play.svg" alt="Play now" height="64"></a>
+</p>
+
+<p align="center">
   <img alt="Ages: everyone" src="https://img.shields.io/badge/ages-everyone-8cf56b?style=for-the-badge&labelColor=1b1145">
   <img alt="Works offline" src="https://img.shields.io/badge/works-offline-3de0ff?style=for-the-badge&labelColor=1b1145">
   <img alt="No ads, no tracking" src="https://img.shields.io/badge/no%20ads-no%20tracking-ff4fa3?style=for-the-badge&labelColor=1b1145">

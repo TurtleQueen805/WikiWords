@@ -127,6 +127,21 @@ with `pnpm dev`, then open `http://localhost:5173/?theme=your-theme`.
 
 ## Releasing
 
-Merging to `main` runs the pipeline without deploying. To deploy, push a version tag
-(`git tag v2.0.0 && git push origin v2.0.0`) or run the **Pipeline** workflow by hand from the
-Actions tab. A tag also creates a GitHub Release.
+The version lives in `"version"` in `app/package.json`. Each release deploys the rooms server, then
+the site, then publishes a GitHub Release with the live link. There are three ways to release:
+
+1. **Merge a version bump (the usual way).** In the pull request, raise `"version"` (for example
+   `2.0.0` to `2.1.0`). When it merges, the pipeline tags `v2.1.0` on that commit, deploys and
+   publishes the release. The pull request's **Version** check shows "Merging this releases v2.1.0",
+   and fails if that version is already released. Merges that leave the version alone (Dependabot,
+   docs) run the checks and the build but don't deploy.
+2. **The Release button.** On the Actions tab, open **Pipeline**, choose **Run workflow** from
+   `main` and type a version (like `2.1.0`). It runs every stage, then tags, deploys and publishes.
+   It refuses a version that already has a tag. Bump `app/package.json` to match in the next pull
+   request. Left empty, the button deploys `main` without a release.
+3. **By hand.** Publishing a release from **Draft a new release** with a new `v*` tag, or pushing a
+   tag (`git tag v2.1.0 && git push origin v2.1.0`), still deploys it. The pipeline leaves a release
+   that already exists as it is, so nothing is published twice.
+
+The pipeline makes the tag itself, with its own token, so it doesn't need to push to `main` or get
+around the branch rules.
